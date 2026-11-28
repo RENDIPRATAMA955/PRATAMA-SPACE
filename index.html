@@ -25,7 +25,19 @@
 </div>
 
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div>
-<header class="topbar"><a class="wordmark" href="#home">PUSAT<span>KITA</span><small>PERSONAL PORTFOLIO</small></a><button class="menu-button" id="menuButton" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button><nav class="menu" id="menu"><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#skills">Keahlian</a><a href="#projects">Proyek</a><a href="#contact">Kontak</a></nav></header>
+<header class="topbar">
+ <a class="wordmark" href="#home">PUSAT<span>KITA</span><small>PERSONAL PORTFOLIO</small></a>
+ <div class="orb-controls">
+  <button class="orb-button menu-button" id="menuButton" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu"><span class="orb-icon menu-glyph"><i></i><i></i></span><span class="orb-label">MENU</span></button>
+  <button class="orb-button music-button" id="musicButton" type="button" aria-label="Buka pemutar musik" aria-expanded="false" aria-controls="musicPanel"><span class="orb-icon music-glyph"><i></i><i></i><i></i><i></i></span><span class="orb-label">MUSIC</span></button>
+ </div>
+ <nav class="menu" id="menu" aria-label="Navigasi utama"><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#skills">Keahlian</a><a href="#projects">Proyek</a><a href="#contact">Kontak</a></nav>
+ <section class="music-panel" id="musicPanel" aria-label="Pemutar musik" hidden>
+  <div class="music-panel-top"><span class="music-eyebrow">PUSATKITA AUDIO</span><span class="music-status"><i></i> READY FOR TRACK</span></div>
+  <div class="music-track"><div class="music-cover"><span>♪</span></div><div class="music-track-copy"><strong>Belum ada musik</strong><span>MP3 akan ditambahkan nanti</span></div></div>
+  <div class="music-controls"><button class="music-play" id="musicPlay" type="button" disabled aria-label="Putar musik"><span>▶</span></button><div class="music-progress"><span></span></div><span class="music-time">--:--</span></div>
+ </section>
+</header>
 <main>
 <section class="welcome hero-stage" id="home">
  <div class="hero-grid" aria-hidden="true"></div><div class="hero-scanline" aria-hidden="true"></div>
@@ -121,8 +133,14 @@
 
 document.getElementById('year').textContent=new Date().getFullYear();
 const menuButton=document.getElementById('menuButton'),menu=document.getElementById('menu');
-menuButton.addEventListener('click',()=>{const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
-menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
+const musicButton=document.getElementById('musicButton'),musicPanel=document.getElementById('musicPanel');
+const closeMenu=()=>{menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');};
+const closeMusic=()=>{musicPanel.hidden=true;musicButton.classList.remove('is-active');musicButton.setAttribute('aria-expanded','false');};
+menuButton.addEventListener('click',()=>{const open=!menu.classList.contains('open');closeMusic();menu.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));});
+musicButton.addEventListener('click',()=>{const open=musicPanel.hidden;closeMenu();musicPanel.hidden=!open;musicButton.classList.toggle('is-active',open);musicButton.setAttribute('aria-expanded',String(open));});
+menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+document.addEventListener('click',event=>{if(!event.target.closest('.topbar')){closeMenu();closeMusic();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();closeMusic();}});
 
 // Interactive hanging ID card: pointer drag + damped spring physics.
 (()=>{
