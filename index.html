@@ -10,6 +10,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="site-intro" id="siteIntro" aria-label="Intro PUSATKITA">
+ <div class="intro-grid"></div><div class="intro-orb intro-orb-a"></div><div class="intro-orb intro-orb-b"></div>
+ <div class="intro-beam"></div>
+ <div class="intro-content">
+  <div class="intro-mark"><span>P</span></div>
+  <p class="intro-overline">PERSONAL DIGITAL SPACE</p>
+  <div class="intro-title"><span>WELCOME TO</span><strong>PUSAT<span>KITA</span></strong></div>
+  <p class="intro-name">RENDI PRATAMA <i>—</i> WEB DEVELOPER • LEARNER</p>
+  <div class="intro-panels" aria-hidden="true"><div class="intro-panel panel-one"><b>01</b><span>CREATIVITY</span></div><div class="intro-panel panel-two"><b>02</b><span>TECHNOLOGY</span></div><div class="intro-panel panel-three"><b>03</b><span>CONTINUOUS LEARNING</span></div></div>
+  <div class="intro-progress"><span></span></div><p class="intro-loading">INITIALIZING EXPERIENCE <b>READY</b></p>
+ </div>
+ <button class="intro-skip" id="introSkip" type="button">LEWATI INTRO <span>↗</span></button>
+</div>
+
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div>
 <header class="topbar"><a class="wordmark" href="#home">PUSAT<span>KITA</span><small>PERSONAL PORTFOLIO</small></a><button class="menu-button" id="menuButton" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button><nav class="menu" id="menu"><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#skills">Keahlian</a><a href="#projects">Proyek</a><a href="#contact">Kontak</a></nav></header>
 <main>
@@ -35,6 +49,27 @@
 </main>
 <footer><span>© <span id="year"></span> PUSATKITA — Rendi Pratama</span><a href="#home">Kembali ke atas ↑</a></footer>
 <script>
+
+ // Cinematic portfolio intro: once per tab, with skip and reduced-motion support.
+ (()=>{
+  const intro=document.getElementById('siteIntro'),skip=document.getElementById('introSkip');
+  if(!intro)return;
+  let seen=false;
+  try{seen=sessionStorage.getItem('pusatkita-intro-seen')==='1';}catch(e){}
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish=()=>{
+   if(intro.classList.contains('intro-exit'))return;
+   intro.classList.add('intro-exit');
+   document.body.classList.remove('intro-playing');
+   try{sessionStorage.setItem('pusatkita-intro-seen','1');}catch(e){}
+   window.setTimeout(()=>intro.remove(),850);
+  };
+  if(seen||reduced){intro.remove();return;}
+  document.body.classList.add('intro-playing');
+  skip.addEventListener('click',finish);
+  window.setTimeout(finish,3900);
+ })();
+
 document.getElementById('year').textContent=new Date().getFullYear();
 const menuButton=document.getElementById('menuButton'),menu=document.getElementById('menu');
 menuButton.addEventListener('click',()=>{const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
