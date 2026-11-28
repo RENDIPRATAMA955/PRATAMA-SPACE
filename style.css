@@ -177,3 +177,17 @@ html{scroll-behavior:smooth}
 @media(max-width:650px){.hero-stage{min-height:100svh;padding:100px 20px 62px;display:flex;flex-direction:column;justify-content:flex-start;gap:0;text-align:center}.hero-kicker{align-self:center;font-size:.48rem;letter-spacing:.13em;margin-bottom:12px}.hero-portrait-stage{order:2;width:min(100%,390px);height:49svh;min-height:330px;max-height:470px;margin:0 auto 14px}.portrait-frame{width:min(70%,270px);border-radius:140px 140px 18px 18px}.hero-side-left{order:3;max-width:420px;text-align:center;justify-self:center}.hero-side-left .side-index,.hero-side-left h2,.hero-side-left p,.hero-side-link{display:none}.hero-side-right{order:4;max-width:420px;text-align:center;justify-self:center}.hero-side-right .side-index{display:none}.hero-name{font-size:2rem;line-height:.96}.hero-role{margin:8px 0 0;font-size:.49rem!important;letter-spacing:.06em}.hero-stats{justify-content:center;margin:15px 0 16px;padding:10px 0}.hero-stats strong{font-size:1rem}.hero-stats span{font-size:.42rem}.hero-side-right .primary-link{padding:11px 15px;font-size:.55rem}.hero-bottomline{position:absolute;bottom:17px;left:18px;right:18px;width:auto;font-size:.4rem;letter-spacing:.08em}.hero-bottomline>span:first-child{display:none}.hero-scroll{margin:auto}.hero-bottomline>span:last-child{display:none}.hero-coordinate{display:none}.portrait-orbit.orbit-two{width:112%;height:52%}}
 @media(max-width:380px){.hero-portrait-stage{min-height:295px;height:43svh}.portrait-frame{width:72%}.hero-name{font-size:1.8rem}.hero-stats{gap:17px}.hero-kicker{font-size:.43rem}}
 @media(prefers-reduced-motion:reduce){.hero-stage *,.hero-stage:before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.hero-portrait-stage{--pointer-x:0px!important;--pointer-y:0px!important}.scroll-progress{display:none}}
+
+
+/* Image clarity pass: remove continuous zoom that magnifies source pixels. */
+.hero-portrait{
+ filter:brightness(.9) contrast(1.045) saturate(.9);
+ transform:scale(1);
+ animation:portrait-clear-arrive 1.15s cubic-bezier(.16,1,.3,1) both;
+ backface-visibility:hidden;
+}
+@keyframes portrait-clear-arrive{
+ from{opacity:0;transform:scale(1.015) translateY(14px);filter:brightness(.65) blur(2px)}
+ to{opacity:1;transform:scale(1) translateY(0);filter:brightness(.9) contrast(1.045) saturate(.9)}
+}
+@media(prefers-reduced-motion:reduce){.hero-portrait{animation:none;transform:none;filter:brightness(.9) contrast(1.045) saturate(.9)}}
