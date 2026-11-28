@@ -88,6 +88,28 @@ menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu
  paint();
 })();
 
+
+// Subtle spotlight + tilt interaction (desktop only).
+(()=>{
+ const fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+ if(!fine)return;
+ document.querySelectorAll('.glass-panel').forEach(panel=>{
+  panel.addEventListener('pointermove',e=>{
+   const r=panel.getBoundingClientRect();
+   panel.style.setProperty('--spot-x',(e.clientX-r.left)+'px');
+   panel.style.setProperty('--spot-y',(e.clientY-r.top)+'px');
+  });
+ });
+ const project=document.querySelector('.project-card');
+ if(project){
+  project.addEventListener('pointermove',e=>{
+   const r=project.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+   project.style.transform='perspective(900px) rotateX('+(-py*3.5)+'deg) rotateY('+(px*4.5)+'deg) translateY(-3px)';
+  });
+  project.addEventListener('pointerleave',()=>{project.style.transform='';});
+ }
+})();
+
 if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.content-section').forEach(section=>io.observe(section));}else document.querySelectorAll('.content-section').forEach(section=>section.classList.add('visible'));
 </script>
 </body></html>
