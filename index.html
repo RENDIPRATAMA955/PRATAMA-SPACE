@@ -51,7 +51,7 @@ menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu
  function paint(){
    card.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)';
    const rect=rig.getBoundingClientRect(),scale=400/Math.max(1,rect.width);
-   const endX=anchorX-x*scale,endY=attachY-y*scale;
+   const endX=anchorX+x*scale,endY=attachY+y*scale;
    const midX=(anchorX+endX)/2+angle*1.2;
    const midY=(anchorY+endY)/2+Math.abs(x)*.10;
    const d='M'+anchorX+' '+anchorY+' Q'+midX+' '+midY+' '+endX+' '+endY;
@@ -59,8 +59,8 @@ menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu
  }
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
  function tick(){
-   const spring=.075,damping=.86;
-   vx+=(0-x)*spring;vy+=(0-y)*spring;angularV+=(-angle*.075)*1;
+   const spring=.082,damping=.88;
+   vx+=(0-x)*spring;vy+=(0-y)*spring;angularV+=(-angle*.085)*1;
    vx*=damping;vy*=damping;angularV*=.86;
    x+=vx;y+=vy;angle+=angularV;
    if(Math.abs(x)<.12&&Math.abs(y)<.12&&Math.abs(vx)<.12&&Math.abs(vy)<.12&&Math.abs(angle)<.12&&Math.abs(angularV)<.12){x=y=vx=vy=angle=angularV=0;paint();raf=0;return;}
