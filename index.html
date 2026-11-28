@@ -55,7 +55,8 @@
   const intro=document.getElementById('siteIntro'),skip=document.getElementById('introSkip');
   if(!intro)return;
   let seen=false;
-  try{seen=sessionStorage.getItem('pusatkita-intro-seen')==='1';}catch(e){}
+  const replay=new URLSearchParams(location.search).has('intro');
+  try{seen=!replay&&sessionStorage.getItem('pusatkita-intro-seen')==='1';}catch(e){}
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finish=()=>{
    if(intro.classList.contains('intro-exit'))return;
