@@ -14,8 +14,9 @@
 <header class="topbar"><a class="wordmark" href="#home">PUSAT<span>KITA</span><small>PERSONAL PORTFOLIO</small></a><button class="menu-button" id="menuButton" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button><nav class="menu" id="menu"><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#skills">Keahlian</a><a href="#projects">Proyek</a><a href="#contact">Kontak</a></nav></header>
 <main>
 <section class="welcome" id="home">
-<div class="lanyard" aria-hidden="true"><span class="lanyard-text">RENDI PRATAMA</span><span class="lanyard-hook"></span></div>
-<div class="id-card-wrap"><article class="id-card">
+<div class="id-card-wrap" id="badgeRig">
+<svg class="lanyard-rope" id="lanyardRope" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path id="ropeShadow" d="M200 0 Q200 60 200 120"/><path id="ropeLine" d="M200 0 Q200 60 200 120"/><circle cx="200" cy="8" r="8" class="rope-ring"/></svg>
+<div class="lanyard-tag" aria-hidden="true">RENDI PRATAMA</div><article class="id-card" id="draggableCard" aria-label="Kartu profil Rendi Pratama, tarik untuk mengayunkan kartu" tabindex="0">
 <div class="card-top"><span class="card-kicker">PERSONAL IDENTITY</span><span class="card-index">001 / 026</span></div>
 <div class="card-label"><span class="label-dot"></span> WEB DEVELOPER • LEARNER</div>
 <div class="card-photo"><img src="foto-rendi-studio.jpg?v=6" alt="Foto Rendi Pratama mengenakan kemeja putih dan dasi hitam"></div>
@@ -23,6 +24,7 @@
 <div class="card-bottom"><span>PUSATKITA / PORTFOLIO</span><span class="card-symbol">✳</span></div>
 <div class="card-gloss"></div>
 </article></div>
+<div class="drag-hint" aria-hidden="true">↔ TARIK KARTU UNTUK MENGAYUNKAN</div>
 <div class="welcome-copy"><p class="eyebrow"><span></span> WELCOME TO MY WORLD</p><h2>Welcome to<br><strong>My Portfolio</strong></h2><p class="role-line">Web Development <i>•</i> AI Enthusiast <i>•</i> Lifelong Learner</p><p class="welcome-desc">Halo! Saya Rendi Pratama. Saya suka mempelajari hal baru, mengeksplorasi teknologi, dan mengubah ide menjadi sesuatu yang nyata melalui web dan kreativitas.</p><a class="primary-link" href="#about">Jelajahi portofolio <span>↓</span></a></div>
 <div class="scroll-cue"><span></span> SCROLL TO EXPLORE</div>
 </section>
@@ -37,6 +39,55 @@ document.getElementById('year').textContent=new Date().getFullYear();
 const menuButton=document.getElementById('menuButton'),menu=document.getElementById('menu');
 menuButton.addEventListener('click',()=>{const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
 menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
+
+// Interactive hanging ID card: pointer drag + damped spring physics.
+(()=>{
+ const rig=document.getElementById('badgeRig'),card=document.getElementById('draggableCard');
+ const rope=document.getElementById('ropeLine'),shadow=document.getElementById('ropeShadow');
+ if(!rig||!card||!rope)return;
+ let x=0,y=0,vx=0,vy=0,angle=0,angularV=0,dragging=false,pointerId=null,lastX=0,lastY=0,lastT=0,raf=0;
+ const anchorX=200,anchorY=8,attachY=112;
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function paint(){
+   card.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)';
+   const rect=rig.getBoundingClientRect(),scale=400/Math.max(1,rect.width);
+   const endX=anchorX-x*scale,endY=attachY-y*scale;
+   const midX=(anchorX+endX)/2+angle*1.2;
+   const midY=(anchorY+endY)/2+Math.abs(x)*.10;
+   const d='M'+anchorX+' '+anchorY+' Q'+midX+' '+midY+' '+endX+' '+endY;
+   rope.setAttribute('d',d);shadow.setAttribute('d',d);
+ }
+ function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+ function tick(){
+   const spring=.075,damping=.86;
+   vx+=(0-x)*spring;vy+=(0-y)*spring;angularV+=(-angle*.075)*1;
+   vx*=damping;vy*=damping;angularV*=.86;
+   x+=vx;y+=vy;angle+=angularV;
+   if(Math.abs(x)<.12&&Math.abs(y)<.12&&Math.abs(vx)<.12&&Math.abs(vy)<.12&&Math.abs(angle)<.12&&Math.abs(angularV)<.12){x=y=vx=vy=angle=angularV=0;paint();raf=0;return;}
+   paint();raf=requestAnimationFrame(tick);
+ }
+ card.addEventListener('pointerdown',e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   stop();dragging=true;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;lastT=performance.now();
+   vx=vy=angularV=0;card.setPointerCapture(pointerId);card.classList.add('is-dragging');e.preventDefault();
+ });
+ card.addEventListener('pointermove',e=>{
+   if(!dragging||e.pointerId!==pointerId)return;
+   const now=performance.now(),dt=Math.max(8,now-lastT);
+   const dx=e.clientX-lastX,dy=e.clientY-lastY;
+   x=clamp(x+dx,-150,150);y=clamp(y+dy,-95,150);
+   vx=dx/dt*16;vy=dy/dt*16;angle=clamp(x*.11+vx*.45,-24,24);angularV=clamp(vx*.35,-8,8);
+   lastX=e.clientX;lastY=e.clientY;lastT=now;paint();
+ });
+ function release(e){
+   if(!dragging|| (e&&e.pointerId!==pointerId))return;
+   dragging=false;pointerId=null;card.classList.remove('is-dragging');raf=requestAnimationFrame(tick);
+ }
+ card.addEventListener('pointerup',release);card.addEventListener('pointercancel',release);card.addEventListener('lostpointercapture',()=>{if(dragging)release();});
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x=36;y=12;angle=8;vx=1.7;vy=.6;angularV=1.2;stop();raf=requestAnimationFrame(tick);}});
+ paint();
+})();
+
 if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.content-section').forEach(section=>io.observe(section));}else document.querySelectorAll('.content-section').forEach(section=>section.classList.add('visible'));
 </script>
 </body></html>
