@@ -7,7 +7,7 @@
 <title>Rendi Pratama — PUSATKITA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=dual-orb-fix-1">
+<link rel="stylesheet" href="style.css?v=anim-extra-1">
 </head>
 <body>
 <div class="site-intro" id="siteIntro" aria-label="Intro PUSATKITA">
@@ -241,5 +241,60 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu()
 })();
 
 if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.content-section').forEach(section=>io.observe(section));}else document.querySelectorAll('.content-section').forEach(section=>section.classList.add('visible'));
+
+/* Animasi tambahan: judul bertahap, bintang jatuh, partikel hero, dan cursor glow. */
+(()=>{
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+
+ // Judul bagian muncul kata demi kata (CSS menjalankannya saat bagian terlihat).
+ document.querySelectorAll('.section-heading h2').forEach(h=>{
+  const words=h.textContent.trim().split(/\s+/);
+  h.textContent='';
+  words.forEach((w,i)=>{
+   const s=document.createElement('span');s.className='word';s.style.setProperty('--i',i);s.textContent=w;
+   h.appendChild(s);if(i<words.length-1)h.appendChild(document.createTextNode(' '));
+  });
+ });
+
+ // Bintang jatuh di latar belakang; posisinya diacak ulang setiap putaran.
+ const sky=document.createElement('div');sky.className='shooting-stars';sky.setAttribute('aria-hidden','true');
+ const place=s=>{s.style.top=rand(2,55).toFixed(1)+'%';s.style.left=rand(0,70).toFixed(1)+'%';};
+ for(let i=0;i<4;i++){
+  const s=document.createElement('span');s.className='shooting-star';place(s);
+  s.style.setProperty('--t',rand(8,15).toFixed(1)+'s');s.style.setProperty('--d',rand(1.5,9).toFixed(1)+'s');
+  s.addEventListener('animationiteration',()=>place(s));
+  sky.appendChild(s);
+ }
+ document.body.appendChild(sky);
+
+ // Partikel cahaya yang melayang naik di hero.
+ const hero=document.getElementById('home');
+ if(hero){
+  const count=window.innerWidth<650?10:18;
+  for(let i=0;i<count;i++){
+   const p=document.createElement('span');p.className='hero-particle';p.setAttribute('aria-hidden','true');
+   p.style.setProperty('--x',rand(2,98).toFixed(1)+'%');
+   p.style.setProperty('--s',rand(2,4.5).toFixed(1)+'px');
+   p.style.setProperty('--t',rand(11,20).toFixed(1)+'s');
+   p.style.setProperty('--d','-'+rand(0,18).toFixed(1)+'s');
+   p.style.setProperty('--dx',rand(-45,45).toFixed(0)+'px');
+   hero.appendChild(p);
+  }
+ }
+
+ // Cahaya lembut yang mengikuti kursor (hanya perangkat dengan mouse).
+ if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const glow=document.createElement('div');glow.className='cursor-glow';glow.setAttribute('aria-hidden','true');document.body.appendChild(glow);
+  let tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty,raf=0;
+  const loop=()=>{
+   x+=(tx-x)*.14;y+=(ty-y)*.14;
+   glow.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+   raf=(Math.abs(tx-x)>.3||Math.abs(ty-y)>.3)?requestAnimationFrame(loop):0;
+  };
+  window.addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;glow.classList.add('is-on');if(!raf)raf=requestAnimationFrame(loop);},{passive:true});
+  document.documentElement.addEventListener('mouseleave',()=>glow.classList.remove('is-on'));
+ }
+})();
 </script>
 </body></html>

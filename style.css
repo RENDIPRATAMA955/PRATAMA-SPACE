@@ -304,3 +304,45 @@ header.topbar .music-panel{z-index:36}
  header.topbar .orb-controls>button.orb-button.menu-button,
  header.topbar .orb-controls>button.orb-button.music-button{flex-basis:42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important}
 }
+
+
+/* ANIMASI TAMBAHAN — cursor glow, bintang jatuh, partikel hero, kilau nama, judul bertahap */
+.cursor-glow{position:fixed;z-index:-1;top:0;left:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#4fa8ff2e 0,#2fd3ff14 38%,transparent 68%);transition:opacity .5s ease;will-change:transform}
+.cursor-glow.is-on{opacity:1}
+
+.shooting-stars{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.shooting-star{position:absolute;width:130px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#bfeaffcc 70%,#fff);opacity:0;transform:rotate(32deg);animation:shooting-star var(--t,9s) linear var(--d,2s) infinite}
+.shooting-star:after{content:"";position:absolute;right:0;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px #8fe6ff}
+@keyframes shooting-star{0%{opacity:0;transform:rotate(32deg) translateX(0)}2%{opacity:1}9%{opacity:0;transform:rotate(32deg) translateX(560px)}100%{opacity:0;transform:rotate(32deg) translateX(560px)}}
+
+.hero-particle{position:absolute;z-index:-1;bottom:-12px;left:var(--x,50%);width:var(--s,3px);height:var(--s,3px);border-radius:50%;background:#9fefff;box-shadow:0 0 10px 2px #3fd0ff88;opacity:0;pointer-events:none;animation:particle-rise var(--t,14s) linear var(--d,0s) infinite}
+@keyframes particle-rise{0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}12%{opacity:.85}80%{opacity:.5}100%{opacity:0;transform:translate3d(var(--dx,24px),-105vh,0) scale(1)}}
+
+@supports((-webkit-background-clip:text) or (background-clip:text)){
+ .hero-name strong{background:linear-gradient(100deg,#f5fbff 0,#f5fbff 38%,#7eeaff 50%,#f5fbff 62%,#f5fbff 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:name-shimmer 7s ease-in-out 1.6s infinite}
+ .hero-name strong span{-webkit-text-fill-color:var(--cyan)}
+}
+@keyframes name-shimmer{0%,35%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+
+.section-heading>span:before{transition:width .9s cubic-bezier(.2,.8,.2,1) .25s}
+.content-section:not(.visible) .section-heading>span:before{width:0}
+.content-section.visible .section-heading>span:before{width:36px}
+
+.section-heading .word{display:inline-block}
+.content-section:not(.visible) .section-heading .word{opacity:0}
+.content-section.visible .section-heading .word{animation:word-in .85s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*75ms + 220ms)}
+@keyframes word-in{from{opacity:0;transform:translateY(.5em);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+.project-logo{animation:logo-float 5s ease-in-out infinite}
+@keyframes logo-float{0%,100%{transform:translateY(0);text-shadow:0 0 22px #078fff}50%{transform:translateY(-7px);text-shadow:0 0 36px #19b4ff}}
+
+.contact-panel a{transition:transform .28s cubic-bezier(.2,.8,.2,1),color .25s}
+.contact-panel a:hover{transform:translateX(6px);color:#a5f0ff}
+footer a{display:inline-block;transition:transform .25s,color .25s}
+footer a:hover{transform:translateY(-3px);color:#d8f4ff}
+
+@media(prefers-reduced-motion:reduce){
+ .cursor-glow,.shooting-stars,.hero-particle{display:none!important}
+ .hero-name strong,.project-logo,.section-heading .word{animation:none!important}
+ .section-heading>span:before{transition:none}
+}
