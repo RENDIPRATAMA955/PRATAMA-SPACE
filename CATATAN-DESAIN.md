@@ -1,31 +1,37 @@
 # Catatan Desain PUSATKITA
 
-## Arah desain terbaru
-Tampilan halaman utama mengikuti referensi yang diberikan:
-- Latar biru royal/navy dengan bentuk geometris dan cahaya biru.
-- Foto utama berukuran besar di sisi kiri.
-- Foto wajah berbentuk lingkaran di kiri atas.
-- Sisi kanan berisi sapaan, nama, slogan, dan deskripsi.
-- Bagian bawah kanan berisi daftar keahlian, proyek PUSATKITA, email, GitHub, dan kalimat penutup.
+## Referensi visual
+Arah desain halaman utama mengacu pada screenshot AlfariDev yang diberikan pengguna, dengan identitas, teks, foto, dan tautan milik Rendi Pratama sendiri.
 
-## Penanganan foto
-- Foto utama menggunakan `object-fit: contain` agar seluruh proporsi foto tetap terlihat dan tidak terpotong.
-- Foto lingkaran menggunakan `object-fit: cover` karena memang dimaksudkan sebagai crop potret wajah.
-- Foto yang sama digunakan untuk kedua posisi. Untuk hasil studio biru yang benar-benar bersih, gunakan foto portrait dengan latar yang sudah dihapus atau diubah menjadi biru.
+## Konsep tampilan
+- Dark futuristic portfolio: latar hitam-biru, cahaya biru lembut, titik bintang, dan panel kaca transparan (glassmorphism).
+- Header mengambang dengan wordmark PUSATKITA dan navigasi ringkas.
+- Hero mobile-first menampilkan lanyard dan kartu identitas portofolio bergaya 3D.
+- Judul "Welcome to My Portfolio", peran, dan deskripsi singkat di bawah kartu.
+- Bagian Tentang, Keahlian, Proyek, dan Kontak dilanjutkan sebagai panel transparan.
+- Layout responsif untuk layar ponsel dan desktop.
 
-## Animasi dan responsif
-- Animasi masuk untuk foto dan teks.
-- Lingkaran foto berdenyut lembut, foto utama bergerak sangat halus, dan garis bawah bercahaya.
-- Layout berubah menjadi satu kolom pada layar ponsel.
-- Navigasi ponsel memakai tombol menu.
-- Preferensi `prefers-reduced-motion` didukung.
+## Foto
+- Foto utama kartu menggunakan `foto-rendi-studio.jpg` yang sudah ada di repositori.
+- Foto ditampilkan di dalam bingkai kartu dengan crop portrait.
+- Foto profil yang sama digunakan pada bagian Tentang.
+- Parameter query gambar dinaikkan ke `v=5` untuk meminta browser memuat ulang file terbaru.
+- Foto belum diubah secara fisik; tampilan kartu memberi bingkai desain pada foto sumber.
 
-## Data
-- Email yang ditampilkan mengikuti alamat yang telah tercantum pada referensi desain.
-- GitHub: https://github.com/RENDIPRATAMA955
-- Tingkat keahlian tidak diberi persentase karena belum ada data tingkat kemampuan yang dikonfirmasi.
+## Animasi dan interaksi
+- Kartu ID masuk dengan animasi 3D dan bergerak mengambang secara perlahan.
+- Tali lanyard bergoyang lembut.
+- Kilau melintas pada kartu, bintang bergerak perlahan, dan bagian konten muncul saat digulir.
+- Menu navigasi mobile dapat dibuka dan ditutup.
+- Dukungan `prefers-reduced-motion` untuk pengguna yang mengurangi animasi.
 
-## File
-- `index.html`: struktur dan konten.
-- `style.css`: tema, tata letak, responsif, dan animasi.
-- `CATATAN-DESAIN.md`: dokumentasi desain.
+## Konten
+- Identitas: Rendi Pratama / PUSATKITA.
+- Keahlian ditulis sebagai bidang yang sedang dikembangkan, tanpa persentase kemampuan yang tidak terverifikasi.
+- Proyek: PUSATKITA.
+- Kontak: email dan GitHub yang sudah digunakan pada portofolio.
+
+## File utama
+- `index.html`: struktur, teks, navigasi, dan interaksi.
+- `style.css`: tema, kartu 3D, animasi, dan layout responsif.
+- `CATATAN-DESAIN.md`: dokumentasi arah desain.
