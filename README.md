@@ -1,4 +1,4 @@
-# Portofolio Saya
+# Portofolio Rendi Pratama
 
 Website portofolio pribadi (HTML + CSS, tanpa framework).
 
@@ -11,15 +11,11 @@ Website portofolio pribadi (HTML + CSS, tanpa framework).
 ## Cara mengubah isi
 
 1. Buka `index.html`.
-2. Ganti semua teks "Nama Anda", deskripsi, nama proyek, dan kontak dengan data Anda.
+2. Ubah teks yang ingin diganti (deskripsi, proyek, keahlian, kontak).
 3. Simpan, lalu buka `index.html` di browser untuk melihat hasilnya.
 
 ## Cara menayangkan di GitHub Pages
 
-1. Di GitHub, buat repo baru (misalnya `portofolio`).
-2. Unggah `index.html`, `style.css`, dan `README.md` ke repo itu.
-3. Buka **Settings > Pages**.
-4. Di bagian **Build and deployment**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu **Save**.
-5. Tunggu 1 sampai 2 menit. Website akan aktif di `https://USERNAME.github.io/portofolio/`.
-
-Tip: kalau repo diberi nama `USERNAME.github.io`, alamatnya jadi `https://USERNAME.github.io/`.
+1. Buka **Settings > Pages** di repo ini.
+2. Di bagian **Build and deployment**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu **Save**.
+3. Tunggu 1 sampai 2 menit. Website akan aktif di `https://rendipratama955.github.io/PUSATKITA/`.
