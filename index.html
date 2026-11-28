@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portofolio | Rendi Pratama</title>
-  <meta name="description" content="Portofolio Rendi Pratama, programmer yang bisa menjalankan AI.">
+  <meta name="theme-color" content="#071a3d">
+  <title>Rendi Pratama | Profil & Portofolio</title>
+  <meta name="description" content="Profil dan portofolio Rendi Pratama. Mengenal perjalanan, minat, dan proyek digital saya.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="nav">
-    <a class="logo" href="#top">Rendi Pratama</a>
-    <nav>
+    <a class="logo" href="#top">RENDI PRATAMA<span>.</span></a>
+    <nav aria-label="Navigasi utama">
+      <a href="#profil">Profil</a>
       <a href="#tentang">Tentang</a>
       <a href="#proyek">Proyek</a>
       <a href="#keahlian">Keahlian</a>
@@ -19,52 +21,71 @@
   </header>
 
   <main id="top">
-    <section class="hero">
-      <p class="eyebrow">Halo, saya</p>
-      <h1>Rendi Pratama</h1>
-      <p class="lead">Programmer yang bisa menjalankan AI untuk membantu membangun dan menyelesaikan pekerjaan.</p>
-      <div class="actions">
-        <a class="btn primary" href="#proyek">Lihat proyek</a>
-        <a class="btn" href="#kontak">Hubungi saya</a>
+    <section class="banner" aria-labelledby="banner-title">
+      <div class="banner-copy">
+        <p class="eyebrow">PROFIL PRIBADI</p>
+        <h1 id="banner-title">Halo, saya<br><span>Rendi Pratama.</span></h1>
+        <p class="banner-lead">Saya tertarik pada teknologi, pemrograman, dan pemanfaatan AI untuk membantu menciptakan solusi digital.</p>
+        <div class="actions">
+          <a class="btn primary" href="#profil">Kenali saya</a>
+          <a class="btn outline" href="#proyek">Lihat proyek</a>
+        </div>
+      </div>
+      <div class="banner-decoration" aria-hidden="true"><span>RP</span></div>
+    </section>
+
+    <section id="profil" class="profile-section">
+      <div class="profile-photo-wrap">
+        <img class="profile-photo" src="foto-rendi-studio.png" alt="Foto profil Rendi Pratama dengan latar studio biru">
+      </div>
+      <div class="profile-copy">
+        <p class="eyebrow">PROFIL SAYA</p>
+        <h2>Rendi Pratama</h2>
+        <p>Saya adalah pribadi yang senang belajar dan mengeksplorasi teknologi. Saya memanfaatkan AI sebagai alat bantu untuk memahami hal baru, mengembangkan ide, dan mengerjakan proyek digital.</p>
+        <p class="profile-note">Foto profil ditampilkan dengan konsep studio berlatar biru untuk memberikan kesan rapi, profesional, dan konsisten dengan identitas visual website ini.</p>
       </div>
     </section>
 
     <section id="tentang">
+      <p class="eyebrow">LATAR BELAKANG</p>
       <h2>Tentang saya</h2>
-      <p>Saya Rendi Pratama, seorang programmer. Saya memanfaatkan AI dalam pekerjaan sehari-hari untuk membuat proyek dengan lebih cepat.</p>
+      <p>Saya terus mengembangkan kemampuan di bidang teknologi dan pemrograman. Saya percaya proses belajar, latihan, dan keberanian mencoba merupakan bagian penting untuk menghasilkan karya yang lebih baik.</p>
     </section>
 
     <section id="proyek">
+      <p class="eyebrow">YANG SEDANG SAYA BANGUN</p>
       <h2>Proyek</h2>
       <div class="grid">
         <article class="card">
-          <h3>Portofolio</h3>
-          <p>Website portofolio pribadi yang ditayangkan lewat GitHub Pages.</p>
+          <h3>PUSATKITA</h3>
+          <p>Website profil dan portofolio pribadi yang dibangun menggunakan HTML dan CSS, lalu dipublikasikan melalui GitHub Pages.</p>
           <p class="tags">HTML · CSS · GitHub Pages</p>
-          <a href="https://github.com/RENDIPRATAMA955/PUSATKITA">Lihat di GitHub →</a>
+          <a href="https://github.com/RENDIPRATAMA955/PUSATKITA" target="_blank" rel="noopener noreferrer">Lihat repositori di GitHub ↗</a>
         </article>
       </div>
     </section>
 
     <section id="keahlian">
-      <h2>Keahlian</h2>
+      <p class="eyebrow">TERUS BERKEMBANG</p>
+      <h2>Minat dan keahlian</h2>
       <ul class="skills">
-        <li>Menjalankan AI</li>
+        <li>Teknologi AI</li>
         <li>Programming</li>
+        <li>Pengembangan web</li>
+        <li>Belajar teknologi baru</li>
       </ul>
     </section>
 
     <section id="kontak">
+      <p class="eyebrow">TERHUBUNG</p>
       <h2>Kontak</h2>
-      <p>Ingin bekerja sama atau sekadar menyapa? Hubungi saya lewat:</p>
-      <ul class="contact">
-        <li>GitHub: <a href="https://github.com/RENDIPRATAMA955">github.com/RENDIPRATAMA955</a></li>
-      </ul>
+      <p>Untuk melihat aktivitas dan proyek saya, kunjungi profil GitHub berikut.</p>
+      <a class="contact-link" href="https://github.com/RENDIPRATAMA955" target="_blank" rel="noopener noreferrer">github.com/RENDIPRATAMA955 ↗</a>
     </section>
   </main>
 
   <footer>
-    <p>© <span id="year"></span> Rendi Pratama</p>
+    <p>© <span id="year"></span> Rendi Pratama. Dibuat dengan semangat belajar.</p>
   </footer>
 
   <script>
