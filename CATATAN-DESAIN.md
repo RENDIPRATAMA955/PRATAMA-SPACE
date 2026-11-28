@@ -1,30 +1,31 @@
-# Catatan Pembaruan Desain PUSATKITA
+# Catatan Desain PUSATKITA
 
-## Arah visual
-- Mengikuti referensi: tema biru navy, aksen neon biru/sian, garis bercahaya, panel transparan, dan tampilan portofolio satu halaman.
-- Foto profil memakai file `foto-rendi-studio.jpg` yang sudah tersimpan di repositori.
-- Area hero menampilkan nama, pengantar singkat, foto, dan ilustrasi laptop berbasis CSS.
-- Bagian ringkasan menampilkan Tentang Saya, Minat & Keahlian, Proyek Saya, profil lengkap, dan kontak GitHub.
+## Arah desain terbaru
+Tampilan halaman utama mengikuti referensi yang diberikan:
+- Latar biru royal/navy dengan bentuk geometris dan cahaya biru.
+- Foto utama berukuran besar di sisi kiri.
+- Foto wajah berbentuk lingkaran di kiri atas.
+- Sisi kanan berisi sapaan, nama, slogan, dan deskripsi.
+- Bagian bawah kanan berisi daftar keahlian, proyek PUSATKITA, email, GitHub, dan kalimat penutup.
 
-## Animasi dan interaksi
-- Foto dan teks hero masuk dengan animasi saat halaman dibuka.
-- Lingkaran cahaya, garis neon, dan ilustrasi laptop bergerak perlahan.
-- Panel muncul saat digulir dan memiliki efek hover.
-- Tombol tema mengubah tampilan gelap/terang dan menyimpan pilihan di browser.
-- Navigasi ponsel menggunakan tombol menu.
-- Preferensi `prefers-reduced-motion` dihormati agar animasi dapat dikurangi bagi pengguna yang membutuhkannya.
+## Penanganan foto
+- Foto utama menggunakan `object-fit: contain` agar seluruh proporsi foto tetap terlihat dan tidak terpotong.
+- Foto lingkaran menggunakan `object-fit: cover` karena memang dimaksudkan sebagai crop potret wajah.
+- Foto yang sama digunakan untuk kedua posisi. Untuk hasil studio biru yang benar-benar bersih, gunakan foto portrait dengan latar yang sudah dihapus atau diubah menjadi biru.
 
-## Catatan konten
-- Data yang belum diberikan (misalnya email, LinkedIn, CV, dan persentase tingkat keahlian) tidak dibuat-buat. Saat ini kontak yang ditampilkan adalah GitHub.
-- Label keahlian menggunakan keterangan minat/dipelajari, bukan persentase kemampuan yang belum diverifikasi.
-- Jika ingin menambah email, LinkedIn, CV, atau proyek lain, berikan alamat/berkas dan informasi yang benar.
+## Animasi dan responsif
+- Animasi masuk untuk foto dan teks.
+- Lingkaran foto berdenyut lembut, foto utama bergerak sangat halus, dan garis bawah bercahaya.
+- Layout berubah menjadi satu kolom pada layar ponsel.
+- Navigasi ponsel memakai tombol menu.
+- Preferensi `prefers-reduced-motion` didukung.
 
-## File yang diperbarui
-- `index.html` — struktur halaman, isi profil, navigasi, interaksi tema dan menu.
-- `style.css` — tema visual, responsif, animasi, dan efek interaktif.
-- `CATATAN-DESAIN.md` — dokumentasi desain dan hal yang perlu dilengkapi.
+## Data
+- Email yang ditampilkan mengikuti alamat yang telah tercantum pada referensi desain.
+- GitHub: https://github.com/RENDIPRATAMA955
+- Tingkat keahlian tidak diberi persentase karena belum ada data tingkat kemampuan yang dikonfirmasi.
 
-## Setelah publikasi
-1. Tunggu GitHub Pages menyelesaikan deployment.
-2. Buka website lalu lakukan hard refresh: `Ctrl + Shift + R` (Windows/Linux) atau `Cmd + Shift + R` (Mac).
-3. Periksa tampilan desktop dan ponsel.
+## File
+- `index.html`: struktur dan konten.
+- `style.css`: tema, tata letak, responsif, dan animasi.
+- `CATATAN-DESAIN.md`: dokumentasi desain.
