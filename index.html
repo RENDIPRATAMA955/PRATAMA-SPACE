@@ -7,7 +7,7 @@
 <title>Rendi Pratama — PUSATKITA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=anim-extra-1">
+<link rel="stylesheet" href="style.css?v=anim-hero-1">
 </head>
 <body>
 <div class="site-intro" id="siteIntro" aria-label="Intro PUSATKITA">
@@ -43,14 +43,15 @@
 <section class="welcome hero-stage" id="home">
  <div class="hero-grid" aria-hidden="true"></div><div class="hero-scanline" aria-hidden="true"></div>
  <div class="hero-kicker"><span class="status-pulse"></span> PERSONAL DIGITAL SPACE <span class="kicker-line"></span> EST. 2026</div>
- <div class="hero-side hero-side-left"><span class="side-index">01 / IDENTITY</span><h2>IDEAS INTO<br><em>REALITY.</em></h2><p>Membangun, belajar, dan mengeksplorasi kemungkinan baru melalui teknologi.</p><a class="hero-side-link" href="#about">DISCOVER MY STORY <span>↗</span></a></div>
+ <div class="hero-side hero-side-left"><span class="side-index">01 / IDENTITY</span><h2>IDEAS INTO<br><em data-text="REALITY.">REALITY.</em></h2><p>Membangun, belajar, dan mengeksplorasi kemungkinan baru melalui teknologi.</p><a class="hero-side-link" href="#about">DISCOVER MY STORY <span>↗</span></a></div>
  <div class="hero-portrait-stage" id="heroPortraitStage">
   <div class="portrait-aura"></div><div class="portrait-orbit orbit-one"></div><div class="portrait-orbit orbit-two"></div><div class="portrait-orbit orbit-three"></div>
+  <svg class="portrait-ring" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><defs><path id="portraitRingPath" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs><text><textPath href="#portraitRingPath" textLength="1098" lengthAdjust="spacing">PUSATKITA • PERSONAL PORTFOLIO • RENDI PRATAMA • DIGITAL EXPERIENCE • </textPath></text></svg>
   <div class="portrait-crosshair crosshair-top" aria-hidden="true"></div><div class="portrait-crosshair crosshair-bottom" aria-hidden="true"></div>
   <div class="portrait-frame"><div class="portrait-frame-label"></div><img class="hero-portrait" src="82E95499-CAF7-4BD7-BD58-1D7B360D48FF.png?v=1" alt="Potret setengah badan Rendi Pratama" fetchpriority="high"><div class="portrait-frame-scan"></div><div class="portrait-frame-bottom"><span>RENDI PRATAMA</span><span>PERSONAL PROFILE</span></div></div>
   <span class="orbit-node node-one"></span><span class="orbit-node node-two"></span><span class="orbit-node node-three"></span>
  </div>
- <div class="hero-side hero-side-right"><span class="side-index">02 / PROFILE</span><div class="hero-name">RENDI<br><strong>PRATAMA<span>.</span></strong></div><p class="hero-role">WEB DEVELOPER <i>•</i> AI ENTHUSIAST <i>•</i> LIFELONG LEARNER</p><div class="hero-stats"><div><strong>01</strong><span>CREATIVITY</span></div><div><strong>02</strong><span>TECHNOLOGY</span></div><div><strong>∞</strong><span>LEARNING</span></div></div><a class="primary-link" href="#projects">EXPLORE PROJECTS <span>↘</span></a></div>
+ <div class="hero-side hero-side-right"><span class="side-index">02 / PROFILE</span><div class="hero-name">RENDI<br><strong>PRATAMA<span>.</span></strong></div><p class="hero-role"><b class="role-chip">WEB DEVELOPER</b> <i>•</i> <b class="role-chip">AI ENTHUSIAST</b> <i>•</i> <b class="role-chip">LIFELONG LEARNER</b></p><div class="hero-stats"><div><strong>01</strong><span>CREATIVITY</span></div><div><strong>02</strong><span>TECHNOLOGY</span></div><div><strong>∞</strong><span>LEARNING</span></div></div><a class="primary-link" href="#projects">EXPLORE PROJECTS <span>↘</span></a></div>
  <div class="hero-bottomline"><span>INDEPENDENT MIND. CONTINUOUS MOTION.</span><span class="hero-scroll"><i></i> SCROLL TO EXPLORE</span><span>JAPAN / ID</span></div>
  <div class="hero-coordinate" aria-hidden="true">PUSATKITA — DIGITAL EXPERIENCE / 2026</div>
 </section>
@@ -295,6 +296,25 @@ if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>
   window.addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;glow.classList.add('is-on');if(!raf)raf=requestAnimationFrame(loop);},{passive:true});
   document.documentElement.addEventListener('mouseleave',()=>glow.classList.remove('is-on'));
  }
+})();
+
+/* Hero: animasi masuk dijalankan setelah intro selesai, plus parallax ringan saat digulir. */
+(()=>{
+ const hero=document.getElementById('home');
+ if(!hero)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const go=()=>hero.classList.add('hero-go');
+ if(reduced||!document.body.classList.contains('intro-playing')){go();}
+ else{
+  const mo=new MutationObserver(()=>{if(!document.body.classList.contains('intro-playing')){mo.disconnect();window.setTimeout(go,250);}});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.setTimeout(()=>{mo.disconnect();go();},5200);
+ }
+ if(reduced)return;
+ let ticking=false;
+ const update=()=>{hero.style.setProperty('--hs',Math.min(window.scrollY,window.innerHeight*1.2).toFixed(1));ticking=false;};
+ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+ update();
 })();
 </script>
 </body></html>
