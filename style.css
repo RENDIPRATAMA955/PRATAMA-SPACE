@@ -412,3 +412,45 @@ footer a:hover{transform:translateY(-3px);color:#d8f4ff}
  .portrait-ring,.orbit-node:after,.portrait-crosshair,.role-chip,.hero-side-left h2 em:before,.hero-side-left h2 em:after{animation:none!important}
  .hero-side-left,.hero-side-right,.hero-portrait-stage,.hero-grid{translate:none!important}
 }
+
+ 
+/* PERSONAL WORKSPACE */
+.workspace-intro{max-width:650px;margin:-8px 0 20px;color:#9eacc5;font-size:.9rem;line-height:1.8}
+.workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.workspace-card{padding:22px;min-width:0}
+.workspace-card h3{margin:12px 0 3px;font-size:1.18rem;letter-spacing:-.025em}
+.workspace-subtitle{margin:0 0 18px;color:#9eacc5;font-size:.78rem;line-height:1.65}
+.workspace-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.workspace-kicker{font-size:.57rem;font-weight:850;letter-spacing:.16em;color:#80dfff}
+.workspace-live,.workspace-saved,.task-counter{font-size:.55rem;color:#8da4c2;font-weight:750;letter-spacing:.06em}
+.workspace-live{display:flex;align-items:center;gap:6px}
+.workspace-live i{width:6px;height:6px;border-radius:50%;background:#69e6c4;box-shadow:0 0 9px #69e6c4}
+.focus-display{margin:10px 0 0;text-align:center;font-size:clamp(3.4rem,8vw,5rem);font-weight:850;line-height:1.15;letter-spacing:-.07em;font-variant-numeric:tabular-nums;background:linear-gradient(110deg,#f4fbff,#72dfff 55%,#a5baff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.focus-mode{text-align:center;color:#91a9c9;font-size:.58rem;font-weight:800;letter-spacing:.15em;margin:6px 0 18px}
+.focus-presets{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.focus-preset,.workspace-secondary{border:1px solid #a5cfff30;border-radius:999px;padding:7px 11px;background:#ffffff08;color:#b8c9e3;font:inherit;font-size:.68rem;cursor:pointer;transition:.2s}
+.focus-preset:hover,.workspace-secondary:hover{border-color:#72dfff88;color:#e9faff}
+.focus-preset.active{background:#2874c633;border-color:#68d8ff99;color:#e8faff}
+.focus-actions{display:flex;justify-content:center;gap:9px;margin-top:17px}
+.workspace-primary{border:1px solid #70dfff88;border-radius:999px;padding:9px 22px;background:linear-gradient(110deg,#1c5bb2,#087b9e);color:#fff;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;box-shadow:0 5px 20px #087b9e33}
+.workspace-primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.workspace-feedback{min-height:18px;margin:12px 0 0;text-align:center;color:#8099ba;font-size:.65rem}
+.workspace-notes{display:block;width:100%;min-height:165px;resize:vertical;border:1px solid #9ccfff30;border-radius:13px;padding:13px;background:#050d1d88;color:#edf7ff;font:inherit;font-size:.8rem;line-height:1.7;outline:none}
+.workspace-notes:focus,.task-form input:focus{border-color:#70dfffaa;box-shadow:0 0 0 3px #48caff18}
+.workspace-notes::placeholder,.task-form input::placeholder{color:#7185a4}
+.notes-footer,.tasks-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:#7f94b2;font-size:.62rem}
+.task-form{display:flex;gap:8px}
+.task-form input{flex:1;min-width:0;border:1px solid #9ccfff30;border-radius:11px;padding:10px 12px;background:#050d1d88;color:#edf7ff;font:inherit;font-size:.76rem;outline:none}
+.task-form button{width:40px;flex:0 0 40px;border:1px solid #70dfff77;border-radius:11px;background:#15558b;color:#fff;font-size:1.35rem;cursor:pointer}
+.task-list{list-style:none;padding:0;margin:13px 0 0;display:grid;gap:7px;max-height:190px;overflow:auto}
+.task-list:empty:before{content:"Tugasmu akan muncul di sini.";display:block;padding:13px 4px;color:#7489a7;font-size:.72rem;text-align:center}
+.task-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #a5cfff20;border-radius:10px;background:#ffffff06}
+.task-item input{width:15px;height:15px;accent-color:#61d8ff;flex:0 0 auto}
+.task-item span{flex:1;min-width:0;overflow-wrap:anywhere;color:#dce9fa;font-size:.74rem}
+.task-item.done span{text-decoration:line-through;color:#7488a4}
+.task-delete{border:0;background:transparent;color:#8fa5c3;font-size:1rem;cursor:pointer;padding:2px 5px}
+.task-delete:hover{color:#ff9baf}
+.tasks-footer{padding-top:10px;border-top:1px solid #ffffff12}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:650px){.workspace-grid{grid-template-columns:1fr}.workspace-card{padding:18px}.focus-display{font-size:4rem}.workspace-intro{font-size:.82rem}.workspace-notes{min-height:140px}}
+@media(prefers-reduced-motion:reduce){.workspace-primary{transition:none}}
