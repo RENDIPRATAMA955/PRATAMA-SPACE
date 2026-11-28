@@ -4,92 +4,85 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a3d">
-  <title>Rendi Pratama | Profil & Portofolio</title>
   <meta name="description" content="Profil dan portofolio Rendi Pratama. Mengenal perjalanan, minat, dan proyek digital saya.">
+  <title>Rendi Pratama | PUSATKITA</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="nav">
-    <a class="logo" href="#top">RENDI PRATAMA<span>.</span></a>
+    <a class="logo" href="#top">PUSAT<span>KITA</span></a>
     <nav aria-label="Navigasi utama">
-      <a href="#profil">Profil</a>
-      <a href="#tentang">Tentang</a>
-      <a href="#proyek">Proyek</a>
-      <a href="#keahlian">Keahlian</a>
-      <a href="#kontak">Kontak</a>
+      <a href="#top">Beranda</a><a href="#profil">Profil</a><a href="#proyek">Proyek</a><a href="#keahlian">Keahlian</a><a href="#kontak">Kontak</a>
     </nav>
   </header>
-
   <main id="top">
-    <section class="banner" aria-labelledby="banner-title">
+    <section class="banner">
       <div class="banner-copy">
-        <p class="eyebrow">PROFIL PRIBADI</p>
-        <h1 id="banner-title">Halo, saya<br><span>Rendi Pratama.</span></h1>
+        <p class="eyebrow">PORTOFOLIO PRIBADI</p>
+        <h1>Halo, saya<br><span>Rendi Pratama.</span></h1>
         <p class="banner-lead">Saya tertarik pada teknologi, pemrograman, dan pemanfaatan AI untuk membantu menciptakan solusi digital.</p>
-        <div class="actions">
-          <a class="btn primary" href="#profil">Kenali saya</a>
-          <a class="btn outline" href="#proyek">Lihat proyek</a>
-        </div>
+        <div class="actions"><a class="btn primary" href="#proyek">Lihat proyek <span aria-hidden="true">↗</span></a><a class="btn outline" href="#profil">Tentang saya</a></div>
       </div>
-      <div class="banner-decoration" aria-hidden="true"><span>RP</span></div>
+      <div class="hero-orb orb-one" aria-hidden="true"></div><div class="hero-orb orb-two" aria-hidden="true"></div>
+      <div class="banner-mark" aria-hidden="true">RP</div>
     </section>
 
-    <section id="profil" class="profile-section">
+    <section id="profil" class="profile-section reveal">
       <div class="profile-photo-wrap">
-        <img class="profile-photo" src="foto-rendi-studio.png" alt="Foto profil Rendi Pratama dengan latar studio biru">
+        <div class="profile-placeholder" id="profilePlaceholder" aria-label="Inisial Rendi Pratama">RP</div>
+        <img class="profile-photo" src="foto-rendi-studio.png" alt="Foto studio Rendi Pratama" onerror="this.style.display='none'">
       </div>
       <div class="profile-copy">
-        <p class="eyebrow">PROFIL SAYA</p>
-        <h2>Rendi Pratama</h2>
+        <p class="eyebrow">KENALI SAYA</p><h2>Rendi Pratama</h2>
         <p>Saya adalah pribadi yang senang belajar dan mengeksplorasi teknologi. Saya memanfaatkan AI sebagai alat bantu untuk memahami hal baru, mengembangkan ide, dan mengerjakan proyek digital.</p>
-        <p class="profile-note">Foto profil ditampilkan dengan konsep studio berlatar biru untuk memberikan kesan rapi, profesional, dan konsisten dengan identitas visual website ini.</p>
+        <p class="profile-note">Terus belajar, terus berkembang, dan berusaha menghasilkan karya yang bermanfaat.</p>
       </div>
     </section>
 
-    <section id="tentang">
-      <p class="eyebrow">LATAR BELAKANG</p>
-      <h2>Tentang saya</h2>
+    <section id="tentang" class="reveal">
+      <p class="eyebrow">LATAR BELAKANG</p><h2>Tentang saya</h2>
       <p>Saya terus mengembangkan kemampuan di bidang teknologi dan pemrograman. Saya percaya proses belajar, latihan, dan keberanian mencoba merupakan bagian penting untuk menghasilkan karya yang lebih baik.</p>
     </section>
 
-    <section id="proyek">
-      <p class="eyebrow">YANG SEDANG SAYA BANGUN</p>
-      <h2>Proyek</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>PUSATKITA</h3>
-          <p>Website profil dan portofolio pribadi yang dibangun menggunakan HTML dan CSS, lalu dipublikasikan melalui GitHub Pages.</p>
-          <p class="tags">HTML · CSS · GitHub Pages</p>
-          <a href="https://github.com/RENDIPRATAMA955/PUSATKITA" target="_blank" rel="noopener noreferrer">Lihat repositori di GitHub ↗</a>
-        </article>
+    <section id="keahlian" class="reveal">
+      <p class="eyebrow">TERUS BERTUMBUH</p><h2>Minat dan keahlian</h2>
+      <div class="skill-grid">
+        <div class="skill-card"><span>01</span><h3>Teknologi AI</h3><p>Memanfaatkan AI sebagai alat bantu kerja dan eksplorasi ide.</p></div>
+        <div class="skill-card"><span>02</span><h3>Programming</h3><p>Mempelajari logika dan dasar pengembangan perangkat lunak.</p></div>
+        <div class="skill-card"><span>03</span><h3>Pengembangan web</h3><p>Membangun tampilan web menggunakan HTML dan CSS.</p></div>
       </div>
     </section>
 
-    <section id="keahlian">
-      <p class="eyebrow">TERUS BERKEMBANG</p>
-      <h2>Minat dan keahlian</h2>
-      <ul class="skills">
-        <li>Teknologi AI</li>
-        <li>Programming</li>
-        <li>Pengembangan web</li>
-        <li>Belajar teknologi baru</li>
-      </ul>
+    <section id="proyek" class="reveal">
+      <p class="eyebrow">KARYA SAYA</p><h2>Proyek pilihan</h2>
+      <article class="project-card">
+        <div class="project-visual"><span class="project-symbol">&lt;/&gt;</span><span class="project-caption">PERSONAL WEBSITE</span></div>
+        <div class="project-copy"><p class="project-type">WEBSITE · 2026</p><h3>PUSATKITA</h3><p>Website profil dan portofolio pribadi yang dibangun menggunakan HTML dan CSS, lalu dipublikasikan melalui GitHub Pages.</p><p class="tags">HTML <i></i> CSS <i></i> GitHub Pages</p><a href="https://github.com/RENDIPRATAMA955/PUSATKITA" target="_blank" rel="noopener noreferrer">Lihat repositori <span aria-hidden="true">↗</span></a></div>
+      </article>
     </section>
 
-    <section id="kontak">
-      <p class="eyebrow">TERHUBUNG</p>
-      <h2>Kontak</h2>
-      <p>Untuk melihat aktivitas dan proyek saya, kunjungi profil GitHub berikut.</p>
-      <a class="contact-link" href="https://github.com/RENDIPRATAMA955" target="_blank" rel="noopener noreferrer">github.com/RENDIPRATAMA955 ↗</a>
+    <section id="kontak" class="contact-panel reveal">
+      <div><p class="eyebrow">MARI TERHUBUNG</p><h2>Punya ide atau ingin berdiskusi?</h2><p>Silakan kunjungi GitHub saya untuk melihat aktivitas dan proyek yang sedang saya kembangkan.</p></div>
+      <a class="btn primary" href="https://github.com/RENDIPRATAMA955" target="_blank" rel="noopener noreferrer">Kunjungi GitHub ↗</a>
     </section>
   </main>
-
-  <footer>
-    <p>© <span id="year"></span> Rendi Pratama. Dibuat dengan semangat belajar.</p>
-  </footer>
-
+  <footer><p>© <span id="year"></span> PUSATKITA · Dibuat oleh Rendi Pratama</p><a href="#top">Kembali ke atas ↑</a></footer>
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+    const items = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      items.forEach((item) => observer.observe(item));
+    } else {
+      items.forEach((item) => item.classList.add("is-visible"));
+    }
   </script>
 </body>
 </html>
