@@ -30,26 +30,26 @@ drop policy if exists "Users can view their own Kanji corrections" on public.kan
 create policy "Users can view their own Kanji corrections"
   on public.kanji_corrections for select
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can add their own Kanji corrections" on public.kanji_corrections;
 create policy "Users can add their own Kanji corrections"
   on public.kanji_corrections for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can update their own Kanji corrections" on public.kanji_corrections;
 create policy "Users can update their own Kanji corrections"
   on public.kanji_corrections for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete their own Kanji corrections" on public.kanji_corrections;
 create policy "Users can delete their own Kanji corrections"
   on public.kanji_corrections for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 grant select, insert, update, delete on public.kanji_corrections to authenticated;
 
