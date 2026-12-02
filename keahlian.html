@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050711"><meta name="description" content="Hal yang sedang dikembangkan Rendi Pratama."><title>Keahlian — PRATAMA SPACE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="multipage.css"></head><body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div><header class="topbar">
+ <a class="wordmark" href="#home">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a>
+ <div class="orb-controls">
+  <button class="orb-button menu-button" id="menuButton" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu"><span class="orb-icon menu-glyph"><i></i><i></i></span></button>
+  <button class="orb-button music-button" id="musicButton" type="button" aria-label="Buka pemutar musik" aria-expanded="false" aria-controls="musicPanel"><span class="orb-icon music-glyph"><i></i><i></i><i></i><i></i></span></button>
+ </div>
+ <nav class="menu" id="menu" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="tentang.html">Tentang</a><a href="keahlian.html">Keahlian</a><a href="workspace.html">Workspace</a><a href="flashcards.html">Flashcards</a><a href="guestbook.html">Guestbook</a><a href="proyek.html">Proyek</a><a href="kontak.html">Kontak</a></nav>
+ <section class="music-panel" id="musicPanel" aria-label="Pemutar musik" hidden>
+  <div class="music-panel-top"><span class="music-eyebrow">PRATAMA SPACE AUDIO</span><span class="music-status" id="musicStatus"><i></i> READY</span></div>
+  <div class="music-track"><div class="music-cover" aria-hidden="true"><span>♪</span></div><div class="music-track-copy"><strong>NOW PLAYING</strong><span>PERSONAL AUDIO EXPERIENCE</span></div></div>
+  <div class="music-controls"><button class="music-play" id="musicPlay" type="button" aria-label="Putar musik"><span>▶</span></button><input class="music-progress" id="musicProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi musik"><span class="music-time" id="musicTime">--:--</span></div>
+  <audio id="siteMusic" preload="metadata" src="musik.mp3"></audio>
+ </section>
+</header><main><section class="content-section " id="skills"><div class="section-heading"><span>02 / SKILLS</span><h2>Hal yang sedang saya kembangkan.</h2></div><div class="skill-grid"><div class="glass-panel skill-item"><span>01</span><b>HTML & CSS</b><small>Struktur dan tampilan web</small></div><div class="glass-panel skill-item"><span>02</span><b>JavaScript Dasar</b><small>Interaksi pada halaman web</small></div><div class="glass-panel skill-item"><span>03</span><b>Web Design</b><small>Layout dan pengalaman pengguna</small></div><div class="glass-panel skill-item"><span>04</span><b>Language Learning</b><small>Pembelajaran bahasa dan pengembangan diri</small></div></div></section></main><footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer><script></script><script>document.getElementById('year').textContent=new Date().getFullYear();
+const menuButton=document.getElementById('menuButton'),menu=document.getElementById('menu');
+const musicButton=document.getElementById('musicButton'),musicPanel=document.getElementById('musicPanel');
+const closeMenu=()=>{menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');};
+const closeMusic=()=>{musicPanel.hidden=true;musicButton.classList.remove('is-active');musicButton.setAttribute('aria-expanded','false');};
+menuButton.addEventListener('click',()=>{const open=!menu.classList.contains('open');closeMusic();menu.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));});
+musicButton.addEventListener('click',()=>{const open=musicPanel.hidden;closeMenu();musicPanel.hidden=!open;musicButton.classList.toggle('is-active',open);musicButton.setAttribute('aria-expanded',String(open));});
+const siteMusic=document.getElementById('siteMusic'),musicPlay=document.getElementById('musicPlay'),musicProgress=document.getElementById('musicProgress'),musicTime=document.getElementById('musicTime'),musicStatus=document.getElementById('musicStatus');
+const formatMusicTime=value=>{if(!Number.isFinite(value))return '--:--';const m=Math.floor(value/60),s=Math.floor(value%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');};
+musicPlay.addEventListener('click',async()=>{try{if(siteMusic.paused)await siteMusic.play();else siteMusic.pause();}catch(error){musicStatus.innerHTML='<i></i> AUDIO UNAVAILABLE';}});
+siteMusic.addEventListener('play',()=>{musicPlay.innerHTML='<span>Ⅱ</span>';musicPlay.setAttribute('aria-label','Jeda musik');musicStatus.innerHTML='<i></i> PLAYING';musicButton.classList.add('is-active');});
+siteMusic.addEventListener('pause',()=>{musicPlay.innerHTML='<span>▶</span>';musicPlay.setAttribute('aria-label','Putar musik');musicStatus.innerHTML='<i></i> PAUSED';musicButton.classList.remove('is-active');});
+siteMusic.addEventListener('loadedmetadata',()=>{musicTime.textContent='00:00 / '+formatMusicTime(siteMusic.duration);});
+siteMusic.addEventListener('timeupdate',()=>{if(Number.isFinite(siteMusic.duration)&&siteMusic.duration>0){musicProgress.value=String(siteMusic.currentTime/siteMusic.duration*100);musicTime.textContent=formatMusicTime(siteMusic.currentTime)+' / '+formatMusicTime(siteMusic.duration);}});
+musicProgress.addEventListener('input',()=>{if(Number.isFinite(siteMusic.duration)&&siteMusic.duration>0)siteMusic.currentTime=(Number(musicProgress.value)/100)*siteMusic.duration;});
+siteMusic.addEventListener('ended',()=>{musicProgress.value='0';});
+siteMusic.addEventListener('error',()=>{musicStatus.innerHTML='<i></i> AUDIO FILE MISSING';musicPlay.disabled=true;});
+menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+document.addEventListener('click',event=>{if(!event.target.closest('.topbar')){closeMenu();closeMusic();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();closeMusic();}});
+</script></body></html>
