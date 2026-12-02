@@ -22,3 +22,11 @@ body.kanji-page{background:var(--k-bg);color:var(--k-text);font-family:Inter,sys
 @media(max-width:760px){.kanji-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-actions{grid-template-columns:1fr}.action-card{padding:13px}.hero-kanji{font-size:6rem}.kanji-shell{width:min(100% - 22px,680px);margin-top:14px}.learning-overview,.library-section,.statistics-section,.study-panel{padding:16px}.level-line{grid-template-columns:auto 1fr}.level-line>span{grid-column:1/-1;text-align:right}.flashcard-face{min-height:270px}}
 @media(max-width:420px){.kanji-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kanji-tile{min-height:112px}.kanji-tile-char{font-size:1.9rem}.library-tools{flex-direction:column}.library-tools select{height:42px}.quiz-choices{grid-template-columns:1fr}.flash-controls{flex-wrap:wrap}.flash-controls button{min-width:30%}.recall-controls{flex-direction:column}.hero-copy p{font-size:.8rem}.hero-kanji{font-size:4.5rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.kanji-page .topbar{position:relative;z-index:5;display:flex;align-items:center;width:min(1080px,calc(100% - 32px));margin:0 auto;padding:22px 0 8px}
+.kanji-page .brand{display:inline-flex;flex-direction:column;color:#f0f5ff;text-decoration:none;font-size:1rem;font-weight:900;letter-spacing:.07em}
+.kanji-page .brand span{color:#91caff}
+.kanji-page .brand small{margin-top:4px;color:#8194b1;font-size:.5rem;font-weight:750;letter-spacing:.19em}
+.kanji-page footer{display:flex;justify-content:space-between;gap:12px;width:min(1080px,calc(100% - 32px));margin:0 auto 100px;padding:20px 0;border-top:1px solid #ffffff13;color:#7788a1;font-size:.62rem}
+.kanji-page footer a{color:#9dcaff;text-decoration:none}
+@media(max-width:540px){.kanji-page .topbar{width:calc(100% - 24px);padding-top:16px}.kanji-page footer{flex-direction:column;width:calc(100% - 24px)}}
