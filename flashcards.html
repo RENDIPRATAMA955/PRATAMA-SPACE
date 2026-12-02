@@ -16,6 +16,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="app-shell.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase-config.js" defer></script>
+<script src="academy-data.js" defer></script>
 <script src="kanji-learning.js" defer></script>
 <script src="app-shell.js" defer></script>
 </head>
@@ -79,6 +82,7 @@
   <section class="corrections-section learning-tab-panel" data-learning-panel="corrections" hidden>
     <div class="section-heading"><div><span class="k-label">QUIZ REVIEW</span><h2>Riwayat Koreksi N5</h2><p>Kesalahan tersimpan permanen sampai kamu menghapusnya.</p></div><span class="count-chip" id="correctionCount">0 catatan</span></div>
     <div class="correction-toolbar"><label>Filter <select id="correctionFilter"><option value="all">Semua catatan</option><option value="open">Belum diperbaiki</option><option value="resolved">Sudah diperbaiki</option></select></label><button class="text-button" id="clearCorrections" type="button">Hapus semua</button></div>
+    <div class="correction-cloud-bar"><p id="correctionSyncStatus" role="status">Memeriksa koneksi akun...</p><button class="soft-button" id="correctionCloudLogin" type="button" hidden>Masuk dengan Google untuk sinkronisasi</button></div>
     <div id="correctionList" class="correction-list"><p class="muted">Belum ada jawaban salah.</p></div>
   </section>
 
