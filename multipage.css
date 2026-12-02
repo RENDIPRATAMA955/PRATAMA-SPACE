@@ -1,0 +1,8 @@
+
+/* Multi-page PRATAMA SPACE layout */
+.page-view{display:block!important;}
+.page-view.is-active{display:block!important;}
+.content-section{opacity:1;transform:none;min-height:calc(100vh - 150px);padding-top:125px;}
+.welcome{display:flex!important;}
+.menu a[aria-current="page"]{color:var(--cyan);text-shadow:0 0 14px #6ddcff66}
+@media(max-width:760px){.content-section{padding-top:110px;}}
