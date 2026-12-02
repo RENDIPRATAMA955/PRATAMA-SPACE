@@ -132,6 +132,7 @@
   let quizLocked = false;
   let quizSize = 10;
   let selectedFilter = 'all';
+  let libraryExpanded = false;
 
   KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
   saveJSON(PROGRESS_KEY, progress);
@@ -155,9 +156,12 @@
   function renderLibrary(){
     const query=$('kanjiSearch').value.trim().toLowerCase();
     const list=KANJI.filter(k=>(selectedFilter==='all'||(selectedFilter==='mastered'?progress[k.k].mastered:selectedFilter==='new'?progress[k.k].seen===0:selectedFilter==='review'?progress[k.k].due<=today()&&!progress[k.k].mastered:true)) && (!query || (k.k+k.meaning+k.on.join(' ')+k.kun.join(' ')+k.words.map(w=>w.join(' ')).join(' ')).toLowerCase().includes(query)));
-    $('kanjiGrid').innerHTML=list.map(k=>'<button class="kanji-tile" type="button" data-kanji="'+k.k+'"><span class="kanji-tile-char">'+k.k+'</span><span class="kanji-tile-meaning">'+safe(k.meaning)+'</span><span class="kanji-tile-status">'+(progress[k.k].mastered?'Dikuasai':progress[k.k].seen?'Dipelajari':'Belum dipelajari')+'</span></button>').join('');
+    const visible=libraryExpanded?list:list.slice(0,12);
+    $('kanjiGrid').innerHTML=visible.map(k=>'<button class="kanji-tile" type="button" data-kanji="'+k.k+'"><span class="kanji-tile-char">'+k.k+'</span><span class="kanji-tile-meaning">'+safe(k.meaning)+'</span><span class="kanji-tile-status">'+(progress[k.k].mastered?'Dikuasai':progress[k.k].seen?'Dipelajari':'Belum dipelajari')+'</span></button>').join('');
     $('libraryCount').textContent=list.length+' Kanji';
     $('libraryEmpty').hidden=list.length>0;
+    $('libraryExpand').hidden=list.length<=12;
+    $('libraryExpand').textContent=libraryExpanded?'Tampilkan lebih sedikit ↑':'Tampilkan semua '+list.length+' Kanji ↓';
   }
 
   function openDetail(character){
@@ -281,8 +285,18 @@
   $('kanjiGrid').addEventListener('click',e=>{const b=e.target.closest('[data-kanji]');if(b)openDetail(b.dataset.kanji);});
   $('closeDetail').addEventListener('click',closeDetail);
   $('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))closeDetail();});
-  $('kanjiSearch').addEventListener('input',renderLibrary);
-  $('kanjiFilter').addEventListener('change',e=>{selectedFilter=e.target.value;renderLibrary();});
+  $('kanjiSearch').addEventListener('input',()=>{libraryExpanded=false;renderLibrary();});
+  $('kanjiFilter').addEventListener('change',e=>{selectedFilter=e.target.value;libraryExpanded=false;renderLibrary();});
+  $('libraryExpand').addEventListener('click',()=>{libraryExpanded=!libraryExpanded;renderLibrary();});
+  document.querySelectorAll('[data-learning-tab]').forEach(button=>button.addEventListener('click',()=>{
+    const target=button.dataset.learningTab;
+    document.querySelectorAll('[data-learning-tab]').forEach(tab=>{
+      const active=tab===button;
+      tab.classList.toggle('is-active',active);
+      tab.setAttribute('aria-selected',String(active));
+    });
+    document.querySelectorAll('[data-learning-panel]').forEach(panel=>{panel.hidden=panel.dataset.learningPanel!==target;});
+  }));
   $('startFlashcards').addEventListener('click',()=>beginFlashcards());
   $('startQuiz').addEventListener('click',buildQuiz);
   $('startReview').addEventListener('click',startReview);
