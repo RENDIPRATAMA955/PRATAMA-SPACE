@@ -213,13 +213,13 @@
   async function start() {
     const { data } = await db.auth.getSession(); session = data.session;
     me = await loadMyProfile();
-    window.dispatchEvent(new Event('community-auth-ready'));
+    window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
     mountGuestbook();
     await mountProfile();
     mountSearch();
     db.auth.onAuthStateChange(async (_event, next) => {
       session = next; me = await loadMyProfile();
-      window.dispatchEvent(new Event('community-auth-ready'));
+      window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
       if ($('profileCommunity')) { $('profileCommunity').dataset.refresh = String(Date.now()); await mountProfile(); }
     });
   }
