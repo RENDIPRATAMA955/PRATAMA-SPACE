@@ -317,7 +317,7 @@
         if(!remote || String(item.lastWrong||'')>String(remote.lastWrong||'')) merged.set(item.id,item);
       });
       corrections=Array.from(merged.values());
-      saveCorrections();
+      saveJSON(CORRECTION_KEY,corrections);
       await cloud.save('N5',corrections);
       renderCorrections();
       setCorrectionSyncStatus('Terhubung. Riwayat N5 tersinkron ke akunmu.',false);
