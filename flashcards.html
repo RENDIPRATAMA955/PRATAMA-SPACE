@@ -23,7 +23,7 @@
   <div class="eyebrow"><span></span> LEARNING WORKSPACE / 01</div>
   <h1>Belajar lebih <em>melekat.</em></h1>
   <p>Buat kartu pertanyaan dan jawabanmu sendiri. Ulangi, uji ingatan, dan bangun kebiasaan belajar sedikit demi sedikit.</p>
-  <div class="hero-actions"><button class="primary-btn" id="newCardBtn">＋ Buat flashcard</button><button class="quiet-btn" id="startStudyBtn">Mulai sesi belajar ↗</button></div>
+  <div class="hero-actions"><button class="primary-btn" id="newCardBtn">＋ Buat flashcard</button><button class="quiet-btn" id="startStudyBtn">Mode kartu ↗</button><button class="primary-btn" id="startQuizBtn">Mulai kuis ABC ✦</button></div>
  </section>
  <section class="stats-grid" aria-label="Statistik flashcard">
   <article class="stat-card"><span>TOTAL KARTU</span><strong id="totalCards">0</strong><small>Semua materi tersimpan</small></article>
@@ -38,6 +38,12 @@
   </div>
   <div class="card-grid" id="cardGrid"></div>
   <div class="empty-state" id="emptyState"><div class="empty-symbol">✳</div><h3>Belum ada kartu belajar</h3><p>Mulai dari satu pertanyaan sederhana. Materi bisa kamu tambahkan kapan saja.</p><button class="primary-btn" id="emptyCreateBtn">Buat kartu pertama</button></div>
+ </section>
+ <section class="quiz-section" id="quizSection" hidden>
+  <div class="section-head"><div><span class="section-index">CHALLENGE MODE</span><h2>Kuis pilihan ganda</h2></div><button class="quiet-btn" id="exitQuizBtn">Keluar kuis ×</button></div>
+  <div class="quiz-scorebar"><div><span>POIN</span><strong id="quizPoints">0</strong></div><div><span>LEVEL</span><strong id="quizLevel">Pemula</strong></div><div><span>STREAK</span><strong id="quizStreak">0</strong></div></div>
+  <div class="quiz-progress"><span id="quizProgress"></span></div><div class="quiz-question-card"><div class="quiz-question-meta"><span id="quizCategory">JLPT N5 KANJI</span><span id="quizCount">SOAL 1 / 10</span></div><h3 id="quizQuestion">Pertanyaan</h3><p>Pilih satu jawaban yang paling tepat.</p></div>
+  <div class="quiz-options" id="quizOptions"></div><div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div><div class="quiz-footer"><span id="quizPointsHint">Jawaban benar +10 poin</span><button class="primary-btn" id="nextQuizQuestion" disabled>Soal berikutnya →</button></div>
  </section>
  <section class="study-section" id="studySection" hidden>
   <div class="section-head"><div><span class="section-index">FOCUS MODE</span><h2>Sesi belajar</h2></div><button class="quiet-btn" id="exitStudyBtn">Keluar sesi ×</button></div>
