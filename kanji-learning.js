@@ -55,6 +55,7 @@
     {k:'上',meaning:'atas; naik',on:['ジョウ','ショウ'],kun:['うえ','あ.がる','のぼ.る'],strokes:3,words:[['上','うえ','atas'],['上手','じょうず','pandai']]},
     {k:'東',meaning:'timur',on:['トウ'],kun:['ひがし'],strokes:8,words:[['東','ひがし','timur'],['東京','とうきょう','Tokyo']]},
     {k:'新',meaning:'baru',on:['シン'],kun:['あたら.しい','あら.た','にい'],strokes:13,words:[['新しい','あたらしい','baru'],['新聞','しんぶん','koran']]},
+    {k:'入',meaning:'masuk',on:['ニュウ'],kun:['い.る','い.れる','はい.る'],strokes:2,words:[['入る','はいる','masuk'],['入口','いりぐち','pintu masuk']]},
     {k:'立',meaning:'berdiri',on:['リツ','リュウ'],kun:['た.つ','た.てる'],strokes:5,words:[['立つ','たつ','berdiri'],['立入禁止','たちいりきんし','dilarang masuk']]},
     {k:'手',meaning:'tangan',on:['シュ'],kun:['て','た'],strokes:4,words:[['手','て','tangan'],['上手','じょうず','pandai']]},
     {k:'学',meaning:'belajar; ilmu',on:['ガク'],kun:['まな.ぶ'],strokes:8,words:[['学校','がっこう','sekolah'],['学生','がくせい','pelajar']]},
