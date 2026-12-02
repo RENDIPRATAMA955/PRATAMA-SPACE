@@ -255,9 +255,9 @@
     else{p.wrong++;p.mastered=false;p.due=today();
       let record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(!record){record={id:q.kanji.k+'-'+q.type,kanji:q.kanji.k,type:q.type,chosen,correct:q.correct,wrongCount:0,resolved:false,firstWrong:new Date().toISOString(),lastWrong:new Date().toISOString()};corrections.push(record);}
-      record.chosen=chosen;record.correct=q.correct;record.wrongCount=(record.wrongCount||0)+1;record.resolved=false;record.lastWrong=new Date().toISOString();saveJSON(CORRECTION_KEY,corrections);
+      record.chosen=chosen;record.correct=q.correct;record.wrongCount=(record.wrongCount||0)+1;record.resolved=false;record.lastWrong=new Date().toISOString();saveCorrections();
       $('quizFeedback').textContent='Belum tepat. Jawaban: '+q.correct;$('quizFeedback').className='quiz-feedback is-bad';}
-    if(correct){const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);if(record){record.resolved=true;record.lastCorrect=new Date().toISOString();saveJSON(CORRECTION_KEY,corrections);}}
+    if(correct){const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);if(record){record.resolved=true;record.retryCorrectCount=(record.retryCorrectCount||0)+(quizRetryMode?1:0);record.lastCorrect=new Date().toISOString();saveCorrections();}}
     saveJSON(PROGRESS_KEY,progress);syncDashboardCards();saveJSON(SCORE_KEY,score);
     $('quizNext').disabled=false;
     renderStats();renderLibrary();
@@ -287,6 +287,43 @@
     beginFlashcards(items);
   }
 
+
+  function setCorrectionSyncStatus(message, needsLogin){
+    const status=$('correctionSyncStatus');
+    if(status) status.textContent=message;
+    const login=$('correctionCloudLogin');
+    if(login) login.hidden=!needsLogin;
+  }
+  function saveCorrections(){
+    saveJSON(CORRECTION_KEY,corrections);
+    const cloud=window.PratamaAcademy;
+    if(cloud && cloud.ready){
+      cloud.save('N5',corrections).then(result=>{
+        if(result.saved) setCorrectionSyncStatus('Tersinkron ke akun Supabase.',false);
+        else setCorrectionSyncStatus('Data tersimpan di perangkat. Masuk untuk sinkronisasi.',true);
+      }).catch(error=>setCorrectionSyncStatus('Sinkronisasi gagal: '+error.message,false));
+    }
+  }
+  async function initializeCloudCorrections(){
+    const cloud=window.PratamaAcademy;
+    if(!cloud || !cloud.ready){setCorrectionSyncStatus('Penyimpanan akun belum tersedia. Data tetap tersimpan di perangkat.',false);return;}
+    try{
+      const result=await cloud.load('N5');
+      if(!result.user){setCorrectionSyncStatus('Data tersimpan di perangkat. Masuk untuk sinkronisasi lintas perangkat.',true);return;}
+      const merged=new Map();
+      result.records.forEach(item=>merged.set(item.id,item));
+      corrections.forEach(item=>{
+        const remote=merged.get(item.id);
+        if(!remote || String(item.lastWrong||'')>String(remote.lastWrong||'')) merged.set(item.id,item);
+      });
+      corrections=Array.from(merged.values());
+      saveCorrections();
+      await cloud.save('N5',corrections);
+      renderCorrections();
+      setCorrectionSyncStatus('Terhubung. Riwayat N5 tersinkron ke akunmu.',false);
+    }catch(error){setCorrectionSyncStatus('Gagal memuat riwayat akun: '+error.message,false);}
+  }
+
   function renderCorrections(){
     const filter=$('correctionFilter').value;
     const list=corrections.filter(item=>filter==='all'||(filter==='resolved'?item.resolved:!item.resolved));
@@ -294,7 +331,7 @@
     $('correctionList').innerHTML=list.length?list.slice().sort((a,b)=>String(b.lastWrong).localeCompare(String(a.lastWrong))).map(item=>{
       const k=KANJI.find(entry=>entry.k===item.kanji);if(!k)return '';
       const prompt=item.type==='meaning'?'Arti Kanji':item.type==='onyomi'?'Onyomi':'Kunyomi';
-      return '<article class="correction-card"><div class="correction-kanji">'+safe(k.k)+'</div><div class="correction-copy"><strong>'+safe(k.meaning)+'</strong><small>'+prompt+' · Salah '+(item.wrongCount||1)+' kali</small><span class="correction-answer">Jawabanmu: '+safe(item.chosen)+'</span><span class="correction-answer is-correct">Jawaban benar: '+safe(item.correct)+'</span><small class="correction-status '+(item.resolved?'is-resolved':'')+'">'+(item.resolved?'Sudah diperbaiki':'Belum diperbaiki')+'</small></div><div class="correction-actions"><button type="button" data-retry-correction="'+safe(item.id)+'">Latihan ulang</button><button type="button" class="correction-delete" data-delete-correction="'+safe(item.id)+'" aria-label="Hapus catatan">Hapus</button></div></article>';
+      return '<article class="correction-card"><div class="correction-kanji">'+safe(k.k)+'</div><div class="correction-copy"><strong>'+safe(k.meaning)+'</strong><small>'+prompt+' · Salah '+(item.wrongCount||1)+' kali · Berhasil diulang '+(item.retryCorrectCount||0)+' kali</small><span class="correction-answer">Jawabanmu: '+safe(item.chosen)+'</span><span class="correction-answer is-correct">Jawaban benar: '+safe(item.correct)+'</span><span class="correction-answer">Onyomi: '+safe(k.on.join('、')||'—')+' · Kunyomi: '+safe(k.kun.join('、')||'—')+'</span><small class="correction-vocab">Contoh: '+safe((k.words||[]).slice(0,2).map(w=>w[0]+' ('+w[1]+') — '+w[2]).join(' · '))+'</small><small class="correction-status '+(item.resolved?'is-resolved':'')+'">'+(item.resolved?'Sudah diperbaiki':'Belum diperbaiki')+'</small></div><div class="correction-actions"><button type="button" data-retry-correction="'+safe(item.id)+'">Latihan ulang</button><button type="button" class="correction-delete" data-delete-correction="'+safe(item.id)+'" aria-label="Hapus catatan">Hapus</button></div></article>';
     }).join('')||'<p class="muted">'+(corrections.length?'Tidak ada catatan untuk filter ini.':'Belum ada jawaban salah. Catatan kesalahan dari kuis akan muncul di sini.')+'</p>';
   }
 
@@ -336,19 +373,21 @@
   $('flashClose').addEventListener('click',()=>{$('flashcardPanel').hidden=true;});
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
   $('correctionFilter').addEventListener('change',renderCorrections);
+  $('correctionCloudLogin')?.addEventListener('click',async()=>{try{await window.PratamaAcademy.signIn();}catch(error){setCorrectionSyncStatus('Login gagal: '+error.message,false);}});
+
   $('correctionList').addEventListener('click',e=>{
     const retry=e.target.closest('[data-retry-correction]');
     const remove=e.target.closest('[data-delete-correction]');
     if(retry){const item=corrections.find(entry=>entry.id===retry.dataset.retryCorrection);const k=item&&KANJI.find(entry=>entry.k===item.kanji);if(k)buildQuiz([k],true);}
-    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveJSON(CORRECTION_KEY,corrections);renderCorrections();}}
+    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveCorrections();window.PratamaAcademy?.remove('N5',item.kanji,item.type).catch(error=>setCorrectionSyncStatus('Gagal menghapus dari akun: '+error.message,false));renderCorrections();}}
   });
-  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveJSON(CORRECTION_KEY,corrections);renderCorrections();}});
+  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear('N5').catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
   $('quizNext').addEventListener('click',nextQuiz);
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
   $('year').textContent=new Date().getFullYear();
-  renderStats();renderLibrary();renderHistory();renderCorrections();
+  renderStats();renderLibrary();renderHistory();renderCorrections();initializeCloudCorrections();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();
