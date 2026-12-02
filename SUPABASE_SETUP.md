@@ -1,23 +1,30 @@
-# Setup Supabase Guestbook — PUSATKITA
+# Setup Google Login, Profil, dan Komunitas — PRATAMA SPACE
 
-## 1. Create the Supabase project
-Create a project at https://supabase.com/dashboard.
+## 1. Jalankan migrasi database
+Buka Supabase Dashboard → SQL Editor. Salin seluruh isi file `community-schema.sql`, lalu Run. Skrip ini membuat profil publik, username unik, komentar bertingkat, aturan Row Level Security, dan bucket foto profil.
 
-## 2. Create the table and security policies
-Open **SQL Editor**, paste the complete contents of `supabase-schema.sql`, and run it.
+## 2. Aktifkan Google Login di Supabase
+1. Buka Authentication → Providers → Google, lalu aktifkan Google.
+2. Buat OAuth Client ID bertipe Web di Google Cloud Console.
+3. Masukkan Client ID dan Client Secret ke provider Google di Supabase.
+4. Tambahkan callback URL yang ditampilkan Supabase ke Authorized redirect URIs pada Google Cloud.
+5. Di Supabase Authentication → URL Configuration, set Site URL ke `https://rendipratama955.github.io`.
+6. Tambahkan redirect URL `https://rendipratama955.github.io/PUSATKITA/**` ke daftar Redirect URLs.
 
-## 3. Add the public project credentials
-Open **Project Settings → API** (or the Connect dialog) and copy the Project URL and the **anon / publishable** key. Put them in `supabase-config.js`:
-- `url`: your Project URL (format: https://YOUR-PROJECT.supabase.co)
-- `anonKey`: your anon / publishable key
+Jangan masukkan Google Client Secret ke repository. Simpan hanya di pengaturan provider Supabase.
 
-The anon key is intended for browser use when Row Level Security is enabled. Never use the `service_role` or secret key in this website or commit it to GitHub.
+## 3. Cek konfigurasi frontend
+`supabase-config.js` harus berisi Project URL dan publishable/anon key yang cocok dengan proyek Supabase. Jangan pernah memakai service_role/secret key di browser.
 
-## 4. Moderate guestbook messages
-New submissions are stored with `is_approved = false` and are not visible publicly. In Supabase **Table Editor → guestbook_entries**, review a row and change `is_approved` to `true` to publish it. Set it back to `false` to hide it.
+## 4. Perilaku aplikasi
+- Pengunjung tanpa login tetap dapat membaca komentar publik; composer/kolom menulis tampil blur dan terkunci.
+- Login Google membuka kolom komentar, balasan, dan profil pengguna.
+- Username 3–20 karakter: huruf kecil, angka, garis bawah; unik tanpa membedakan kapital.
+- Nama tampilan 2–40 karakter; bio maksimal 240 karakter.
+- ID profil adalah UUID permanen dari Supabase Auth.
+- Email login tidak ditampilkan di profil publik.
+- Pemilik akun dapat mengedit profil dan menghapus komentarnya sendiri.
 
-## Security notes
-- Row Level Security allows public reads only for approved messages.
-- Anonymous visitors can insert pending messages only; they cannot approve messages.
-- Names and messages have database-enforced length limits.
-- For a production launch with meaningful abuse resistance, add CAPTCHA and server-side rate limiting (for example, an Edge Function). The client-side honeypot is only a basic deterrent.
+## 5. Catatan keamanan dan pengujian
+Semua tabel memakai Row Level Security. Pengguna hanya dapat mengubah profil sendiri dan menghapus komentar sendiri. Komentar bersifat publik untuk dibaca, sedangkan penulisan membutuhkan sesi login.
+Setelah konfigurasi Google OAuth dan migrasi SQL selesai, uji login, logout, username duplikat, edit foto, komentar, balasan, dan akses profil dari browser lain.
