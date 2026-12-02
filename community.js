@@ -105,6 +105,30 @@
     if (error) alert('Komentar tidak dapat dihapus: ' + error.message); else loadComments();
   }
 
+  function mountHomeAccountAction() {
+    const menu = $('menu');
+    if (!menu || $('homeAccountAction')) return;
+    const action = document.createElement('button');
+    action.id = 'homeAccountAction';
+    action.type = 'button';
+    action.textContent = 'Keluar dari akun';
+    action.hidden = true;
+    action.style.cssText = 'display:block;width:100%;text-align:left;padding:12px 16px;margin-top:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;';
+    action.addEventListener('click', async () => {
+      action.disabled = true;
+      action.textContent = 'Keluar...';
+      await signOut();
+      action.disabled = false;
+      action.textContent = 'Keluar dari akun';
+    });
+    menu.append(action);
+    const render = () => {
+      action.hidden = !session;
+    };
+    window.addEventListener('community-auth-ready', render);
+    render();
+  }
+
   function mountGuestbook() {
     const feed = $('communityFeed'); if (!feed) return;
     const login = $('communityLogin'), composer = $('communityComposer'), form = $('communityForm');
@@ -215,6 +239,7 @@
     me = await loadMyProfile();
     window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
     mountGuestbook();
+    mountHomeAccountAction();
     await mountProfile();
     mountSearch();
     db.auth.onAuthStateChange(async (_event, next) => {
