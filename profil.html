@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#050711"><meta name="description" content="Profil Rendi Pratama dan pengaturan aplikasi PRATAMA SPACE."><title>Profil — PRATAMA SPACE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><script src="app-shell.js" defer></script></head><body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div><header class="topbar">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#050711"><meta name="description" content="Profil Rendi Pratama dan pengaturan aplikasi PRATAMA SPACE."><title>Profil — PRATAMA SPACE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="community.css"><script src="app-shell.js" defer></script></head><body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div><header class="topbar">
  <a class="wordmark" href="index.html">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a>
  <div class="orb-controls">
   <button class="orb-button menu-button" id="menuButton" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu"><span class="orb-icon menu-glyph"><i></i><i></i></span></button>
@@ -12,31 +12,23 @@
   <div class="music-controls"><button class="music-play" id="musicPlay" type="button" aria-label="Putar musik"><span>▶</span></button><input class="music-progress" id="musicProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi musik"><span class="music-time" id="musicTime">--:--</span></div>
   <audio id="siteMusic" preload="metadata" src="musik.mp3"></audio>
  </section>
-</header><main class="as-page">
- <p class="as-kicker">Profil</p>
- <div class="as-profile-head">
-  <div class="as-avatar"><img src="foto-rendi.png?v=2" alt="Potret Rendi Pratama" width="92" height="92"></div>
-  <div>
-   <h1 class="as-title" style="font-size:1.8rem">Rendi <em>Pratama.</em></h1>
-   <div class="as-chips"><span>LEARNER</span><span>JAPANESE LEARNER</span><span>LIFELONG LEARNER</span></div>
+</header><main class="community-shell as-page" id="profileCommunity">
+ <p class="community-eyebrow">ACCOUNT / PUBLIC PROFILE</p><h1 class="community-title">Profil pengguna.</h1>
+ <p class="community-lead">Identitas publik PRATAMA SPACE. Username menjadi alamat profil dan harus unik.</p>
+ <section class="community-panel" id="profileGuest" hidden><strong id="profileGuestText">Masuk dengan Google untuk membuat profil.</strong><div style="margin-top:14px"><button class="community-primary" id="profileLogin" type="button">Masuk dengan Google</button></div></section>
+ <section class="profile-public" id="profilePublic" hidden>
+  <div class="community-panel"><div class="profile-hero"><div class="profile-photo"><img id="profileAvatar" alt="" hidden><span id="profileAvatarFallback">P</span></div><div class="profile-meta"><h1 id="profileDisplayName"></h1><p id="profileUsername"></p><div class="profile-id">ID: <span id="profileId"></span></div></div></div>
+   <p class="profile-bio" id="profileBio"></p><div class="profile-stats"><div class="profile-stat"><strong id="profileLevel">Pemula</strong><span>LEVEL</span></div><div class="profile-stat"><strong id="profilePoints">0</strong><span>POIN</span></div><div class="profile-stat"><strong id="profileJoined">—</strong><span>BERGABUNG</span></div></div>
   </div>
- </div>
- <p class="as-lead">Membangun, belajar, dan mengeksplorasi kemungkinan baru melalui teknologi.</p>
-
- <h2 class="as-heading">Kenali saya</h2>
- <div class="as-list">
-  <a class="as-row" href="tentang.html"><svg class="as-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><div><strong>Tentang</strong><small>Siapa saya dan apa yang sedang saya pelajari</small></div><span class="as-chev" aria-hidden="true">›</span></a>
-  <a class="as-row" href="keahlian.html"><svg class="as-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg><div><strong>Keahlian</strong><small>Bidang yang sedang saya kembangkan</small></div><span class="as-chev" aria-hidden="true">›</span></a>
-  <a class="as-row" href="proyek.html"><svg class="as-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></svg><div><strong>Proyek</strong><small>Karya yang sedang dan pernah dibuat</small></div><span class="as-chev" aria-hidden="true">›</span></a>
-  <a class="as-row" href="kontak.html"><svg class="as-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><div><strong>Kontak</strong><small>Hubungi saya lewat WhatsApp</small></div><span class="as-chev" aria-hidden="true">›</span></a>
- </div>
-
- <h2 class="as-heading">Aplikasi</h2>
- <div class="as-list">
-  <a class="as-row" href="index.html?intro"><svg class="as-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><div><strong>Putar ulang intro</strong><small>Lihat kembali pembuka PRATAMA SPACE</small></div><span class="as-chev" aria-hidden="true">›</span></a>
- </div>
- <div class="as-btn-row"><button class="as-btn" id="asInstall" type="button" hidden>Pasang aplikasi</button></div>
- <p class="as-hint" id="asInstallHint"></p>
+  <section class="community-panel profile-editor" id="profileEditor" hidden><div class="community-eyebrow">EDIT PROFIL</div><form class="profile-edit-form" id="profileEditForm">
+   <label for="editDisplayName">Nama tampilan</label><input id="editDisplayName" maxlength="40" minlength="2" required>
+   <label for="editUsername">Username unik</label><input id="editUsername" maxlength="20" minlength="3" autocomplete="username" required>
+   <label for="editBio">Bio</label><textarea id="editBio" rows="3" maxlength="240" placeholder="Ceritakan sedikit tentang dirimu"></textarea>
+   <button class="community-primary" id="profileSave" type="submit">Simpan perubahan</button><p class="profile-status" id="profileEditStatus" role="status"></p></form>
+   <label for="profileAvatarFile">Ganti foto profil (JPG/PNG/WebP, maks. 2 MB)</label><input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+  </section>
+ </section>
+ <section class="community-panel" style="margin-top:20px"><div class="community-eyebrow">FIND PEOPLE</div><form class="community-search" id="profileSearchForm"><input id="profileSearch" placeholder="Cari username..." maxlength="20" autocomplete="off"><button type="submit">Cari</button></form><div class="community-search-results" id="profileSearchResults"></div></section>
 </main><footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer><script></script><script>document.getElementById('year').textContent=new Date().getFullYear();
 const menuButton=document.getElementById('menuButton'),menu=document.getElementById('menu');
 const musicButton=document.getElementById('musicButton'),musicPanel=document.getElementById('musicPanel');
@@ -57,4 +49,4 @@ siteMusic.addEventListener('error',()=>{musicStatus.innerHTML='<i></i> AUDIO FIL
 menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
 document.addEventListener('click',event=>{if(!event.target.closest('.topbar')){closeMenu();closeMusic();}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();closeMusic();}});
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js" defer></script><script src="community.js" defer></script></body></html>
