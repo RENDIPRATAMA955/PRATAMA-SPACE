@@ -57,7 +57,7 @@
   let quizSize = 10;
   let selectedFilter = 'all';
 
-  KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:today(),lastStudied:null}; });
+  KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
   saveJSON(PROGRESS_KEY, progress);
 
   function masteredCount(){ return KANJI.filter(k=>progress[k.k].mastered).length; }
@@ -150,7 +150,7 @@
   function drawQuiz(){
     const q=quiz[quizIndex];if(!q)return;
     $('quizNumber').textContent='SOAL '+(quizIndex+1)+' / '+quiz.length;
-    $('quizPrompt').textContent=q.type==='meaning'?'Apa arti Kanji ini?':'Pilih salah satu bacaan Kanji ini.';
+    $('quizPrompt').textContent=q.type==='meaning'?'Apa arti Kanji ini?':q.type==='onyomi'?'Pilih bacaan Onyomi (音読み).':'Pilih bacaan Kunyomi (訓読み).';
     $('quizKanji').textContent=q.kanji.k;
     $('quizChoices').innerHTML=q.choices.map((v,i)=>'<button class="quiz-choice" type="button" data-choice="'+safe(v)+'"><b>'+String.fromCharCode(65+i)+'</b><span>'+safe(v)+'</span></button>').join('');
     $('quizFeedback').textContent='';
