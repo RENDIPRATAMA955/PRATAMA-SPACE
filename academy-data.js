@@ -69,19 +69,21 @@
 
   async function remove(level, kanji, type) {
     const user = await getUser();
-    if (!user) return;
+    if (!user) return { deleted: false, reason: 'signed-out' };
     const { error } = await db.from(TABLE).delete()
       .eq('user_id', user.id).eq('jlpt_level', level)
       .eq('kanji', kanji).eq('question_type', type);
     if (error) throw error;
+    return { deleted: true };
   }
 
   async function clear(level) {
     const user = await getUser();
-    if (!user) return;
+    if (!user) return { deleted: false, reason: 'signed-out' };
     const { error } = await db.from(TABLE).delete()
       .eq('user_id', user.id).eq('jlpt_level', level);
     if (error) throw error;
+    return { deleted: true };
   }
 
   async function signIn() {
