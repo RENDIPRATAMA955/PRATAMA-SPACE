@@ -74,18 +74,19 @@
   function mountDashboard() {
     if (!$('asDashboard')) return;
 
-    const renderGreeting = (profile) => {
+    const renderGreeting = (profile, user) => {
       const hour = new Date().getHours();
       const part = hour >= 4 && hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
       $('asGreeting').textContent = 'Selamat ' + part;
       const nameNode = $('asUserName');
       if (nameNode) {
-        const name = profile && (profile.display_name || profile.full_name || profile.name);
+        const metadata = user && user.user_metadata ? user.user_metadata : {};
+        const name = (profile && (profile.display_name || profile.full_name || profile.name)) || metadata.full_name || metadata.name || (user && user.email ? user.email.split('@')[0] : null);
         nameNode.textContent = name ? String(name).trim() : 'Pengunjung';
       }
     };
     renderGreeting(null);
-    window.addEventListener('community-auth-ready', (event) => renderGreeting(event.detail && event.detail.profile));
+    window.addEventListener('community-auth-ready', (event) => renderGreeting(event.detail && event.detail.profile, event.detail && event.detail.user));
     // Perbarui sapaan saat halaman kembali aktif atau melewati pergantian jam.
     const refreshGreeting = () => {
       const hour = new Date().getHours();
