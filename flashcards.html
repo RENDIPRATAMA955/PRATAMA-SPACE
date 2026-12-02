@@ -22,34 +22,36 @@
 <body class="kanji-page">
 <header class="topbar"><a class="brand" href="index.html">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a></header>
 <main class="kanji-shell">
-  <section class="kanji-hero">
-    <div class="k-eyebrow"><span></span> JAPANESE LANGUAGE / JLPT N5</div>
-    <div class="hero-copy"><div><h1>Kanji <em>Learning.</em></h1><p>Kenali karakter, pahami bacaan, dan bangun ingatan satu Kanji setiap sesi.</p></div><div class="hero-kanji" aria-hidden="true">漢</div></div>
-    <div class="hero-level"><span>LEVEL AKTIF</span><strong>N5 · BEGINNER</strong><span class="hero-level-note">103 Kanji · Koleksi inti</span></div>
+  <section class="kanji-hero kanji-hero-compact">
+    <div class="k-eyebrow"><span></span> PRATAMA ACADEMY · JAPANESE</div>
+    <div class="hero-copy"><div><h1>Belajar <em>Bahasa Jepang.</em></h1><p>Mulai dari koleksi Kanji JLPT N5.</p></div><div class="hero-kanji" aria-hidden="true">漢</div></div>
+    <div class="hero-level"><span>LEVEL AKTIF</span><strong>N5 · BEGINNER</strong><span class="hero-level-note">103 Kanji tersedia</span></div>
   </section>
-
-  <section class="learning-overview" aria-label="Ringkasan progres">
-    <div class="overview-head"><div><span class="k-label">YOUR LEARNING JOURNEY</span><h2>Perkembanganmu</h2></div><div class="xp-pill"><span>✦</span><b id="xpValue">0</b> XP</div></div>
-    <div class="stats-grid">
-      <article class="k-stat"><span>TOTAL MATERI</span><strong id="statTotal">0</strong><small>Kanji di batch ini</small></article>
-      <article class="k-stat"><span>DIPELAJARI</span><strong id="statStudied">0</strong><small>Pernah dibuka</small></article>
-      <article class="k-stat"><span>DIKUASAI</span><strong id="statMastered">0</strong><small>Sudah konsisten benar</small></article>
-      <article class="k-stat"><span>PERLU REVIEW</span><strong id="statReview">0</strong><small>Prioritas pengulangan</small></article>
+  <section class="learning-overview learning-overview-compact" aria-label="Ringkasan progres">
+    <div class="overview-head"><div><span class="k-label">PROGRES BELAJAR</span><h2>Perkembanganmu</h2></div><div class="xp-pill"><span>✦</span><b id="xpValue">0</b> XP</div></div>
+    <div class="stats-grid stats-grid-compact">
+      <article class="k-stat"><span>TOTAL</span><strong id="statTotal">0</strong></article>
+      <article class="k-stat"><span>DIPELAJARI</span><strong id="statStudied">0</strong></article>
+      <article class="k-stat"><span>DIKUASAI</span><strong id="statMastered">0</strong></article>
+      <article class="k-stat"><span>REVIEW</span><strong id="statReview">0</strong></article>
     </div>
     <div class="level-line"><div><span>LEVEL</span><strong id="levelValue">Pemula</strong></div><div class="progress-track"><i id="mainProgress"></i></div><span id="mainProgressText">0% dikuasai</span></div>
   </section>
-
-  <section class="learning-actions">
-    <button class="action-card action-primary" id="startFlashcards" type="button"><span class="action-icon">▤</span><span><b>Mulai Flashcard</b><small>Hafalkan Kanji dan bacaannya</small></span><span class="action-arrow">↗</span></button>
-    <button class="action-card" id="startQuiz" type="button"><span class="action-icon">✦</span><span><b>Quiz Kanji</b><small>Uji arti dan bacaan</small></span><span class="action-arrow">↗</span></button>
-    <button class="action-card" id="startReview" type="button"><span class="action-icon">↻</span><span><b>Review</b><small>Ulangi Kanji yang sulit</small></span><span class="action-arrow">↗</span></button>
+  <section class="learning-actions learning-actions-compact" aria-label="Aksi belajar">
+    <button class="action-card action-primary" id="startFlashcards" type="button"><span class="action-icon">▤</span><span><b>Flashcard</b><small>Hafalkan Kanji</small></span></button>
+    <button class="action-card" id="startQuiz" type="button"><span class="action-icon">✦</span><span><b>Quiz</b><small>Uji pemahaman</small></span></button>
+    <button class="action-card" id="startReview" type="button"><span class="action-icon">↻</span><span><b>Review</b><small>Ulangi materi</small></span></button>
   </section>
-
-  <section class="library-section">
+  <nav class="learning-tabs" aria-label="Tampilan belajar">
+    <button class="learning-tab is-active" type="button" data-learning-tab="collection" aria-selected="true">Koleksi Kanji</button>
+    <button class="learning-tab" type="button" data-learning-tab="progress" aria-selected="false">Statistik</button>
+  </nav>
+  <section class="library-section learning-tab-panel" data-learning-panel="collection">
     <div class="section-heading"><div><span class="k-label">KANJI LIBRARY</span><h2>Materi Kanji N5</h2><p>Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.</p></div><span class="count-chip" id="libraryCount">0 Kanji</span></div>
     <div class="library-tools"><label class="search-field"><span>⌕</span><input id="kanjiSearch" type="search" placeholder="Cari Kanji, arti, atau bacaan..." autocomplete="off"></label><select id="kanjiFilter" aria-label="Filter Kanji"><option value="all">Semua Kanji</option><option value="new">Belum dipelajari</option><option value="mastered">Sudah dikuasai</option><option value="review">Perlu review</option></select></div>
     <div class="kanji-grid" id="kanjiGrid"></div>
     <p class="empty-library" id="libraryEmpty" hidden>Tidak ada Kanji yang cocok dengan pencarian ini.</p>
+    <button class="library-expand" id="libraryExpand" type="button" hidden>Tampilkan semua Kanji ↓</button>
     <p class="data-note">Koleksi 103 Kanji N5 berdasarkan daftar pembelajaran yang umum digunakan. Daftar JLPT tidak resmi dan dapat berbeda antar sumber.</p>
   </section>
 
@@ -72,7 +74,7 @@
     <button class="primary-action" id="quizNext" type="button" disabled>Soal berikutnya →</button>
   </section>
 
-  <section class="statistics-section">
+  <section class="statistics-section learning-tab-panel" data-learning-panel="progress" hidden>
     <div class="section-heading"><div><span class="k-label">LEARNING ANALYTICS</span><h2>Statistik belajar</h2></div></div>
     <div class="stats-grid stats-grid-small">
       <article class="k-stat"><span>DIPELAJARI HARI INI</span><strong id="todayLearned">0</strong></article>
