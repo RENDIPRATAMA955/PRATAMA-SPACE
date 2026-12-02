@@ -30,3 +30,67 @@ body.kanji-page{background:var(--k-bg);color:var(--k-text);font-family:Inter,sys
 .kanji-page footer{display:flex;justify-content:space-between;gap:12px;width:min(1080px,calc(100% - 32px));margin:0 auto 100px;padding:20px 0;border-top:1px solid #ffffff13;color:#7788a1;font-size:.62rem}
 .kanji-page footer a{color:#9dcaff;text-decoration:none}
 @media(max-width:540px){.kanji-page .topbar{width:calc(100% - 24px);padding-top:16px}.kanji-page footer{flex-direction:column;width:calc(100% - 24px)}}
+
+
+/* PRATAMA ACADEMY — tampilan ringkas, konten panjang dipisah ke tab */
+.kanji-shell{width:min(980px,calc(100% - 28px));margin:16px auto 88px}
+.kanji-hero-compact{padding:18px 20px;border-radius:20px}
+.kanji-hero-compact .hero-copy{align-items:center}
+.kanji-hero-compact .hero-copy h1{margin:12px 0 4px;font-size:clamp(1.8rem,6vw,2.8rem)}
+.kanji-hero-compact .hero-copy p{margin:0;font-size:.78rem;line-height:1.45}
+.kanji-hero-compact .hero-kanji{font-size:clamp(3.6rem,10vw,6rem)}
+.kanji-hero-compact .hero-level{margin-top:12px;gap:8px}
+.kanji-hero-compact .hero-level strong{padding:6px 10px}
+.learning-overview-compact{margin-top:12px;padding:15px 16px;border-radius:18px}
+.learning-overview-compact .overview-head h2{margin-top:4px;font-size:1.05rem}
+.learning-overview-compact .xp-pill{padding:7px 10px}
+.stats-grid-compact{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.stats-grid-compact .k-stat{padding:10px 8px;border-radius:12px}
+.stats-grid-compact .k-stat>span{font-size:.48rem;letter-spacing:.07em}
+.stats-grid-compact .k-stat strong{margin:5px 0 0;font-size:1.35rem}
+.learning-overview-compact .level-line{margin-top:12px;gap:10px}
+.learning-actions-compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.learning-actions-compact .action-card{justify-content:flex-start;gap:8px;padding:10px 9px;border-radius:14px}
+.learning-actions-compact .action-icon{flex-basis:32px;width:32px;height:32px;border-radius:10px;font-size:1rem}
+.learning-actions-compact .action-card b{font-size:.7rem}
+.learning-actions-compact .action-card small{margin-top:2px;font-size:.55rem}
+.learning-tabs{display:flex;gap:7px;margin:14px 0 0;padding:4px;border:1px solid var(--k-line);border-radius:14px;background:#ffffff06}
+.learning-tab{flex:1;min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--k-muted);font:inherit;font-size:.7rem;font-weight:750;cursor:pointer}
+.learning-tab.is-active{background:linear-gradient(110deg,#1c4772,#34305f);color:#f2f7ff;box-shadow:0 4px 14px #0003}
+.learning-tab-panel[hidden]{display:none!important}
+.learning-tab-panel{margin-top:12px;padding:16px;border-radius:18px}
+.learning-tab-panel .section-heading h2{font-size:1.1rem}
+.learning-tab-panel .section-heading p{font-size:.68rem}
+.library-tools{margin:14px 0 12px}
+.library-tools select{min-width:118px}
+.kanji-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.kanji-tile{min-height:94px;padding:9px 5px;gap:5px;border-radius:12px}
+.kanji-tile-char{font-size:1.8rem}
+.library-expand{display:block;width:100%;margin-top:12px;min-height:40px;border:1px solid #8bbcff35;border-radius:12px;background:#7bbcff0c;color:#b9d9ff;font:inherit;font-size:.7rem;font-weight:750;cursor:pointer}
+.library-expand[hidden]{display:none}
+.statistics-section .stats-grid{margin-top:12px}
+.statistics-section .review-history{margin-top:14px;padding:13px}
+@media(max-width:760px){
+ .kanji-shell{width:calc(100% - 24px);margin-top:12px}
+ .kanji-hero-compact{padding:16px}
+ .kanji-hero-compact .hero-copy h1{font-size:1.85rem}
+ .kanji-hero-compact .hero-copy p{font-size:.7rem}
+ .kanji-hero-compact .hero-kanji{font-size:4.1rem}
+ .stats-grid-compact{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stats-grid-compact .k-stat{padding:9px 5px}
+ .stats-grid-compact .k-stat>span{font-size:.43rem}
+ .stats-grid-compact .k-stat strong{font-size:1.2rem}
+ .learning-actions-compact .action-card{padding:9px 7px;gap:6px}
+ .learning-actions-compact .action-icon{flex-basis:28px;width:28px;height:28px}
+ .learning-actions-compact .action-card b{font-size:.65rem}
+ .learning-actions-compact .action-card small{font-size:.5rem}
+ .learning-tab-panel{padding:13px}
+ .kanji-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .kanji-tile{min-height:88px}
+}
+@media(max-width:360px){
+ .kanji-hero-compact .hero-kanji{display:none}
+ .learning-actions-compact .action-card{flex-direction:column;align-items:flex-start}
+ .learning-actions-compact .action-icon{margin-bottom:1px}
+ .stats-grid-compact .k-stat>span{letter-spacing:0}
+}
