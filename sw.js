@@ -2,13 +2,13 @@
    Halaman: jaringan dulu, cadangan dari cache (jadi pembaruan langsung terlihat).
    File statis: tampil dari cache lalu diperbarui di latar belakang.
    Naikkan CACHE_VERSION setiap kali ada rilis besar. */
-const CACHE_VERSION = 'v8-google-community';
+const CACHE_VERSION = 'v9-kanji-cloud-sync';
 const CACHE = 'pratama-space-' + CACHE_VERSION;
 const CORE = [
   './', 'index.html', 'profil.html', 'tentang.html', 'keahlian.html', 'proyek.html', 'kontak.html',
   'workspace.html', 'flashcards.html', 'guestbook.html', 'workspace-timer.css', 'workspace-timer.js',
   'style.css', 'multipage.css', 'flashcards.css', 'kanji-learning.css', 'app-shell.css',
-  'app.js', 'community.js', 'community.css', 'community-schema.sql', 'flashcards.js', 'kanji-learning.js', 'app-shell.js', 'page-navigation.js', 'supabase-config.js',
+  'app.js', 'community.js', 'community.css', 'community-schema.sql', 'flashcards.js', 'kanji-learning.js', 'app-shell.js', 'page-navigation.js', 'supabase-config.js', 'academy-data.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 
