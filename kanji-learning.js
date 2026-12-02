@@ -297,7 +297,7 @@
   function saveCorrections(){
     saveJSON(CORRECTION_KEY,corrections);
     const cloud=window.PratamaAcademy;
-    if(cloud && cloud.ready){
+    if(cloud && cloud.ready && corrections.length){
       cloud.save('N5',corrections).then(result=>{
         if(result.saved) setCorrectionSyncStatus('Tersinkron ke akun Supabase.',false);
         else setCorrectionSyncStatus('Data tersimpan di perangkat. Masuk untuk sinkronisasi.',true);
@@ -379,9 +379,9 @@
     const retry=e.target.closest('[data-retry-correction]');
     const remove=e.target.closest('[data-delete-correction]');
     if(retry){const item=corrections.find(entry=>entry.id===retry.dataset.retryCorrection);const k=item&&KANJI.find(entry=>entry.k===item.kanji);if(k)buildQuiz([k],true);}
-    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveCorrections();window.PratamaAcademy?.remove?.('N5',item.kanji,item.type).catch(error=>setCorrectionSyncStatus('Gagal menghapus dari akun: '+error.message,false));renderCorrections();}}
+    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveCorrections();window.PratamaAcademy?.remove?.('N5',item.kanji,item.type)?.then(result=>setCorrectionSyncStatus(result.deleted?'Catatan dihapus dari akun.':'Catatan dihapus dari perangkat; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus dari akun: '+error.message,false));renderCorrections();}}
   });
-  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear?.('N5').catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
+  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear?.('N5')?.then(result=>setCorrectionSyncStatus(result.deleted?'Seluruh riwayat akun berhasil dihapus.':'Riwayat lokal dihapus; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
   $('quizNext').addEventListener('click',nextQuiz);
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
