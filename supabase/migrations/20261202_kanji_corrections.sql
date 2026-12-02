@@ -56,7 +56,8 @@ grant select, insert, update, delete on public.kanji_corrections to authenticate
 create or replace function public.set_kanji_corrections_updated_at()
 returns trigger
 language plpgsql
-as $$
+set search_path = pg_catalog
+as $
 begin
   new.updated_at = now();
   return new;
