@@ -168,3 +168,21 @@
 .bottom-navigation .bottom-nav-arrow{
  pointer-events:none;
 }
+
+/* Ensure every visible part of a navigation card receives taps and clicks. */
+#bottomNavigation,
+#bottomNavigation .bottom-nav-grid,
+#bottomNavigation a.bottom-nav-card,
+#bottomNavigation a.bottom-nav-card > *{
+  pointer-events:auto !important;
+}
+#bottomNavigation a.bottom-nav-card{
+  position:relative;
+  z-index:2;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:rgba(112,222,250,.2);
+}
+#bottomNavigation a.bottom-nav-card::before{
+  pointer-events:none;
+}
