@@ -46,6 +46,7 @@
   <nav class="learning-tabs" aria-label="Tampilan belajar">
     <button class="learning-tab is-active" type="button" data-learning-tab="collection" aria-selected="true">Koleksi Kanji</button>
     <button class="learning-tab" type="button" data-learning-tab="progress" aria-selected="false">Statistik</button>
+    <button class="learning-tab" type="button" data-learning-tab="corrections" aria-selected="false">Koreksi Jawaban</button>
   </nav>
   <section class="library-section learning-tab-panel" data-learning-panel="collection">
     <div class="section-heading"><div><span class="k-label">KANJI LIBRARY</span><h2>Materi Kanji N5</h2><p>Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.</p></div><span class="count-chip" id="libraryCount">0 Kanji</span></div>
@@ -75,6 +76,12 @@
     <button class="primary-action" id="quizNext" type="button" disabled>Soal berikutnya →</button>
   </section>
 
+  <section class="corrections-section learning-tab-panel" data-learning-panel="corrections" hidden>
+    <div class="section-heading"><div><span class="k-label">QUIZ REVIEW</span><h2>Riwayat Koreksi N5</h2><p>Kesalahan tersimpan permanen sampai kamu menghapusnya.</p></div><span class="count-chip" id="correctionCount">0 catatan</span></div>
+    <div class="correction-toolbar"><label>Filter <select id="correctionFilter"><option value="all">Semua catatan</option><option value="open">Belum diperbaiki</option><option value="resolved">Sudah diperbaiki</option></select></label><button class="text-button" id="clearCorrections" type="button">Hapus semua</button></div>
+    <div id="correctionList" class="correction-list"><p class="muted">Belum ada jawaban salah.</p></div>
+  </section>
+
   <section class="statistics-section learning-tab-panel" data-learning-panel="progress" hidden>
     <div class="section-heading"><div><span class="k-label">LEARNING ANALYTICS</span><h2>Statistik belajar</h2></div></div>
     <div class="stats-grid stats-grid-small">
@@ -90,7 +97,7 @@
 <div class="detail-backdrop" id="detailModal" hidden>
   <section class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detailCharacter">
     <button class="detail-close" id="closeDetail" type="button" aria-label="Tutup">×</button>
-    <span class="k-label">KANJI DETAIL · JLPT N5</span>
+    <span class="k-label" id="detailLevelLabel">KANJI DETAIL · JLPT N5</span>
     <strong class="detail-kanji" id="detailCharacter">日</strong>
     <h2 id="detailMeaning">hari; matahari</h2>
     <div class="reading-grid"><article><span>ONYOMI · 音読み</span><b id="detailOnyomi">ニチ</b></article><article><span>KUNYOMI · 訓読み</span><b id="detailKunyomi">ひ</b></article></div>
