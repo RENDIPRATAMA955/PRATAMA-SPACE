@@ -4,6 +4,7 @@
   const PROGRESS_KEY = 'pratama-kanji-progress-v1';
   const LEGACY_CARDS_KEY = 'pusatkita-flashcards-v1';
   const SCORE_KEY = 'pusatkita-flashcards-score-v1';
+  const CORRECTION_KEY = 'pratama-kanji-corrections-n5-v1';
   const LEVELS = [['Pemula',0],['Penjelajah',100],['Pembelajar',250],['Menengah',500],['Mahir',800],['Master',1200]];
 
   // 103 karakter Kanji N5 dari daftar pembelajaran rekonstruksi; JLPT tidak menerbitkan daftar resmi sejak 2010.
@@ -131,6 +132,9 @@
   let quizCorrect = 0;
   let quizLocked = false;
   let quizSize = 10;
+  let quizRetryMode = false;
+  let corrections = readJSON(CORRECTION_KEY, []);
+  if (!Array.isArray(corrections)) corrections = [];
   let selectedFilter = 'all';
   let libraryExpanded = false;
 
@@ -214,9 +218,10 @@
     if(sessionIndex<session.length-1)moveFlash(1);else{$('flashMessage').textContent='Sesi selesai. Status hafalan sudah disimpan.';}
   }
 
-  function buildQuiz(){
-    const pool=KANJI.slice().sort(()=>Math.random()-.5);
-    quiz=pool.slice(0,Math.min(quizSize,pool.length)).map(k=>{
+  function buildQuiz(sourceItems, retryMode){
+    const pool=(Array.isArray(sourceItems)&&sourceItems.length?sourceItems:KANJI).slice().sort(()=>Math.random()-.5);
+    quizRetryMode=!!retryMode;
+    quiz=pool.slice(0,Math.min(quizRetryMode?1:quizSize,pool.length)).map(k=>{
       const modes=['meaning']; if(k.on.length)modes.push('onyomi'); if(k.kun.length)modes.push('kunyomi');
       const type=modes[Math.floor(Math.random()*modes.length)];
       const readings=type==='onyomi'?k.on:type==='kunyomi'?k.kun:[];
@@ -247,13 +252,24 @@
     $('quizChoices').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.choice===q.correct)b.classList.add('is-correct');else if(b===button)b.classList.add('is-wrong');});
     const p=progress[q.kanji.k];p.seen++;p.lastStudied=today();
     if(correct){quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);p.mastered=p.correct>=2;$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
-    else{p.wrong++;p.mastered=false;p.due=today();$('quizFeedback').textContent='Belum tepat. Jawaban: '+q.correct;$('quizFeedback').className='quiz-feedback is-bad';}
+    else{p.wrong++;p.mastered=false;p.due=today();
+      let record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
+      if(!record){record={id:q.kanji.k+'-'+q.type,kanji:q.kanji.k,type:q.type,chosen,correct:q.correct,wrongCount:0,resolved:false,firstWrong:new Date().toISOString(),lastWrong:new Date().toISOString()};corrections.push(record);}
+      record.chosen=chosen;record.correct=q.correct;record.wrongCount=(record.wrongCount||0)+1;record.resolved=false;record.lastWrong=new Date().toISOString();saveJSON(CORRECTION_KEY,corrections);
+      $('quizFeedback').textContent='Belum tepat. Jawaban: '+q.correct;$('quizFeedback').className='quiz-feedback is-bad';}
+    if(correct){const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);if(record){record.resolved=true;record.lastCorrect=new Date().toISOString();saveJSON(CORRECTION_KEY,corrections);}}
     saveJSON(PROGRESS_KEY,progress);syncDashboardCards();saveJSON(SCORE_KEY,score);
     $('quizNext').disabled=false;
     renderStats();renderLibrary();
   }
   function nextQuiz(){
     if(quizIndex<quiz.length-1){quizIndex++;drawQuiz();return;}
+    if(quizRetryMode){
+      const q=quiz[quizIndex];
+      const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
+      if(record && !record.resolved){buildQuiz([q.kanji],true);return;}
+      $('quizNumber').textContent='SELESAI';$('quizPrompt').textContent='Latihan ulang berhasil';$('quizKanji').textContent='✓';$('quizChoices').innerHTML='<p class="quiz-result-copy">Jawaban sudah benar. Riwayat kesalahan tetap tersimpan.</p>';$('quizFeedback').textContent='Kanji berhasil diperbaiki.';$('quizNext').textContent='Tutup latihan';$('quizNext').disabled=false;$('quizNext').onclick=()=>{$('quizNext').onclick=null;$('quizNext').textContent='Soal berikutnya';$('quizPanel').hidden=true;};return;
+    }
     $('quizNumber').textContent='SELESAI';
     $('quizPrompt').textContent='Hasil latihan Kanji';
     $('quizKanji').textContent=quizCorrect+' / '+quiz.length;
@@ -269,6 +285,17 @@
     if(!items.length){$('reviewMessage').textContent='Belum ada Kanji yang perlu diulang. Pelajari materi baru terlebih dahulu.';return;}
     $('reviewMessage').textContent=items.length+' Kanji masuk sesi review.';
     beginFlashcards(items);
+  }
+
+  function renderCorrections(){
+    const filter=$('correctionFilter').value;
+    const list=corrections.filter(item=>filter==='all'||(filter==='resolved'?item.resolved:!item.resolved));
+    $('correctionCount').textContent=corrections.length+' catatan';
+    $('correctionList').innerHTML=list.length?list.slice().sort((a,b)=>String(b.lastWrong).localeCompare(String(a.lastWrong))).map(item=>{
+      const k=KANJI.find(entry=>entry.k===item.kanji);if(!k)return '';
+      const prompt=item.type==='meaning'?'Arti Kanji':item.type==='onyomi'?'Onyomi':'Kunyomi';
+      return '<article class="correction-card"><div class="correction-kanji">'+safe(k.k)+'</div><div class="correction-copy"><strong>'+safe(k.meaning)+'</strong><small>'+prompt+' · Salah '+(item.wrongCount||1)+' kali</small><span class="correction-answer">Jawabanmu: '+safe(item.chosen)+'</span><span class="correction-answer is-correct">Jawaban benar: '+safe(item.correct)+'</span><small class="correction-status '+(item.resolved?'is-resolved':'')+'">'+(item.resolved?'Sudah diperbaiki':'Belum diperbaiki')+'</small></div><div class="correction-actions"><button type="button" data-retry-correction="'+safe(item.id)+'">Latihan ulang</button><button type="button" class="correction-delete" data-delete-correction="'+safe(item.id)+'" aria-label="Hapus catatan">Hapus</button></div></article>';
+    }).join('')||'<p class="muted">'+(corrections.length?'Tidak ada catatan untuk filter ini.':'Belum ada jawaban salah. Catatan kesalahan dari kuis akan muncul di sini.')+'</p>';
   }
 
   function renderHistory(){
@@ -308,12 +335,20 @@
   $('flashAgain').addEventListener('click',()=>markFlash(false));
   $('flashClose').addEventListener('click',()=>{$('flashcardPanel').hidden=true;});
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
+  $('correctionFilter').addEventListener('change',renderCorrections);
+  $('correctionList').addEventListener('click',e=>{
+    const retry=e.target.closest('[data-retry-correction]');
+    const remove=e.target.closest('[data-delete-correction]');
+    if(retry){const item=corrections.find(entry=>entry.id===retry.dataset.retryCorrection);const k=item&&KANJI.find(entry=>entry.k===item.kanji);if(k)buildQuiz([k],true);}
+    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveJSON(CORRECTION_KEY,corrections);renderCorrections();}}
+  });
+  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveJSON(CORRECTION_KEY,corrections);renderCorrections();}});
   $('quizNext').addEventListener('click',nextQuiz);
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
   $('year').textContent=new Date().getFullYear();
-  renderStats();renderLibrary();renderHistory();
+  renderStats();renderLibrary();renderHistory();renderCorrections();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();
