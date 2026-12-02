@@ -94,3 +94,23 @@ body.kanji-page{background:var(--k-bg);color:var(--k-text);font-family:Inter,sys
  .learning-actions-compact .action-icon{margin-bottom:1px}
  .stats-grid-compact .k-stat>span{letter-spacing:0}
 }
+
+
+/* Persistent quiz correction history */
+.correction-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.correction-toolbar label{display:flex;align-items:center;gap:8px;color:#91a9c8;font-size:.68rem}
+.correction-toolbar select{min-height:36px;max-width:190px}
+.correction-list{display:grid;gap:10px}
+.correction-card{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff05}
+.correction-kanji{display:grid;place-items:center;min-height:58px;border:1px solid #8fcaff30;border-radius:12px;background:#7bbcff0b;color:#f2f7ff;font-size:2rem}
+.correction-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.correction-copy strong{color:#eaf2ff;font-size:.82rem}
+.correction-copy small{color:#8fa4c0;font-size:.62rem}
+.correction-answer{color:#ffadb9;font-size:.68rem;overflow-wrap:anywhere}
+.correction-answer.is-correct{color:#81e6bd}
+.correction-status{color:#ffadb9!important;font-weight:800}
+.correction-status.is-resolved{color:#81e6bd!important}
+.correction-actions{grid-column:1/-1;display:flex;gap:8px}
+.correction-actions button{min-height:36px;padding:0 12px;border:1px solid #72c8ff40;border-radius:10px;background:#64baff12;color:#c5e5ff;font:inherit;font-size:.66rem;font-weight:750;cursor:pointer}
+.correction-actions .correction-delete{border-color:#ed8d9c35;background:#ed8d9c0b;color:#ffb5bf}
+@media(min-width:600px){.correction-card{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}.correction-actions{grid-column:auto;flex-direction:column}}
