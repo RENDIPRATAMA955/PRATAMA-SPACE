@@ -43,7 +43,7 @@
   const $ = id => document.getElementById(id);
   const readJSON = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch (_) { return fallback; } };
   const saveJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
-  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); saveJSON(LEGACY_CARDS_KEY,cards); }\n  const today = () => new Date().toISOString().slice(0,10);
+  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'kanji-n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !String(item.id||'').startsWith('kanji-n5-') && !String(item.id||'').startsWith('n5-')):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }\n  const today = () => new Date().toISOString().slice(0,10);
   const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let progress = readJSON(PROGRESS_KEY, {});
   let score = readJSON(SCORE_KEY, {points:0});
@@ -219,7 +219,7 @@
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
-  renderStats();renderLibrary();renderHistory();
+  $('year').textContent=new Date().getFullYear();\n  renderStats();renderLibrary();renderHistory();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();
