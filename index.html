@@ -145,4 +145,4 @@ siteMusic.addEventListener('error',()=>{musicStatus.innerHTML='<i></i> AUDIO FIL
 menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
 document.addEventListener('click',event=>{if(!event.target.closest('.topbar')){closeMenu();closeMusic();}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();closeMusic();}});
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="supabase-config.js" defer></script><script src="community.js" defer></script></body></html>
