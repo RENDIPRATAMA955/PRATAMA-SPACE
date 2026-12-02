@@ -3,28 +3,6 @@
 const $=id=>document.getElementById(id);
 const safeGet=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}};
 const safeSet=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch(e){return false;}};
-const display=$('focusDisplay'),mode=$('focusMode'),start=$('focusStart'),reset=$('focusReset'),feedback=$('focusFeedback');
-if(display&&mode&&start&&reset){
- let duration=25*60,remaining=duration,interval=null,running=false;
- const presets=[...document.querySelectorAll('.focus-preset')];
- const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');};
- const stop=()=>{if(interval!==null)window.clearInterval(interval);interval=null;running=false;start.textContent='Lanjut';};
- const finish=()=>{stop();remaining=0;render();start.textContent='Mulai lagi';feedback.textContent='Sesi selesai. Ambil jeda sejenak sebelum melanjutkan.';mode.textContent='SELESAI';};
- presets.forEach(button=>button.addEventListener('click',()=>{
-  stop();duration=Math.max(1,Number(button.dataset.minutes))*60;remaining=duration;
-  presets.forEach(p=>p.classList.toggle('active',p===button));
-  mode.textContent='MODE '+button.dataset.mode+' · '+button.dataset.minutes+' MENIT';
-  feedback.textContent='Durasi siap. Tekan Mulai saat kamu siap.';render();
- }));
- start.addEventListener('click',()=>{
-  if(running){stop();feedback.textContent='Timer dijeda.';return;}
-  if(remaining<=0)remaining=duration;
-  running=true;start.textContent='Jeda';feedback.textContent='Tetap fokus pada satu hal.';
-  interval=window.setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0)finish();},1000);
- });
- reset.addEventListener('click',()=>{stop();remaining=duration;render();feedback.textContent='Timer diatur ulang.';});
- render();
-}
 const notes=$('quickNotes'),notesCount=$('notesCount'),notesStatus=$('notesStatus'),clearNotes=$('clearNotes');
 if(notes&&notesCount&&notesStatus){
  notes.value=safeGet('pusatkita-notes','');
