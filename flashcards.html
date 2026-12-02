@@ -4,72 +4,97 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050711">
-<meta name="description" content="Flashcard PRATAMA SPACE — ruang belajar dengan kartu ingatan interaktif.">
-<title>Flashcard Learning Hub — PRATAMA SPACE</title>
+<meta name="description" content="Belajar Kanji JLPT N5 melalui materi, flashcard, quiz, review, dan statistik di PRATAMA SPACE.">
+<title>Kanji Learning — PRATAMA SPACE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="flashcards.css">
+<link rel="stylesheet" href="kanji-learning.css">
 <link rel="stylesheet" href="multipage.css">
-<script src="flashcards.js" defer></script>
-<script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><script src="app-shell.js" defer></script></head>
-<body>
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-<header class="topbar">
- <a class="brand" href="index.html">PRATAMA <span>SPACE</span><small>LEARNING SPACE</small></a>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app-shell.css">
+<script src="kanji-learning.js" defer></script>
+<script src="app-shell.js" defer></script>
+</head>
+<body class="kanji-page">
+<header class="topbar"><a class="brand" href="index.html">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a></header>
+<main class="kanji-shell">
+  <section class="kanji-hero">
+    <div class="k-eyebrow"><span></span> JAPANESE LANGUAGE / JLPT N5</div>
+    <div class="hero-copy"><div><h1>Kanji <em>Learning.</em></h1><p>Kenali karakter, pahami bacaan, dan bangun ingatan satu Kanji setiap sesi.</p></div><div class="hero-kanji" aria-hidden="true">漢</div></div>
+    <div class="hero-level"><span>LEVEL AKTIF</span><strong>N5 · BEGINNER</strong><span class="hero-level-note">Materi awal · Batch 1</span></div>
+  </section>
 
-</header>
-<main class="page-shell">
- <section class="hero">
-  <div class="eyebrow"><span></span> LEARNING WORKSPACE / 01</div>
-  <h1>Belajar lebih <em>melekat.</em></h1>
-  <p>Buat kartu pertanyaan dan jawabanmu sendiri. Ulangi, uji ingatan, dan bangun kebiasaan belajar sedikit demi sedikit.</p>
-  <div class="hero-actions"><button class="primary-btn" id="newCardBtn">＋ Buat flashcard</button><button class="quiet-btn" id="startStudyBtn">Mode kartu ↗</button><button class="primary-btn" id="startQuizBtn">Mulai kuis ABC ✦</button></div>
- </section>
- <section class="stats-grid" aria-label="Statistik flashcard">
-  <article class="stat-card"><span>TOTAL KARTU</span><strong id="totalCards">0</strong><small>Semua materi tersimpan</small></article>
-  <article class="stat-card"><span>KATEGORI</span><strong id="totalCategories">0</strong><small>Kelompok materi</small></article>
-  <article class="stat-card"><span>DIKUASAI</span><strong id="masteredCards">0</strong><small>Kartu yang kamu tandai hafal</small></article>
- </section>
- <section class="library-section" id="librarySection">
-  <div class="section-head"><div><span class="section-index">YOUR LIBRARY</span><h2>Perpustakaan kartu</h2></div><span class="local-tag"><i></i> TERSIMPAN DI PERANGKAT INI</span></div>
-  <div class="toolbar">
-   <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari pertanyaan atau jawaban..." autocomplete="off"></label>
-   <label class="filter-wrap"><span class="sr-only">Filter kategori</span><select id="categoryFilter"><option value="all">Semua kategori</option></select></label>
-  </div>
-  <div class="card-grid" id="cardGrid"></div>
-  <div class="empty-state" id="emptyState"><div class="empty-symbol">✳</div><h3>Belum ada kartu belajar</h3><p>Mulai dari satu pertanyaan sederhana. Materi bisa kamu tambahkan kapan saja.</p><button class="primary-btn" id="emptyCreateBtn">Buat kartu pertama</button></div>
- </section>
- <section class="quiz-section" id="quizSection" hidden>
-  <div class="section-head"><div><span class="section-index">CHALLENGE MODE</span><h2>Kuis pilihan ganda</h2></div><button class="quiet-btn" id="exitQuizBtn">Keluar kuis ×</button></div>
-  <div class="quiz-scorebar"><div><span>POIN</span><strong id="quizPoints">0</strong></div><div><span>LEVEL</span><strong id="quizLevel">Pemula</strong></div><div><span>STREAK</span><strong id="quizStreak">0</strong></div></div>
-  <div class="quiz-progress"><span id="quizProgress"></span></div><div class="quiz-question-card"><div class="quiz-question-meta"><span id="quizCategory">JLPT N5 KANJI</span><span id="quizCount">SOAL 1 / 10</span></div><h3 id="quizQuestion">Pertanyaan</h3><p>Pilih satu jawaban yang paling tepat.</p></div>
-  <div class="quiz-options" id="quizOptions"></div><div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></div><div class="quiz-footer"><span id="quizPointsHint">Jawaban benar +10 poin</span><button class="primary-btn" id="nextQuizQuestion" disabled>Soal berikutnya →</button></div>
- </section>
- <section class="study-section" id="studySection" hidden>
-  <div class="section-head"><div><span class="section-index">FOCUS MODE</span><h2>Sesi belajar</h2></div><button class="quiet-btn" id="exitStudyBtn">Keluar sesi ×</button></div>
-  <div class="study-meta"><span id="studyCategory">SEMUA KATEGORI</span><span id="studyCount">0 / 0</span></div>
-  <div class="study-progress"><span id="studyProgress"></span></div>
-  <button class="study-card" id="studyCard" type="button" aria-label="Balik kartu untuk melihat jawaban">
-   <span class="study-card-label" id="studySideLabel">PERTANYAAN</span><span class="study-card-content" id="studyContent">Tambahkan kartu untuk mulai belajar.</span><span class="study-card-hint" id="studyHint">KETUK KARTU UNTUK MEMBALIK</span>
-  </button>
-  <div class="study-controls"><button class="quiet-btn" id="previousCard">← Sebelumnya</button><button class="quiet-btn" id="shuffleCards">Acak ↻</button><button class="quiet-btn" id="nextCard">Berikutnya →</button></div>
-  <div class="recall-actions"><button class="recall-btn unsure" id="markUnsure">↻ Perlu diulang</button><button class="recall-btn known" id="markKnown">✓ Sudah hafal</button></div>
-  <p class="study-note" id="studyNote">Nilai ingatanmu setelah melihat jawaban.</p>
- </section>
+  <section class="learning-overview" aria-label="Ringkasan progres">
+    <div class="overview-head"><div><span class="k-label">YOUR LEARNING JOURNEY</span><h2>Perkembanganmu</h2></div><div class="xp-pill"><span>✦</span><b id="xpValue">0</b> XP</div></div>
+    <div class="stats-grid">
+      <article class="k-stat"><span>TOTAL MATERI</span><strong id="statTotal">0</strong><small>Kanji di batch ini</small></article>
+      <article class="k-stat"><span>DIPELAJARI</span><strong id="statStudied">0</strong><small>Pernah dibuka</small></article>
+      <article class="k-stat"><span>DIKUASAI</span><strong id="statMastered">0</strong><small>Sudah konsisten benar</small></article>
+      <article class="k-stat"><span>PERLU REVIEW</span><strong id="statReview">0</strong><small>Prioritas pengulangan</small></article>
+    </div>
+    <div class="level-line"><div><span>LEVEL</span><strong id="levelValue">Pemula</strong></div><div class="progress-track"><i id="mainProgress"></i></div><span id="mainProgressText">0% dikuasai</span></div>
+  </section>
+
+  <section class="learning-actions">
+    <button class="action-card action-primary" id="startFlashcards" type="button"><span class="action-icon">▤</span><span><b>Mulai Flashcard</b><small>Hafalkan Kanji dan bacaannya</small></span><span class="action-arrow">↗</span></button>
+    <button class="action-card" id="startQuiz" type="button"><span class="action-icon">✦</span><span><b>Quiz Kanji</b><small>Uji arti dan bacaan</small></span><span class="action-arrow">↗</span></button>
+    <button class="action-card" id="startReview" type="button"><span class="action-icon">↻</span><span><b>Review</b><small>Ulangi Kanji yang sulit</small></span><span class="action-arrow">↗</span></button>
+  </section>
+
+  <section class="library-section">
+    <div class="section-heading"><div><span class="k-label">KANJI LIBRARY</span><h2>Materi Kanji N5</h2><p>Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.</p></div><span class="count-chip" id="libraryCount">0 Kanji</span></div>
+    <div class="library-tools"><label class="search-field"><span>⌕</span><input id="kanjiSearch" type="search" placeholder="Cari Kanji, arti, atau bacaan..." autocomplete="off"></label><select id="kanjiFilter" aria-label="Filter Kanji"><option value="all">Semua Kanji</option><option value="new">Belum dipelajari</option><option value="mastered">Sudah dikuasai</option><option value="review">Perlu review</option></select></div>
+    <div class="kanji-grid" id="kanjiGrid"></div>
+    <p class="empty-library" id="libraryEmpty" hidden>Tidak ada Kanji yang cocok dengan pencarian ini.</p>
+    <p class="data-note">Materi ditambahkan bertahap dan akan diperluas sampai seluruh cakupan N5 tervalidasi.</p>
+  </section>
+
+  <section class="study-panel" id="flashcardPanel" hidden>
+    <div class="section-heading"><div><span class="k-label">FOCUS MODE</span><h2>Sesi Flashcard</h2></div><button class="text-button" id="flashClose" type="button">Tutup ×</button></div>
+    <div class="session-meta"><span>FLASHCARD N5</span><b id="flashIndex">1 / 1</b></div><div class="progress-track"><i id="flashProgress"></i></div>
+    <button class="flashcard-face" id="flashCard" type="button"><span id="flashLabel">KANJI</span><strong id="flashCharacter">日</strong><span id="flashHint">Ketuk kartu untuk melihat arti dan bacaan</span><div class="flash-readings" id="flashReadings" hidden><p id="flashOnyomi"></p><p id="flashKunyomi"></p><small id="flashExamples"></small></div></button>
+    <div class="flash-controls"><button class="soft-button" id="flashPrev" type="button">← Sebelumnya</button><button class="soft-button" id="flashShuffle" type="button">Acak ↻</button><button class="soft-button" id="flashNext" type="button">Berikutnya →</button></div>
+    <div class="recall-controls"><button class="recall-again" id="flashAgain" type="button">Belum hafal</button><button class="recall-known" id="flashKnown" type="button">Sudah hafal ✓</button></div>
+    <p class="session-message" id="flashMessage" aria-live="polite"></p>
+  </section>
+
+  <section class="study-panel quiz-panel" id="quizPanel" hidden>
+    <div class="section-heading"><div><span class="k-label">KNOWLEDGE CHECK</span><h2>Quiz Kanji</h2></div><button class="text-button" id="quizClose" type="button">Tutup ×</button></div>
+    <div class="quiz-settings"><label>Jumlah soal<select id="quizSize"><option value="5">5 soal</option><option value="10" selected>10 soal</option><option value="20">20 soal</option><option value="30">30 soal</option></select></label><span id="quizNumber">SOAL 1 / 10</span></div>
+    <div class="progress-track"><i id="quizProgress"></i></div>
+    <div class="quiz-question"><p id="quizPrompt">Apa arti Kanji ini?</p><strong id="quizKanji">山</strong></div>
+    <div class="quiz-choices" id="quizChoices"></div>
+    <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+    <button class="primary-action" id="quizNext" type="button" disabled>Soal berikutnya →</button>
+  </section>
+
+  <section class="statistics-section">
+    <div class="section-heading"><div><span class="k-label">LEARNING ANALYTICS</span><h2>Statistik belajar</h2></div></div>
+    <div class="stats-grid stats-grid-small">
+      <article class="k-stat"><span>DIPELAJARI HARI INI</span><strong id="todayLearned">0</strong></article>
+      <article class="k-stat"><span>JAWABAN BENAR</span><strong id="totalCorrect">0</strong></article>
+      <article class="k-stat"><span>JAWABAN SALAH</span><strong id="totalWrong">0</strong></article>
+      <article class="k-stat"><span>AKURASI</span><strong id="accuracyValue">0%</strong></article>
+    </div>
+    <div class="review-history"><h3>Kanji yang perlu diperhatikan</h3><div id="reviewList"><p class="muted">Belum ada catatan pengulangan.</p></div></div>
+  </section>
 </main>
-<div class="modal-backdrop" id="cardModal" hidden>
- <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-head"><div><span class="section-index">CARD EDITOR</span><h2 id="modalTitle">Buat flashcard</h2></div><button class="icon-btn" id="closeModal" type="button" aria-label="Tutup">×</button></div>
-  <form id="cardForm">
-   <label for="cardQuestion">Pertanyaan / sisi depan</label><textarea id="cardQuestion" rows="3" maxlength="500" placeholder="Contoh: Apa fungsi HTML?" required></textarea>
-   <label for="cardAnswer">Jawaban / sisi belakang</label><textarea id="cardAnswer" rows="4" maxlength="1000" placeholder="Tulis jawaban yang ingin kamu ingat..." required></textarea>
-   <label for="cardCategory">Kategori</label><input id="cardCategory" type="text" maxlength="40" list="categorySuggestions" placeholder="Contoh: Bahasa Jepang" required><datalist id="categorySuggestions"></datalist>
-   <div class="modal-actions"><button class="quiet-btn" id="cancelModal" type="button">Batal</button><button class="primary-btn" type="submit" id="saveCardBtn">Simpan kartu</button></div>
-   <p class="form-message" id="formMessage" role="status"></p>
-  </form>
- </section>
+
+<div class="detail-backdrop" id="detailModal" hidden>
+  <section class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detailCharacter">
+    <button class="detail-close" id="closeDetail" type="button" aria-label="Tutup">×</button>
+    <span class="k-label">KANJI DETAIL · JLPT N5</span>
+    <strong class="detail-kanji" id="detailCharacter">日</strong>
+    <h2 id="detailMeaning">hari; matahari</h2>
+    <div class="reading-grid"><article><span>ONYOMI · 音読み</span><b id="detailOnyomi">ニチ</b></article><article><span>KUNYOMI · 訓読み</span><b id="detailKunyomi">ひ</b></article></div>
+    <div class="detail-strokes" id="detailStrokes">4 goresan</div>
+    <h3>Contoh kosakata</h3><div class="word-list" id="detailWords"></div>
+  </section>
 </div>
-<footer><span>© <span id="year"></span> PRATAMA SPACE · LEARNING HUB</span><a href="index.html">Kembali ke PRATAMA SPACE ↑</a></footer>
+<footer><span>© <span id="year"></span> PRATAMA SPACE · KANJI LEARNING</span><a href="index.html">Kembali ke Beranda ↑</a></footer>
 </body>
 </html>
