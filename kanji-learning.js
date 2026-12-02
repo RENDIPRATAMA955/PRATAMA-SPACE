@@ -1,14 +1,14 @@
 (() => {
   'use strict';
 
-  const PROGRESS_KEY = 'pratama-kanji-progress-v1';
+  let PROGRESS_KEY = 'pratama-kanji-progress-v1';
   const LEGACY_CARDS_KEY = 'pusatkita-flashcards-v1';
   const SCORE_KEY = 'pusatkita-flashcards-score-v1';
-  const CORRECTION_KEY = 'pratama-kanji-corrections-n5-v1';
+  let CORRECTION_KEY = 'pratama-kanji-corrections-n5-v1';
   const LEVELS = [['Pemula',0],['Penjelajah',100],['Pembelajar',250],['Menengah',500],['Mahir',800],['Master',1200]];
 
   // 103 karakter Kanji N5 dari daftar pembelajaran rekonstruksi; JLPT tidak menerbitkan daftar resmi sejak 2010.
-  const KANJI = [
+  const KANJI_N5 = [
     {k:'一',meaning:'satu',on:['イチ','イツ'],kun:['ひと','ひと.つ'],strokes:1,words:[['一つ','ひとつ','satu buah'],['一日','いちにち','satu hari']]},
     {k:'二',meaning:'dua',on:['ニ'],kun:['ふた','ふた.つ'],strokes:2,words:[['二人','ふたり','dua orang'],['二月','にがつ','Februari']]},
     {k:'三',meaning:'tiga',on:['サン'],kun:['み','み.つ','みっ.つ'],strokes:3,words:[['三つ','みっつ','tiga buah'],['三月','さんがつ','Maret']]},
@@ -115,11 +115,13 @@
     {k:'耳',meaning:'telinga',on:['ジ'],kun:['みみ'],strokes:6,words:[['耳','みみ','telinga'],['耳鼻科','じびか','klinik THT']]}
 
   ];
+  let KANJI = KANJI_N5;
+  let currentLevel = 'N5';
 
   const $ = id => document.getElementById(id);
   const readJSON = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch (_) { return fallback; } };
   const saveJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
-  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'kanji-n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !String(item.id||'').startsWith('kanji-n5-') && !String(item.id||'').startsWith('n5-')):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }
+  function syncDashboardCards(){ const prefix=currentLevel.toLowerCase(); const cards=KANJI.map(k=>({id:'kanji-'+prefix+'-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT '+currentLevel+' Kanji',mastered:!!progress[k.k]?.mastered})); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !['kanji-n5-','kanji-n4-','n5-','n4-'].some(prefix=>String(item.id||'').startsWith(prefix))):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }
   const today = () => new Date().toISOString().slice(0,10);
   const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let progress = readJSON(PROGRESS_KEY, {});
@@ -138,9 +140,46 @@
   let selectedFilter = 'all';
   let libraryExpanded = false;
 
-  KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
-  saveJSON(PROGRESS_KEY, progress);
-  syncDashboardCards();
+  function loadLevel(level){
+    currentLevel = level === 'N4' ? 'N4' : 'N5';
+    KANJI = currentLevel === 'N4' ? (window.PRATAMA_KANJI_N4 || []) : KANJI_N5;
+    PROGRESS_KEY = currentLevel === 'N4' ? 'pratama-kanji-progress-n4-v1' : 'pratama-kanji-progress-v1';
+    CORRECTION_KEY = currentLevel === 'N4' ? 'pratama-kanji-corrections-n4-v1' : 'pratama-kanji-corrections-n5-v1';
+    progress = readJSON(PROGRESS_KEY, {});
+    corrections = readJSON(CORRECTION_KEY, []);
+    if (!Array.isArray(corrections)) corrections = [];
+    KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
+    saveJSON(PROGRESS_KEY, progress);
+    $('jlptLevelSelect').value = currentLevel;
+    $('activeLevelTitle').textContent = currentLevel + (currentLevel === 'N5' ? ' · BEGINNER' : ' · ELEMENTARY');
+    $('activeLevelNote').textContent = KANJI.length + ' Kanji tersedia';
+    $('heroDescription').textContent = currentLevel === 'N5' ? 'Mulai dari dasar dan bangun fondasi bahasa Jepang.' : 'Perluas kemampuan membaca Kanji untuk tingkat dasar lanjutan.';
+    $('libraryTitle').textContent = 'Materi Kanji ' + currentLevel;
+    $('libraryNote').textContent = 'Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.';
+    $('dataNote').textContent = currentLevel === 'N5'
+      ? 'Koleksi 103 Kanji N5 berdasarkan daftar pembelajaran yang umum digunakan. Daftar JLPT tidak resmi dan dapat berbeda antar sumber.'
+      : 'Koleksi 200 Kanji N4 kurasi PRATAMA ACADEMY: 169 Kanji dari OpenJLPT dan 31 Kanji pelengkap. Daftar JLPT tidak resmi.';
+    $('correctionHeading').textContent = 'Riwayat Koreksi ' + currentLevel;
+    $('correctionDescription').textContent = 'Kesalahan ' + currentLevel + ' tersimpan sampai kamu menghapusnya.';
+    $('flashLevelLabel').textContent = 'FLASHCARD ' + currentLevel;
+    $('kanjiSearch').value = '';
+    $('kanjiFilter').value = 'all';
+    $('correctionFilter').value = 'all';
+    selectedFilter = 'all';
+    libraryExpanded = false;
+    $('flashcardPanel').hidden = true;
+    $('quizPanel').hidden = true;
+    $('detailModal').hidden = true;
+    $('reviewMessage').textContent = '';
+    syncDashboardCards();
+    renderStats();
+    renderLibrary();
+    renderHistory();
+    renderCorrections();
+    initializeCloudCorrections();
+  }
+
+  // Level-specific state is loaded by loadLevel().
 
   function masteredCount(){ return KANJI.filter(k=>progress[k.k].mastered).length; }
   function renderStats(){
@@ -298,7 +337,7 @@
     saveJSON(CORRECTION_KEY,corrections);
     const cloud=window.PratamaAcademy;
     if(cloud && cloud.ready && corrections.length){
-      cloud.save('N5',corrections).then(result=>{
+      cloud.save(currentLevel,corrections).then(result=>{
         if(result.saved) setCorrectionSyncStatus('Tersinkron ke akun Supabase.',false);
         else setCorrectionSyncStatus('Data tersimpan di perangkat. Masuk untuk sinkronisasi.',true);
       }).catch(error=>setCorrectionSyncStatus('Sinkronisasi gagal: '+error.message,false));
@@ -308,7 +347,7 @@
     const cloud=window.PratamaAcademy;
     if(!cloud || !cloud.ready){setCorrectionSyncStatus('Penyimpanan akun belum tersedia. Data tetap tersimpan di perangkat.',false);return;}
     try{
-      const result=await cloud.load('N5');
+      const result=await cloud.load(currentLevel);
       if(!result.user){setCorrectionSyncStatus('Data tersimpan di perangkat. Masuk untuk sinkronisasi lintas perangkat.',true);return;}
       const merged=new Map();
       result.records.forEach(item=>merged.set(item.id,item));
@@ -318,9 +357,9 @@
       });
       corrections=Array.from(merged.values());
       saveJSON(CORRECTION_KEY,corrections);
-      await cloud.save('N5',corrections);
+      await cloud.save(currentLevel,corrections);
       renderCorrections();
-      setCorrectionSyncStatus('Terhubung. Riwayat N5 tersinkron ke akunmu.',false);
+      setCorrectionSyncStatus('Terhubung. Riwayat '+currentLevel+' tersinkron ke akunmu.',false);
     }catch(error){setCorrectionSyncStatus('Gagal memuat riwayat akun: '+error.message,false);}
   }
 
@@ -373,21 +412,22 @@
   $('flashClose').addEventListener('click',()=>{$('flashcardPanel').hidden=true;});
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
   $('correctionFilter').addEventListener('change',renderCorrections);
+  $('jlptLevelSelect').addEventListener('change',e=>loadLevel(e.target.value));
   $('correctionCloudLogin')?.addEventListener('click',async()=>{try{await window.PratamaAcademy.signIn();}catch(error){setCorrectionSyncStatus('Login gagal: '+error.message,false);}});
 
   $('correctionList').addEventListener('click',e=>{
     const retry=e.target.closest('[data-retry-correction]');
     const remove=e.target.closest('[data-delete-correction]');
     if(retry){const item=corrections.find(entry=>entry.id===retry.dataset.retryCorrection);const k=item&&KANJI.find(entry=>entry.k===item.kanji);if(k)buildQuiz([k],true);}
-    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveCorrections();window.PratamaAcademy?.remove?.('N5',item.kanji,item.type)?.then(result=>setCorrectionSyncStatus(result.deleted?'Catatan dihapus dari akun.':'Catatan dihapus dari perangkat; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus dari akun: '+error.message,false));renderCorrections();}}
+    if(remove){const item=corrections.find(entry=>entry.id===remove.dataset.deleteCorrection);if(item&&confirm('Hapus catatan kesalahan Kanji '+item.kanji+'?')){corrections=corrections.filter(entry=>entry.id!==item.id);saveCorrections();window.PratamaAcademy?.remove?.(currentLevel,item.kanji,item.type)?.then(result=>setCorrectionSyncStatus(result.deleted?'Catatan dihapus dari akun.':'Catatan dihapus dari perangkat; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus dari akun: '+error.message,false));renderCorrections();}}
   });
-  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear?.('N5')?.then(result=>setCorrectionSyncStatus(result.deleted?'Seluruh riwayat akun berhasil dihapus.':'Riwayat lokal dihapus; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
+  $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan N5? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear?.(currentLevel)?.then(result=>setCorrectionSyncStatus(result.deleted?'Seluruh riwayat akun berhasil dihapus.':'Riwayat lokal dihapus; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
   $('quizNext').addEventListener('click',nextQuiz);
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
   $('year').textContent=new Date().getFullYear();
-  renderStats();renderLibrary();renderHistory();renderCorrections();initializeCloudCorrections();
+  loadLevel(currentLevel);
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();
