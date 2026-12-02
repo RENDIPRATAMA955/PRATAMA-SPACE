@@ -67,19 +67,24 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 - `supabase-config.js`, `supabase-schema.sql`, `community-schema.sql`, `SUPABASE_SETUP.md`: konfigurasi Supabase dan migrasi komunitas.\n- `community.js`, `community.css`: Google Auth, profil publik, komentar, balasan, dan pencarian pengguna.
 - `foto-rendi.png`, `musik.mp3`: aset.
 
-## PRATAMA ACADEMY — Riwayat Koreksi Kanji
+## PRATAMA ACADEMY — Kanji N5 dan N4
 
-Riwayat kesalahan Kanji N5 disimpan di browser sebagai cadangan dan disinkronkan ke Supabase ketika pengguna masuk dengan Google. Data N5 dan N4 dipisahkan melalui kolom `jlpt_level`.
+Halaman belajar Kanji menyediakan pemilih JLPT N5/N4 dalam satu tampilan. Materi, progres, statistik, dan riwayat koreksi disimpan terpisah untuk setiap tingkat. XP dan level akun tetap digunakan bersama.
 
-- `supabase/migrations/20261202_kanji_corrections.sql`: skema tabel, indeks, trigger, dan kebijakan Row Level Security.
-- `academy-data.js`: penghubung Supabase untuk memuat, menyimpan, dan menghapus riwayat koreksi.
-- `kanji-learning.js`: pencatatan kesalahan, latihan ulang, dan tampilan riwayat koreksi.
-- `flashcards.html`: memuat Supabase JS SDK dan komponen status sinkronisasi.
-- `kanji-learning.css`: tampilan status sinkronisasi dan detail koreksi.
+- `kanji-learning.js`: logika flashcard, quiz, review, progres, dan koreksi untuk tingkat aktif.
+- `kanji-n4-data.js`: 200 Kanji kurasi N4.
+- `flashcards.html`: pemilih tingkat JLPT dan tampilan belajar.
+- `kanji-learning.css`: gaya halaman belajar dan pemilih tingkat.
+- `academy-data.js`: sinkronisasi riwayat koreksi ke Supabase.
+- `supabase/migrations/20261202_kanji_corrections.sql`: tabel, indeks, trigger, dan kebijakan Row Level Security.
 
-Tabel `public.kanji_corrections` sudah diterapkan pada proyek Supabase. RLS aktif dengan kebijakan agar setiap akun hanya dapat membaca dan mengubah riwayat miliknya sendiri. Kolom mencatat jawaban pengguna, jawaban benar, jumlah kesalahan, jumlah keberhasilan latihan ulang, status, dan waktu perubahan.
+### Catatan sumber data
 
-**Batas implementasi saat ini:** integrasi antarmuka yang sudah dibuat berlaku untuk N5. Skema database sudah menerima N5 dan N4, tetapi bank data dan antarmuka N4 belum dibuat. Sinkronisasi lintas perangkat memerlukan login Google; tanpa login, data tetap disimpan di browser.
+JLPT tidak menerbitkan daftar Kanji resmi per tingkat sejak revisi 2010. Karena itu, 200 karakter N4 di PRATAMA ACADEMY adalah kurasi belajar, bukan daftar resmi. Set ini menggunakan 169 entri dari OpenJLPT N4 dan 31 karakter pelengkap dari data OpenJLPT N3. Data OpenJLPT dilisensikan di bawah CC BY-SA 4.0; sumber dan atribusi: https://github.com/evanclan/OpenJLPT. Tingkat karakter merupakan perkiraan komunitas dan dapat berbeda antar sumber.
+
+### Riwayat koreksi dan sinkronisasi
+
+Riwayat kesalahan disimpan lokal sebagai cadangan dan disinkronkan ke Supabase setelah pengguna masuk dengan Google. Data N5/N4 dipisahkan melalui kolom `jlpt_level`. RLS aktif agar setiap akun hanya dapat membaca dan mengubah riwayat miliknya sendiri. Tanpa login, data tetap berada di browser/perangkat tersebut.
 
 ## Menjalankan secara lokal
 
