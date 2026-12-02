@@ -69,13 +69,17 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 
 ## PRATAMA ACADEMY — Riwayat Koreksi Kanji
 
-Skema database untuk menyimpan riwayat jawaban salah N5 dan N4 secara permanen tersedia di:
+Riwayat kesalahan Kanji N5 disimpan di browser sebagai cadangan dan disinkronkan ke Supabase ketika pengguna masuk dengan Google. Data N5 dan N4 dipisahkan melalui kolom `jlpt_level`.
 
-- `supabase/migrations/20261202_kanji_corrections.sql`
+- `supabase/migrations/20261202_kanji_corrections.sql`: skema tabel, indeks, trigger, dan kebijakan Row Level Security.
+- `academy-data.js`: penghubung Supabase untuk memuat, menyimpan, dan menghapus riwayat koreksi.
+- `kanji-learning.js`: pencatatan kesalahan, latihan ulang, dan tampilan riwayat koreksi.
+- `flashcards.html`: memuat Supabase JS SDK dan komponen status sinkronisasi.
+- `kanji-learning.css`: tampilan status sinkronisasi dan detail koreksi.
 
-Migrasi ini membuat tabel `public.kanji_corrections`, indeks, trigger waktu pembaruan, dan kebijakan Row Level Security (RLS). Setiap pengguna hanya dapat membaca, menambah, memperbarui, dan menghapus catatan miliknya sendiri.
+Tabel `public.kanji_corrections` sudah diterapkan pada proyek Supabase. RLS aktif dengan kebijakan agar setiap akun hanya dapat membaca dan mengubah riwayat miliknya sendiri. Kolom mencatat jawaban pengguna, jawaban benar, jumlah kesalahan, jumlah keberhasilan latihan ulang, status, dan waktu perubahan.
 
-**Status:** file migrasi sudah disiapkan di repositori, tetapi belum dijalankan pada proyek Supabase. Setelah migrasi diterapkan, frontend perlu dihubungkan ke tabel tersebut agar riwayat tersinkron lintas perangkat. Saat ini implementasi koreksi N5 masih menyimpan data lokal di browser.
+**Batas implementasi saat ini:** integrasi antarmuka yang sudah dibuat berlaku untuk N5. Skema database sudah menerima N5 dan N4, tetapi bank data dan antarmuka N4 belum dibuat. Sinkronisasi lintas perangkat memerlukan login Google; tanpa login, data tetap disimpan di browser.
 
 ## Menjalankan secara lokal
 
