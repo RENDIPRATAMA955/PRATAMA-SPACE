@@ -4,6 +4,7 @@ const display=document.getElementById('focusDisplay');
 const mode=document.getElementById('focusMode');
 const startButton=document.getElementById('focusStart');
 const resetButton=document.getElementById('focusReset');
+const testBellButton=document.getElementById('focusTestBell');
 const feedback=document.getElementById('focusFeedback');
 const status=document.querySelector('.focus-card .workspace-live');
 const visual=document.getElementById('focusVisual');
@@ -13,6 +14,7 @@ if(!display||!mode||!startButton||!resetButton||!feedback)return;
 const STORAGE_KEY='pratama-focus-session-v2';
 const DEFAULT_MINUTES=25;
 let ticker=null;
+let audioContext=null;
 let lastBubbleSecond=-1;
 let session=loadSession()||{status:'idle',duration:DEFAULT_MINUTES*60,remaining:DEFAULT_MINUTES*60,mode:'FOKUS',targetAt:null,startedAt:null,completedSessions:0,totalFocusSeconds:0,lastTickAt:null};
 
@@ -69,11 +71,38 @@ function render(){
  }
  updateBubbles();
 }
+function getAudioContext(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return null;
+ if(!audioContext)audioContext=new AudioContextClass();
+ return audioContext;
+}
+async function playBell(){
+ const context=getAudioContext();
+ if(!context){feedback.textContent='Audio tidak didukung browser ini.';return;}
+ try{if(context.state==='suspended')await context.resume();}catch(error){feedback.textContent='Izinkan audio browser untuk mendengar bel.';return;}
+ const now=context.currentTime;
+ [0,0.58,1.16].forEach((offset)=>{
+  [880,1320,1760].forEach((frequency,index)=>{
+   const oscillator=context.createOscillator();
+   const gain=context.createGain();
+   oscillator.type='sine';
+   oscillator.frequency.setValueAtTime(frequency,now+offset);
+   gain.gain.setValueAtTime(0.0001,now+offset);
+   gain.gain.exponentialRampToValueAtTime(index===0?0.16:0.045,now+offset+0.018);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+1.05);
+   oscillator.connect(gain);gain.connect(context.destination);
+   oscillator.start(now+offset);oscillator.stop(now+offset+1.08);
+  });
+ });
+}
 function finish(){
  if(session.status!=='running')return;
  session.remaining=0;session.status='finished';session.targetAt=null;
  if(session.mode==='FOKUS'){session.completedSessions=(session.completedSessions||0)+1;session.totalFocusSeconds=(session.totalFocusSeconds||0)+session.duration;}
  save();render();
+ playBell();
+ try{if(navigator.vibrate)navigator.vibrate([180,90,180,90,360]);}catch(error){}
  try{if('Notification'in window&&Notification.permission==='granted')new Notification('PRATAMA SPACE',{body:'Sesi fokus selesai. Waktunya beristirahat.'});}catch(error){}
 }
 function refresh(){
@@ -103,8 +132,13 @@ presets.forEach(button=>button.addEventListener('click',()=>{
  const minutes=Math.max(1,Math.min(180,Number(button.dataset.minutes)||DEFAULT_MINUTES));
  session.duration=minutes*60;session.remaining=session.duration;session.mode=button.dataset.mode||'FOKUS';session.status='idle';session.targetAt=null;session.startedAt=null;save();render();
 }));
-startButton.addEventListener('click',()=>session.status==='running'?pause():start());
+startButton.addEventListener('click',()=>{
+ const context=getAudioContext();
+ if(context&&context.state==='suspended')context.resume().catch(()=>{});
+ session.status==='running'?pause():start();
+});
 resetButton.addEventListener('click',reset);
+if(testBellButton)testBellButton.addEventListener('click',playBell);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 window.addEventListener('pageshow',refresh);
 window.addEventListener('storage',event=>{
