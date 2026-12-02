@@ -74,9 +74,25 @@
   function mountDashboard() {
     if (!$('asDashboard')) return;
 
-    const hour = new Date().getHours();
-    const part = hour >= 4 && hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
-    $('asGreeting').textContent = 'Selamat ' + part;
+    const renderGreeting = (profile) => {
+      const hour = new Date().getHours();
+      const part = hour >= 4 && hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+      $('asGreeting').textContent = 'Selamat ' + part;
+      const nameNode = $('asUserName');
+      if (nameNode) {
+        const name = profile && (profile.display_name || profile.full_name || profile.name);
+        nameNode.textContent = name ? String(name).trim() : 'Pengunjung';
+      }
+    };
+    renderGreeting(null);
+    window.addEventListener('community-auth-ready', (event) => renderGreeting(event.detail && event.detail.profile));
+    // Perbarui sapaan saat halaman kembali aktif atau melewati pergantian jam.
+    const refreshGreeting = () => {
+      const hour = new Date().getHours();
+      const part = hour >= 4 && hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+      $('asGreeting').textContent = 'Selamat ' + part;
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshGreeting(); });
     try {
       $('asDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
     } catch (e) { $('asDate').textContent = 'Hari ini'; }
