@@ -43,7 +43,8 @@
   const $ = id => document.getElementById(id);
   const readJSON = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch (_) { return fallback; } };
   const saveJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
-  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'kanji-n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !String(item.id||'').startsWith('kanji-n5-') && !String(item.id||'').startsWith('n5-')):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }\n  const today = () => new Date().toISOString().slice(0,10);
+  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'kanji-n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !String(item.id||'').startsWith('kanji-n5-') && !String(item.id||'').startsWith('n5-')):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }
+  const today = () => new Date().toISOString().slice(0,10);
   const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let progress = readJSON(PROGRESS_KEY, {});
   let score = readJSON(SCORE_KEY, {points:0});
@@ -59,6 +60,7 @@
 
   KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
   saveJSON(PROGRESS_KEY, progress);
+  syncDashboardCards();
 
   function masteredCount(){ return KANJI.filter(k=>progress[k.k].mastered).length; }
   function renderStats(){
@@ -128,7 +130,7 @@
     p.seen++;p.lastStudied=today();
     if(mastered){p.correct++;p.mastered=p.correct>=2;p.due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);}
     else{p.wrong++;p.mastered=false;p.due=today();}
-    saveJSON(PROGRESS_KEY,progress);
+    saveJSON(PROGRESS_KEY,progress);syncDashboardCards();
     renderStats();renderLibrary();
     if(sessionIndex<session.length-1)moveFlash(1);else{$('flashMessage').textContent='Sesi selesai. Status hafalan sudah disimpan.';}
   }
@@ -183,8 +185,8 @@
   }
 
   function startReview(){
-    const due=KANJI.filter(k=>!progress[k.k].mastered && progress[k.k].due<=today());
-    const items=due.length?due:KANJI.filter(k=>progress[k.k].wrong>0);
+    const due=KANJI.filter(k=>progress[k.k].seen>0 && !progress[k.k].mastered && progress[k.k].due<=today());
+    const items=due;
     if(!items.length){$('reviewMessage').textContent='Belum ada Kanji yang perlu diulang. Pelajari materi baru terlebih dahulu.';return;}
     $('reviewMessage').textContent=items.length+' Kanji masuk sesi review.';
     beginFlashcards(items);
@@ -221,7 +223,8 @@
   $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
-  $('year').textContent=new Date().getFullYear();\n  renderStats();renderLibrary();renderHistory();
+  $('year').textContent=new Date().getFullYear();
+  renderStats();renderLibrary();renderHistory();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();
