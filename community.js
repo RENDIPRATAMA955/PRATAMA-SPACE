@@ -156,6 +156,8 @@
     $('profileGuest').hidden = true; $('profilePublic').hidden = false;
     $('profileAvatar').src = profile.avatar_url || '';
     $('profileAvatar').alt = 'Foto profil ' + profile.display_name;
+    $('profileAvatar').hidden = !profile.avatar_url;
+    $('profileAvatarFallback').hidden = !!profile.avatar_url;
     $('profileAvatarFallback').textContent = initials(profile.display_name);
     $('profileDisplayName').textContent = profile.display_name;
     $('profileUsername').textContent = '@' + profile.username;
@@ -170,7 +172,7 @@
     $('editDisplayName').value = profile.display_name || '';
     $('editUsername').value = profile.username || '';
     $('editBio').value = profile.bio || '';
-    $('profileEditForm').addEventListener('submit', async event => {
+    $('profileEditForm').onsubmit = async event => {
       event.preventDefault();
       const username = $('editUsername').value.trim().toLowerCase();
       const display_name = $('editDisplayName').value.trim(), bio = $('editBio').value.trim();
@@ -181,7 +183,7 @@
       button.disabled = false;
       if (result.error) { $('profileEditStatus').textContent = result.error.code === '23505' ? 'Username sudah digunakan. Pilih username lain.' : 'Gagal menyimpan: ' + result.error.message; return; }
       $('profileEditStatus').textContent = 'Profil berhasil disimpan.'; location.href = 'profil.html';
-    });
+    };
     $('profileAvatarFile').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
       if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) { $('profileEditStatus').textContent = 'Gunakan JPG, PNG, atau WebP maksimal 2 MB.'; return; }
@@ -192,7 +194,7 @@
       const url = db.storage.from('profile-avatars').getPublicUrl(path).data.publicUrl;
       const saved = await db.from('profiles').update({ avatar_url: url, updated_at: new Date().toISOString() }).eq('id', session.user.id);
       if (saved.error) { $('profileEditStatus').textContent = 'Foto terunggah, tetapi profil gagal diperbarui.'; return; }
-      $('profileAvatar').src = url; $('profileAvatarFallback').hidden = true; $('profileEditStatus').textContent = 'Foto profil diperbarui.';
+      $('profileAvatar').src = url; $('profileAvatar').hidden = false; $('profileAvatarFallback').hidden = true; $('profileEditStatus').textContent = 'Foto profil diperbarui.';
     });
   }
 
@@ -204,7 +206,7 @@
       const { data, error } = await db.from('profiles').select('username,display_name,avatar_url').ilike('username', '%' + term + '%').limit(8);
       const results = $('profileSearchResults'); results.replaceChildren();
       if (error || !data?.length) { results.textContent = 'Pengguna tidak ditemukan.'; return; }
-      data.forEach(p => { const a = document.createElement('a'); a.className = 'community-search-result'; a.href = profileLink(p); a.append(makeProfileAnchor(p)); results.append(a); });
+      data.forEach(p => { const a = makeProfileAnchor(p); a.classList.add('community-search-result'); a.href = profileLink(p); results.append(a); });
     });
   }
 
