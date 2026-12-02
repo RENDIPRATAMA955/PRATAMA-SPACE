@@ -43,7 +43,7 @@
   const $ = id => document.getElementById(id);
   const readJSON = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch (_) { return fallback; } };
   const saveJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
-  const today = () => new Date().toISOString().slice(0,10);
+  function syncDashboardCards(){ const cards=KANJI.map(k=>({id:'n5-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT N5 Kanji',mastered:!!progress[k.k]?.mastered})); saveJSON(LEGACY_CARDS_KEY,cards); }\n  const today = () => new Date().toISOString().slice(0,10);
   const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let progress = readJSON(PROGRESS_KEY, {});
   let score = readJSON(SCORE_KEY, {points:0});
@@ -165,7 +165,7 @@
     const p=progress[q.kanji.k];p.seen++;p.lastStudied=today();
     if(correct){quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);p.mastered=p.correct>=2;$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
     else{p.wrong++;p.mastered=false;p.due=today();$('quizFeedback').textContent='Belum tepat. Jawaban: '+q.correct;$('quizFeedback').className='quiz-feedback is-bad';}
-    saveJSON(PROGRESS_KEY,progress);saveJSON(SCORE_KEY,score);
+    saveJSON(PROGRESS_KEY,progress);syncDashboardCards();saveJSON(SCORE_KEY,score);
     $('quizNext').disabled=false;
     renderStats();renderLibrary();
   }
