@@ -53,7 +53,7 @@ Website ini dibuat dengan HTML, CSS, dan JavaScript. Setiap bagian utama memilik
 - `page-navigation.js` — pengaturan navigasi dan posisi scroll antarhalaman.
 - `supabase-config.js` — konfigurasi koneksi Supabase.
 - `supabase-schema.sql` — skema tabel Supabase.
-- `82E95499-CAF7-4BD7-BD58-1D7B360D48FF.png` — aset foto profil.
+- `foto-rendi.png` — aset foto profil.
 - `musik.mp3` — aset audio website.
 
 ## Menjalankan secara lokal

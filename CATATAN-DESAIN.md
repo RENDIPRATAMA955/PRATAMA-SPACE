@@ -1,37 +1,30 @@
-# Catatan Desain PUSATKITA
+# Catatan Desain PRATAMA SPACE
 
-## Referensi visual
-Arah desain halaman utama mengacu pada screenshot AlfariDev yang diberikan pengguna, dengan identitas, teks, foto, dan tautan milik Rendi Pratama sendiri.
+Website ini sebelumnya bernama PUSATKITA. Nama repositori dan beberapa nama internal (misalnya `PUSATKITA_SUPABASE_CONFIG`) masih memakai nama lama agar tidak merusak konfigurasi yang sudah berjalan.
 
 ## Konsep tampilan
-- Dark futuristic portfolio: latar hitam-biru, cahaya biru lembut, titik bintang, dan panel kaca transparan (glassmorphism).
-- Header mengambang dengan wordmark PUSATKITA dan navigasi ringkas.
-- Hero mobile-first menampilkan lanyard dan kartu identitas portofolio bergaya 3D.
-- Judul "Welcome to My Portfolio", peran, dan deskripsi singkat di bawah kartu.
-- Bagian Tentang, Keahlian, Proyek, dan Kontak dilanjutkan sebagai panel transparan.
-- Layout responsif untuk layar ponsel dan desktop.
+- Dark futuristic: latar hitam-biru, cahaya biru lembut, titik bintang, dan panel kaca transparan (glassmorphism).
+- Header mengambang dengan wordmark PRATAMA SPACE, tombol menu, dan tombol pemutar musik.
+- Setiap bagian utama punya halaman HTML sendiri: Beranda, Tentang, Keahlian, Workspace, Flashcards, Guestbook, Proyek, Kontak.
+- Navigasi bawah bergaya direktori ("Explore your space") muncul di semua halaman dan menandai halaman aktif.
+- Layout responsif untuk ponsel dan desktop.
+
+## Beranda
+- Intro sinematik sekali per tab (bisa dilewati, `?intro` untuk memutar ulang) dengan suara sintetis Web Audio yang mulai setelah interaksi pertama.
+- Hero berisi potret dalam bingkai dengan cincin teks berputar, orbit, dan efek scan.
 
 ## Foto
-- Foto utama kartu menggunakan `foto-rendi-studio.jpg` yang sudah ada di repositori.
-- Foto ditampilkan di dalam bingkai kartu dengan crop portrait.
-- Foto profil yang sama digunakan pada bagian Tentang.
-- Parameter query gambar dinaikkan ke `v=5` untuk meminta browser memuat ulang file terbaru.
-- Foto belum diubah secara fisik; tampilan kartu memberi bingkai desain pada foto sumber.
+- Foto utama: `foto-rendi.png`, dipakai di Beranda (`index.html`) dan Tentang (`tentang.html`).
+- Parameter `?v=2` pada URL gambar meminta browser memuat ulang file terbaru. Naikkan angkanya setiap foto diganti.
 
 ## Animasi dan interaksi
-- Kartu ID masuk dengan animasi 3D dan bergerak mengambang secara perlahan.
-- Tali lanyard bergoyang lembut.
-- Kilau melintas pada kartu, bintang bergerak perlahan, dan bagian konten muncul saat digulir.
-- Menu navigasi mobile dapat dibuka dan ditutup.
-- Dukungan `prefers-reduced-motion` untuk pengguna yang mengurangi animasi.
-
-## Konten
-- Identitas: Rendi Pratama / PUSATKITA.
-- Keahlian ditulis sebagai bidang yang sedang dikembangkan, tanpa persentase kemampuan yang tidak terverifikasi.
-- Proyek: PUSATKITA.
-- Kontak: email dan GitHub yang sudah digunakan pada portofolio.
+- Animasi masuk, kilau, bintang bergerak, dan konten yang muncul saat digulir.
+- Dukungan `prefers-reduced-motion` (intro dilewati otomatis).
+- Menu dan panel musik saling menutup; tombol Escape menutup keduanya.
 
 ## File utama
-- `index.html`: struktur, teks, navigasi, dan interaksi.
-- `style.css`: tema, kartu 3D, animasi, dan layout responsif.
-- `CATATAN-DESAIN.md`: dokumentasi arah desain.
+- `index.html` dan halaman lain: struktur, teks, dan interaksi per halaman.
+- `style.css` dan `multipage.css`: tema, animasi, dan layout responsif.
+- `flashcards.css`: gaya khusus Flashcards.
+- `app.js`, `flashcards.js`, `page-navigation.js`: logika interaktif.
+- `CATATAN-DESAIN.md`: dokumentasi arah desain ini.
