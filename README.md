@@ -15,8 +15,8 @@ PRATAMA SPACE dibuat seperti aplikasi: ada **tab bawah** yang selalu tampil dan 
 | **Beranda** | `index.html` | Dashboard: sapaan, progres kartu kanji, poin dan level kuis, daftar tugas, dan jalan pintas. |
 | **Belajar** | `flashcards.html` | Flashcards kanji JLPT (mulai N5), mode kartu, dan kuis pilihan ganda dengan poin dan level. |
 | **Workspace** | `workspace.html` | Timer fokus, catatan cepat, dan daftar tugas. |
-| **Komunitas** | `guestbook.html` | Guestbook. Pesan disimpan di Supabase dan ditampilkan setelah disetujui. |
-| **Profil** | `profil.html` | Hub menuju Tentang, Keahlian, Proyek, dan Kontak, plus tombol pasang aplikasi. |
+| **Komunitas** | `guestbook.html` | Diskusi publik: komentar dan balasan. Pengunjung dapat membaca; login Google diperlukan untuk menulis. |
+| **Profil** | `profil.html` | Profil publik, ID permanen, username unik, edit nama/foto/bio, dan pencarian pengguna. |
 
 Dashboard membaca data yang sama dengan Flashcards dan Workspace (disimpan di browser), jadi progres langsung terlihat di Beranda. Tanpa login: data tersimpan per perangkat.
 
@@ -64,7 +64,7 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 - `app.js`: timer, catatan, tugas, dan Guestbook. `flashcards.js`: logika Flashcards.
 - `page-navigation.js`: membuka setiap halaman dari atas.
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA.
-- `supabase-config.js`, `supabase-schema.sql`, `SUPABASE_SETUP.md`: konfigurasi Guestbook.
+- `supabase-config.js`, `supabase-schema.sql`, `community-schema.sql`, `SUPABASE_SETUP.md`: konfigurasi Supabase dan migrasi komunitas.\n- `community.js`, `community.css`: Google Auth, profil publik, komentar, balasan, dan pencarian pengguna.
 - `foto-rendi.png`, `musik.mp3`: aset.
 
 ## Menjalankan secara lokal
@@ -86,9 +86,9 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 3. Pilih branch `main` dan folder `/(root)`.
 4. Simpan pengaturan dan tunggu proses deployment selesai.
 
-## Konfigurasi Guestbook
+## Konfigurasi Akun dan Komunitas
 
-Guestbook menggunakan Supabase. Konfigurasi koneksi dan skema tabel tersedia pada:
+Login Google, profil publik, dan komentar menggunakan Supabase. Ikuti langkah pada `SUPABASE_SETUP.md`. File skema tersedia pada:
 
 - `supabase-config.js`
 - `supabase-schema.sql`
