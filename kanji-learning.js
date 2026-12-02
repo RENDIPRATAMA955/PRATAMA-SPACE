@@ -37,7 +37,7 @@
     {k:'人',meaning:'orang',on:['ジン','ニン'],kun:['ひと'],strokes:2,words:[['日本人','にほんじん','orang Jepang'],['三人','さんにん','tiga orang']]},
     {k:'子',meaning:'anak',on:['シ','ス'],kun:['こ'],strokes:3,words:[['子ども','こども','anak-anak'],['女の子','おんなのこ','anak perempuan']]},
     {k:'大',meaning:'besar',on:['ダイ','タイ'],kun:['おお.きい','おお'],strokes:3,words:[['大学','だいがく','universitas'],['大きい','おおきい','besar']]},
-    {k:'小',meaning:'kecil',on:['ショウ'],kun:['ちい.さい','こ','お'],strokes:3,words:[['小学校','しょうがっこう','sekolah dasar'],['小さい','ちいさい','kecil']]}
+    {k:'小',meaning:'kecil',on:['ショウ'],kun:['ちい.さい','こ','お'],strokes:3,words:[['小学校','しょうがっこう','sekolah dasar'],['小さい','ちいさい','kecil']]},
 
     {k:'国',meaning:'negara',on:['コク'],kun:['くに'],strokes:8,words:[['国','くに','negara'],['外国','がいこく','negara asing']]},
     {k:'会',meaning:'bertemu; pertemuan',on:['カイ','エ'],kun:['あ.う'],strokes:6,words:[['会社','かいしゃ','perusahaan'],['会う','あう','bertemu']]},
