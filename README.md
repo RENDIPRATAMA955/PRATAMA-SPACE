@@ -33,7 +33,7 @@ Halaman **Belajar** berfokus pada pembelajaran Kanji JLPT N5. Fitur yang tersedi
 - Review untuk Kanji yang belum dikuasai atau pernah dijawab salah.
 - Statistik belajar, akurasi, dan XP yang terhubung ke dashboard.
 
-Materi saat ini merupakan **batch awal 30 Kanji N5**, bukan keseluruhan daftar N5. Materi akan diperluas dan diverifikasi secara bertahap. Progres Kanji disimpan di browser pada `pratama-kanji-progress-v1`; XP menggunakan kunci poin PRATAMA SPACE yang sudah ada. Belum ada sinkronisasi progres lintas perangkat atau akun pada tahap ini.
+Materi memuat **103 Kanji N5** beserta arti, Onyomi, Kunyomi, jumlah goresan, dan contoh kosakata. Catatan: JLPT tidak menerbitkan daftar Kanji resmi per level sejak revisi 2010; jumlah dan pembagian Kanji N5 merupakan daftar rekonstruksi yang dapat berbeda antar sumber. Rujukan cakupan: [Nihongo Master — JLPT N5 Kanji List](https://www.nihongomaster.com/jlpt-n5-kanji-list). Progres Kanji disimpan di browser pada `pratama-kanji-progress-v1`; XP menggunakan kunci poin PRATAMA SPACE yang sudah ada. Belum ada sinkronisasi progres lintas perangkat atau akun pada tahap ini.
 
 ## Pasang di HP
 
