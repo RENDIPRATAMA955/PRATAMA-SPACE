@@ -22,6 +22,19 @@ Dashboard membaca data yang sama dengan Flashcards dan Workspace (disimpan di br
 
 Jalan pintas yang tersedia: `flashcards.html#kuis`, `flashcards.html#belajar`, `workspace.html#timer`, `workspace.html#catatan`.
 
+## Kanji Learning
+
+Halaman **Belajar** berfokus pada pembelajaran Kanji JLPT N5. Fitur yang tersedia:
+
+- Perpustakaan Kanji dengan pencarian dan filter status.
+- Detail Kanji: arti, Onyomi, Kunyomi, jumlah goresan, dan contoh kosakata.
+- Flashcard dengan navigasi, acak, dan penanda hafalan.
+- Quiz pilihan ganda tentang arti dan bacaan Kanji.
+- Review untuk Kanji yang belum dikuasai atau pernah dijawab salah.
+- Statistik belajar, akurasi, dan XP yang terhubung ke dashboard.
+
+Materi saat ini merupakan **batch awal 30 Kanji N5**, bukan keseluruhan daftar N5. Materi akan diperluas dan diverifikasi secara bertahap. Progres Kanji disimpan di browser pada `pratama-kanji-progress-v1`; XP menggunakan kunci poin PRATAMA SPACE yang sudah ada. Belum ada sinkronisasi progres lintas perangkat atau akun pada tahap ini.
+
 ## Pasang di HP
 
 Situs ini PWA. Di Android atau Chrome, buka halaman **Profil** lalu ketuk **Pasang aplikasi**. Di iPhone, buka lewat Safari, ketuk **Bagikan**, lalu **Tambah ke Layar Utama**. Halaman yang pernah dibuka tetap bisa dibuka tanpa internet (Guestbook tetap butuh internet untuk memuat pesan).
