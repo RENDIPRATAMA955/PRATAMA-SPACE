@@ -1,30 +1,34 @@
 # Catatan Desain PRATAMA SPACE
 
-Website ini sebelumnya bernama PUSATKITA. Nama repositori dan beberapa nama internal (misalnya `PUSATKITA_SUPABASE_CONFIG`) masih memakai nama lama agar tidak merusak konfigurasi yang sudah berjalan.
+Website ini sebelumnya bernama PUSATKITA. Nama repositori dan beberapa nama internal (misalnya `PUSATKITA_SUPABASE_CONFIG` dan kunci localStorage `pusatkita-*`) masih memakai nama lama agar data pengguna dan konfigurasi tidak rusak.
 
-## Konsep tampilan
-- Dark futuristic: latar hitam-biru, cahaya biru lembut, titik bintang, dan panel kaca transparan (glassmorphism).
-- Header mengambang dengan wordmark PRATAMA SPACE, tombol menu, dan tombol pemutar musik.
-- Setiap bagian utama punya halaman HTML sendiri: Beranda, Tentang, Keahlian, Workspace, Flashcards, Guestbook, Proyek, Kontak.
-- Navigasi bawah bergaya direktori ("Explore your space") muncul di semua halaman dan menandai halaman aktif.
-- Layout responsif untuk ponsel dan desktop.
+## Konsep: ruang belajar pribadi
+Situs dibuat seperti aplikasi, bukan brosur portofolio. Fitur utamanya belajar (Flashcards kanji), bekerja (Workspace), dan komunitas (Guestbook). Portofolio dan profil jadi satu tab.
 
-## Beranda
-- Intro sinematik sekali per tab (bisa dilewati, `?intro` untuk memutar ulang) dengan suara sintetis Web Audio yang mulai setelah interaksi pertama.
-- Hero berisi potret dalam bingkai dengan cincin teks berputar, orbit, dan efek scan.
+## Navigasi
+- Lima tab bawah: Beranda, Belajar, Workspace, Komunitas, Profil. Dibuat oleh `app-shell.js` di semua halaman, jadi mengubah menu cukup di satu tempat.
+- Tentang, Keahlian, Proyek, dan Kontak ada di bawah tab Profil dan punya tombol kembali.
+- Setiap tab masih halaman HTML sendiri (bukan satu halaman). Rasa "tanpa reload" datang dari View Transitions (`@view-transition` di `app-shell.css`) dan tab bar yang tetap di tempat.
+
+## Beranda (dashboard)
+- Sapaan menurut jam dan tanggal.
+- Progres kartu dikuasai, poin, dan level, dibaca dari localStorage Flashcards (`pusatkita-flashcards-v1`, `pusatkita-flashcards-score-v1`).
+- Daftar tugas dari Workspace (`pusatkita-tasks`), bisa dicentang langsung.
+- Jalan pintas ke kuis, timer fokus, catatan, dan komunitas.
+- Urutan level di `app-shell.js` harus sama dengan `flashcards.js`.
+- Intro sinematik tetap diputar sekali per tab (`?intro` untuk memutar ulang, tersedia di Profil).
+
+## Tampilan
+- Dark futuristic: latar hitam-biru, cahaya biru lembut, bintang, panel kaca.
+- Kartu dashboard memakai kelas berawalan `as-` agar tidak bentrok dengan `style.css` dan `flashcards.css`.
+- Mendukung `prefers-reduced-motion` dan area aman iPhone (`viewport-fit=cover`).
 
 ## Foto
-- Foto utama: `foto-rendi.png`, dipakai di Beranda (`index.html`) dan Tentang (`tentang.html`).
-- Parameter `?v=2` pada URL gambar meminta browser memuat ulang file terbaru. Naikkan angkanya setiap foto diganti.
+- Foto utama: `foto-rendi.png`, dipakai di Profil dan Tentang. Naikkan parameter `?v=` saat foto diganti.
 
-## Animasi dan interaksi
-- Animasi masuk, kilau, bintang bergerak, dan konten yang muncul saat digulir.
-- Dukungan `prefers-reduced-motion` (intro dilewati otomatis).
-- Menu dan panel musik saling menutup; tombol Escape menutup keduanya.
+## PWA
+- `manifest.webmanifest` dan ikon di `icons/` (dibuat dari huruf "P" dengan cincin cyan).
+- `sw.js`: halaman memakai jaringan dulu, file statis memakai cache lalu diperbarui di latar belakang. Audio dan layanan luar (Supabase, Google Fonts) tidak di-cache.
 
-## File utama
-- `index.html` dan halaman lain: struktur, teks, dan interaksi per halaman.
-- `style.css` dan `multipage.css`: tema, animasi, dan layout responsif.
-- `flashcards.css`: gaya khusus Flashcards.
-- `app.js`, `flashcards.js`, `page-navigation.js`: logika interaktif.
-- `CATATAN-DESAIN.md`: dokumentasi arah desain ini.
+## Catatan teknis
+- Bug halaman kosong: `style.css` menyembunyikan isi sampai section diberi class `visible`, tetapi tidak ada kode yang menambahkannya sejak situs dipecah per halaman. Diperbaiki di `multipage.css`.

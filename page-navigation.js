@@ -1,4 +1,5 @@
-/* PRATAMA SPACE — shared page entry and bottom-menu navigation. */
+/* PRATAMA SPACE — setiap halaman dibuka dari atas (termasuk Safari di iPhone).
+   Tab bawah dan perpindahan halaman ditangani app-shell.js dan app-shell.css. */
 (() => {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
@@ -8,67 +9,10 @@
     if (document.body) document.body.scrollTop = 0;
   };
 
-  const revealNavigation = () => {
-    const section = document.getElementById("bottomNavigation");
-    if (!section) return;
-
-    if (!("IntersectionObserver" in window)) {
-      section.classList.add("is-visible");
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        section.classList.add("is-visible");
-        observer.disconnect();
-      }
-    }, { threshold: 0.01, rootMargin: "0px 0px 140px 0px" });
-
-    observer.observe(section);
-  };
-
-  // Use one delegated handler so every card works consistently on all pages.
-  // Native anchor behavior remains available when JavaScript is unavailable.
-  document.addEventListener("click", (event) => {
-    const link = event.target instanceof Element
-      ? event.target.closest("#bottomNavigation a.bottom-nav-card")
-      : null;
-
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    const href = link.getAttribute("href");
-    if (!href) return;
-
-    let destination;
-    try {
-      destination = new URL(href, window.location.href);
-    } catch {
-      return;
-    }
-
-    if (destination.origin !== window.location.origin) return;
-
-    event.preventDefault();
-
-    if (destination.pathname === window.location.pathname &&
-        destination.search === window.location.search) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    try {
-      sessionStorage.setItem("pratama-space-navigation", "1");
-    } catch {
-      // Navigation must still work when storage is unavailable.
-    }
-
-    window.location.assign(destination.href);
-  }, true);
-
   const enterPage = () => {
+    // Jangan menimpa lompatan ke bagian tertentu, misalnya workspace.html#timer.
+    if (location.hash) return;
     resetPageScroll();
-    revealNavigation();
     requestAnimationFrame(() => {
       resetPageScroll();
       requestAnimationFrame(resetPageScroll);

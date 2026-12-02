@@ -186,3 +186,10 @@
 #bottomNavigation a.bottom-nav-card::before{
   pointer-events:none;
 }
+
+/* Perbaikan halaman kosong: style.css menyembunyikan judul dan panel sampai section diberi
+   class "visible" lewat JavaScript, tetapi sejak situs dipecah per halaman tidak ada kode
+   yang menambahkan class itu. Di sini isinya langsung ditampilkan. */
+.content-section:not(.visible) .section-heading,
+.content-section:not(.visible) .glass-panel,
+.content-section:not(.visible) .skill-grid{opacity:1;transform:none}

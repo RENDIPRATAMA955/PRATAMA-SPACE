@@ -140,4 +140,6 @@ $('startQuizBtn').addEventListener('click',startQuiz);$('exitQuizBtn').addEventL
 try{state.points=Math.max(0,Number(JSON.parse(localStorage.getItem(SCORE_KEY)||'{}').points)||0)}catch(e){state.points=0}
 
 $('year').textContent=new Date().getFullYear();load();scoreUI();renderCards();
+// Jalan pintas dari dashboard: flashcards.html#kuis atau #belajar
+if(location.hash==='#kuis')startQuiz();else if(location.hash==='#belajar')$('startStudyBtn').click();
 })();

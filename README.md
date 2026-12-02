@@ -6,55 +6,53 @@ Website ini dibuat dengan HTML, CSS, dan JavaScript. Setiap bagian utama memilik
 
 🌐 **Website:** https://rendipratama955.github.io/PUSATKITA/
 
-## Fitur dan halaman
+## Seperti aplikasi
 
-| Halaman | Isi |
-| --- | --- |
-| **Beranda** | Halaman pembuka PRATAMA SPACE. |
-| **Tentang** | Profil dan informasi tentang Rendi Pratama. |
-| **Keahlian** | Menampilkan kemampuan dan bidang yang sedang dikembangkan. |
-| **Workspace** | Ruang kerja pribadi dengan alat bantu produktivitas seperti catatan, daftar tugas, dan timer. |
-| **Flashcards** | Media belajar kanji bahasa Jepang. Materi disusun berdasarkan level JLPT, dimulai dari N5, dengan latihan pilihan ganda, poin, dan level. |
-| **Guestbook** | Buku tamu agar pengunjung dapat meninggalkan pesan. Data buku tamu menggunakan Supabase. |
-| **Proyek** | Menampilkan proyek dan karya yang sedang atau pernah dibuat. |
-| **Kontak** | Informasi untuk menghubungi pemilik website melalui WhatsApp. |
+PRATAMA SPACE dibuat seperti aplikasi: ada **tab bawah** yang selalu tampil dan **dashboard** di Beranda.
 
-## Tampilan dan navigasi
+| Tab | Halaman | Isi |
+| --- | --- | --- |
+| **Beranda** | `index.html` | Dashboard: sapaan, progres kartu kanji, poin dan level kuis, daftar tugas, dan jalan pintas. |
+| **Belajar** | `flashcards.html` | Flashcards kanji JLPT (mulai N5), mode kartu, dan kuis pilihan ganda dengan poin dan level. |
+| **Workspace** | `workspace.html` | Timer fokus, catatan cepat, dan daftar tugas. |
+| **Komunitas** | `guestbook.html` | Guestbook. Pesan disimpan di Supabase dan ditampilkan setelah disetujui. |
+| **Profil** | `profil.html` | Hub menuju Tentang, Keahlian, Proyek, dan Kontak, plus tombol pasang aplikasi. |
 
-- Identitas visual bertema futuristik dengan nuansa gelap.
-- Navigasi bawah bergaya glassmorphism dengan aksen cahaya.
-- Menu navigasi ditampilkan pada bagian bawah halaman.
-- Setiap menu membuka halaman HTML tersendiri.
-- Penyesuaian tampilan untuk layar desktop dan ponsel.
-- Penanganan posisi scroll saat berpindah halaman, termasuk untuk Safari di iPhone.
+Dashboard membaca data yang sama dengan Flashcards dan Workspace (disimpan di browser), jadi progres langsung terlihat di Beranda. Tanpa login: data tersimpan per perangkat.
+
+Jalan pintas yang tersedia: `flashcards.html#kuis`, `flashcards.html#belajar`, `workspace.html#timer`, `workspace.html#catatan`.
+
+## Pasang di HP
+
+Situs ini PWA. Di Android atau Chrome, buka halaman **Profil** lalu ketuk **Pasang aplikasi**. Di iPhone, buka lewat Safari, ketuk **Bagikan**, lalu **Tambah ke Layar Utama**. Halaman yang pernah dibuka tetap bisa dibuka tanpa internet (Guestbook tetap butuh internet untuk memuat pesan).
+
+Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya perangkat yang sudah memasang aplikasi mengambil versi terbaru.
+
+## Tampilan
+
+- Tema gelap futuristik dengan panel kaca (glassmorphism).
+- Tab bawah di semua halaman, dibuat oleh `app-shell.js`. Sub-halaman Profil punya tombol kembali.
+- Perpindahan halaman halus di browser yang mendukung View Transitions. Browser lain berpindah seperti biasa.
+- Penyesuaian layar ponsel dan desktop, termasuk area aman iPhone.
 
 ## Teknologi
 
-- **HTML5** — struktur halaman.
-- **CSS3** — tata letak, responsivitas, animasi, dan tampilan.
-- **JavaScript** — interaksi dan fungsi pada halaman.
-- **Supabase** — penyimpanan data Guestbook.
-- **GitHub Pages** — hosting website statis.
+- **HTML5, CSS3, JavaScript** tanpa framework.
+- **Supabase**: penyimpanan data Guestbook.
+- **Service worker dan Web App Manifest**: pasang di HP dan akses offline.
+- **GitHub Pages**: hosting website statis.
 
 ## Struktur proyek
 
-- `index.html` — halaman Beranda.
-- `tentang.html` — halaman Tentang.
-- `keahlian.html` — halaman Keahlian.
-- `workspace.html` — halaman Workspace.
-- `flashcards.html` — halaman Flashcards.
-- `guestbook.html` — halaman Guestbook.
-- `proyek.html` — halaman Proyek.
-- `kontak.html` — halaman Kontak.
-- `style.css` dan `multipage.css` — gaya visual website.
-- `flashcards.css` — gaya khusus Flashcards.
-- `app.js` — fungsi interaktif utama.
-- `flashcards.js` — logika Flashcards.
-- `page-navigation.js` — pengaturan navigasi dan posisi scroll antarhalaman.
-- `supabase-config.js` — konfigurasi koneksi Supabase.
-- `supabase-schema.sql` — skema tabel Supabase.
-- `foto-rendi.png` — aset foto profil.
-- `musik.mp3` — aset audio website.
+- `index.html`, `flashcards.html`, `workspace.html`, `guestbook.html`, `profil.html`: lima tab utama.
+- `tentang.html`, `keahlian.html`, `proyek.html`, `kontak.html`: sub-halaman Profil.
+- `app-shell.css` dan `app-shell.js`: tab bawah, dashboard, hub Profil, tombol pasang, dan pendaftaran service worker.
+- `style.css` dan `multipage.css`: gaya visual umum. `flashcards.css`: gaya khusus Flashcards.
+- `app.js`: timer, catatan, tugas, dan Guestbook. `flashcards.js`: logika Flashcards.
+- `page-navigation.js`: membuka setiap halaman dari atas.
+- `manifest.webmanifest`, `sw.js`, `icons/`: PWA.
+- `supabase-config.js`, `supabase-schema.sql`, `SUPABASE_SETUP.md`: konfigurasi Guestbook.
+- `foto-rendi.png`, `musik.mp3`: aset.
 
 ## Menjalankan secara lokal
 

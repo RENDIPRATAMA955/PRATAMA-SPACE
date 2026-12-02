@@ -1,0 +1,197 @@
+/* PRATAMA SPACE — kerangka aplikasi.
+   Satu tempat untuk: tab bawah, tombol kembali sub-halaman, dashboard Beranda,
+   tombol pasang aplikasi, dan pendaftaran service worker. */
+(() => {
+  'use strict';
+
+  let file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (file && !file.includes('.')) file += '.html'; // GitHub Pages juga melayani /tentang tanpa .html
+
+  const TABS = [
+    { id: 'home', href: 'index.html', label: 'Beranda',
+      icon: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>' },
+    { id: 'learn', href: 'flashcards.html', label: 'Belajar',
+      icon: '<path d="M12 7v14m0-14C8 3 3 4 3 4v14s5-1 9 3m0-14c4-4 9-3 9-3v14s-5-1-9 3"/>' },
+    { id: 'work', href: 'workspace.html', label: 'Workspace',
+      icon: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>' },
+    { id: 'community', href: 'guestbook.html', label: 'Komunitas',
+      icon: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>' },
+    { id: 'profile', href: 'profil.html', label: 'Profil',
+      icon: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>' }
+  ];
+  const TAB_OF = {
+    'index.html': 'home',
+    'flashcards.html': 'learn',
+    'workspace.html': 'work',
+    'guestbook.html': 'community',
+    'profil.html': 'profile',
+    'tentang.html': 'profile',
+    'keahlian.html': 'profile',
+    'proyek.html': 'profile',
+    'kontak.html': 'profile'
+  };
+  const SUBPAGES = ['tentang.html', 'keahlian.html', 'proyek.html', 'kontak.html'];
+
+  const read = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  const readJSON = (key, fallback) => {
+    const raw = read(key);
+    if (raw === null) return fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+  };
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Tab bawah ---------- */
+  function mountTabbar() {
+    const active = TAB_OF[file] || (file === 'index.html' ? 'home' : '');
+    const nav = document.createElement('nav');
+    nav.className = 'as-tabbar';
+    nav.setAttribute('aria-label', 'Navigasi aplikasi');
+    nav.innerHTML = TABS.map((tab) =>
+      '<a class="as-tab' + (tab.id === active ? ' is-active' : '') + '" href="' + tab.href + '"' +
+      (tab.id === active ? ' aria-current="page"' : '') + '>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + tab.icon + '</svg><span>' + tab.label + '</span></a>'
+    ).join('');
+    document.body.append(nav);
+    document.body.classList.add('as-app');
+  }
+
+  /* ---------- Tombol kembali di sub-halaman Profil ---------- */
+  function mountBackLink() {
+    if (!SUBPAGES.includes(file)) return;
+    const section = document.querySelector('.content-section');
+    if (!section) return;
+    const back = document.createElement('a');
+    back.className = 'as-back';
+    back.href = 'profil.html';
+    back.textContent = '← Profil';
+    section.prepend(back);
+  }
+
+  /* ---------- Dashboard Beranda ---------- */
+  // Urutan level sama dengan flashcards.js — ubah di dua tempat jika diganti.
+  const LEVELS = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
+
+  function mountDashboard() {
+    if (!$('asDashboard')) return;
+
+    const hour = new Date().getHours();
+    const part = hour >= 4 && hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+    $('asGreeting').textContent = 'Selamat ' + part;
+    try {
+      $('asDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+    } catch (e) { $('asDate').textContent = 'Hari ini'; }
+
+    // Progres kartu belajar
+    const cards = readJSON('pusatkita-flashcards-v1', null);
+    const ring = $('asRing');
+    if (Array.isArray(cards) && cards.length) {
+      const total = cards.length;
+      const done = cards.filter((c) => c && c.mastered).length;
+      const pct = Math.round((done / total) * 100);
+      ring.style.setProperty('--p', String(pct));
+      $('asRingText').textContent = pct + '%';
+      $('asProgressTitle').textContent = done + ' dari ' + total + ' kartu dikuasai';
+      $('asProgressText').textContent = done === total ? 'Semua kartu sudah dikuasai. Tambah materi baru di Flashcards.' : 'Lanjutkan sedikit demi sedikit. Konsisten lebih penting dari cepat.';
+    } else {
+      ring.style.setProperty('--p', '0');
+      $('asRingText').textContent = '0%';
+      $('asProgressTitle').textContent = 'Belum mulai belajar';
+      $('asProgressText').textContent = 'Buka Flashcards untuk memuat kanji JLPT N5 dan mulai dari kartu pertama.';
+    }
+
+    // Poin & level kuis
+    const saved = readJSON('pusatkita-flashcards-score-v1', {});
+    const points = Math.max(0, Number(saved && saved.points) || 0);
+    let level = LEVELS[0];
+    LEVELS.forEach((l) => { if (points >= l[1]) level = l; });
+    const next = LEVELS.find((l) => l[1] > points);
+    $('asPoints').textContent = String(points);
+    $('asLevel').textContent = level[0];
+    $('asLevelHint').textContent = next ? (next[1] - points) + ' poin lagi ke ' + next[0] : 'Level tertinggi!';
+    const span = next ? next[1] - level[1] : 1;
+    $('asLevelBar').style.width = (next ? Math.min(100, ((points - level[1]) / span) * 100) : 100) + '%';
+
+    // Tugas
+    const list = $('asTaskList');
+    const render = () => {
+      let tasks = readJSON('pusatkita-tasks', []);
+      if (!Array.isArray(tasks)) tasks = [];
+      const open = tasks.filter((t) => t && !t.done);
+      $('asTaskCount').textContent = open.length ? open.length + ' tersisa' : (tasks.length ? 'Semua selesai' : 'Kosong');
+      list.replaceChildren();
+      if (!open.length) {
+        const p = document.createElement('p');
+        p.className = 'as-empty';
+        p.textContent = tasks.length ? 'Semua tugas selesai. Kerja bagus!' : 'Belum ada tugas. Tambahkan dari Workspace.';
+        list.append(p);
+        return;
+      }
+      open.slice(0, 4).forEach((task) => {
+        const li = document.createElement('li');
+        li.className = 'as-task';
+        const check = document.createElement('button');
+        check.type = 'button';
+        check.setAttribute('aria-label', 'Tandai selesai: ' + task.text);
+        check.addEventListener('click', () => {
+          const all = readJSON('pusatkita-tasks', []);
+          const target = Array.isArray(all) ? all.find((t) => t && t.id === task.id) : null;
+          if (!target) return;
+          target.done = true;
+          try { localStorage.setItem('pusatkita-tasks', JSON.stringify(all)); } catch (e) { /* penyimpanan tidak tersedia */ }
+          render();
+        });
+        const label = document.createElement('span');
+        label.textContent = task.text;
+        li.append(check, label);
+        list.append(li);
+      });
+    };
+    render();
+  }
+
+  /* ---------- Tombol pasang aplikasi (hub Profil) ---------- */
+  function mountInstall() {
+    const button = $('asInstall');
+    const hint = $('asInstallHint');
+    if (!button || !hint) return;
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone) { hint.textContent = 'Kamu sedang memakai PRATAMA SPACE sebagai aplikasi.'; return; }
+
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferred = event;
+      button.hidden = false;
+      hint.textContent = 'Pasang di perangkat ini supaya terbuka seperti aplikasi dan bisa dipakai offline.';
+    });
+    button.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) { /* diabaikan */ }
+      deferred = null;
+      button.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => { button.hidden = true; hint.textContent = 'Terpasang. Cari ikon PRATAMA SPACE di layar utama.'; });
+
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      hint.textContent = 'Di iPhone: ketuk tombol Bagikan di Safari, lalu pilih “Tambah ke Layar Utama”.';
+    } else {
+      hint.textContent = 'Jika tombol pasang tidak muncul, buka menu browser lalu pilih “Pasang aplikasi” atau “Tambahkan ke layar utama”.';
+    }
+  }
+
+  /* ---------- Service worker (offline) ---------- */
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!window.isSecureContext) return; // https, localhost, dan 127.0.0.1 termasuk konteks aman
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* aplikasi tetap jalan tanpa offline */ });
+    });
+  }
+
+  mountTabbar();
+  mountBackLink();
+  mountDashboard();
+  mountInstall();
+  registerServiceWorker();
+})();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050711"><meta name="description" content="Ruang belajar dan ruang personal Rendi Pratama."><title>PRATAMA SPACE — Beranda</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script></head><body><div class="site-intro" id="siteIntro" aria-label="Intro PRATAMA SPACE">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#050711"><meta name="description" content="Ruang belajar dan ruang personal Rendi Pratama."><title>PRATAMA SPACE — Beranda</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><script src="app-shell.js" defer></script></head><body><div class="site-intro" id="siteIntro" aria-label="Intro PRATAMA SPACE">
  <div class="intro-grid"></div><div class="intro-orb intro-orb-a"></div><div class="intro-orb intro-orb-b"></div>
  <div class="intro-beam"></div>
  <div class="intro-content">
@@ -12,46 +12,51 @@
  </div>
  <button class="intro-skip" id="introSkip" type="button">LEWATI INTRO <span>↗</span></button>
 </div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div><header class="topbar">
- <a class="wordmark" href="#home">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a>
+ <a class="wordmark" href="index.html">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a>
  <div class="orb-controls">
   <button class="orb-button menu-button" id="menuButton" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu"><span class="orb-icon menu-glyph"><i></i><i></i></span></button>
   <button class="orb-button music-button" id="musicButton" type="button" aria-label="Buka pemutar musik" aria-expanded="false" aria-controls="musicPanel"><span class="orb-icon music-glyph"><i></i><i></i><i></i><i></i></span></button>
  </div>
- <nav class="menu" id="menu" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="tentang.html">Tentang</a><a href="keahlian.html">Keahlian</a><a href="workspace.html">Workspace</a><a href="flashcards.html">Flashcards</a><a href="guestbook.html">Guestbook</a><a href="proyek.html">Proyek</a><a href="kontak.html">Kontak</a></nav>
+ <nav class="menu" id="menu" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="tentang.html">Tentang</a><a href="keahlian.html">Keahlian</a><a href="workspace.html">Workspace</a><a href="flashcards.html">Flashcards</a><a href="guestbook.html">Guestbook</a><a href="proyek.html">Proyek</a><a href="kontak.html">Kontak</a></nav>
  <section class="music-panel" id="musicPanel" aria-label="Pemutar musik" hidden>
   <div class="music-panel-top"><span class="music-eyebrow">PRATAMA SPACE AUDIO</span><span class="music-status" id="musicStatus"><i></i> READY</span></div>
   <div class="music-track"><div class="music-cover" aria-hidden="true"><span>♪</span></div><div class="music-track-copy"><strong>NOW PLAYING</strong><span>PERSONAL AUDIO EXPERIENCE</span></div></div>
   <div class="music-controls"><button class="music-play" id="musicPlay" type="button" aria-label="Putar musik"><span>▶</span></button><input class="music-progress" id="musicProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi musik"><span class="music-time" id="musicTime">--:--</span></div>
   <audio id="siteMusic" preload="metadata" src="musik.mp3"></audio>
  </section>
-</header><main><section class="welcome hero-stage  is-active" id="home">
- <div class="hero-grid" aria-hidden="true"></div><div class="hero-scanline" aria-hidden="true"></div>
- <div class="hero-kicker"><span class="status-pulse"></span> PERSONAL LEARNING SPACE <span class="kicker-line"></span> EST. 2026</div>
- <div class="hero-side hero-side-left"><span class="side-index">01 / IDENTITY</span><h2>IDEAS INTO<br><em data-text="REALITY.">REALITY.</em></h2><p>Membangun, belajar, dan mengeksplorasi kemungkinan baru melalui teknologi.</p><a class="hero-side-link" href="tentang.html">DISCOVER MY STORY <span>↗</span></a></div>
- <div class="hero-portrait-stage" id="heroPortraitStage">
-  <div class="portrait-aura"></div><div class="portrait-orbit orbit-one"></div><div class="portrait-orbit orbit-two"></div><div class="portrait-orbit orbit-three"></div>
-  <svg class="portrait-ring" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><defs><path id="portraitRingPath" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/></defs><text><textPath href="#portraitRingPath" textLength="1098" lengthAdjust="spacing">PRATAMA SPACE • PERSONAL LEARNING SPACE • RENDI PRATAMA • DIGITAL EXPERIENCE • </textPath></text></svg>
-  <div class="portrait-crosshair crosshair-top" aria-hidden="true"></div><div class="portrait-crosshair crosshair-bottom" aria-hidden="true"></div>
-  <div class="portrait-frame"><div class="portrait-frame-label"></div><img class="hero-portrait" src="foto-rendi.png?v=2" alt="Potret setengah badan Rendi Pratama" fetchpriority="high"><div class="portrait-frame-scan"></div><div class="portrait-frame-bottom"><span>RENDI PRATAMA</span><span>PERSONAL PROFILE</span></div></div>
-  <span class="orbit-node node-one"></span><span class="orbit-node node-two"></span><span class="orbit-node node-three"></span>
+</header><main class="as-page" id="asDashboard">
+ <p class="as-kicker" id="asDate">Hari ini</p>
+ <h1 class="as-title"><span id="asGreeting">Halo</span>, <em>Rendi.</em></h1>
+ <p class="as-lead">Ruang belajarmu hari ini. Lanjutkan kanji, selesaikan tugas, atau mulai sesi fokus.</p>
+
+ <h2 class="as-heading">Belajar</h2>
+ <section class="as-card" aria-labelledby="asProgressTitle">
+  <div class="as-progress">
+   <div class="as-ring" id="asRing" role="img" aria-label="Progres kartu belajar"><b id="asRingText">0%</b></div>
+   <div class="as-progress-copy"><strong id="asProgressTitle">Memuat...</strong><span id="asProgressText"></span></div>
+  </div>
+  <div class="as-btn-row"><a class="as-btn" href="flashcards.html#belajar">Lanjut belajar</a><a class="as-btn is-quiet" href="flashcards.html#kuis">Mulai kuis</a></div>
+ </section>
+ <div class="as-grid" style="margin-top:12px">
+  <section class="as-card as-stat"><span class="as-label">Poin</span><strong id="asPoints">0</strong><small>Dikumpulkan dari kuis pilihan ganda</small></section>
+  <section class="as-card as-stat"><span class="as-label">Level</span><strong id="asLevel">Pemula</strong><small id="asLevelHint"></small><div class="as-bar" aria-hidden="true"><i id="asLevelBar"></i></div></section>
  </div>
- <div class="hero-side hero-side-right"><span class="side-index">02 / PROFILE</span><div class="hero-name">RENDI<br><strong>PRATAMA<span>.</span></strong></div><p class="hero-role"><b class="role-chip">LEARNER</b> <i>•</i> <b class="role-chip">JAPANESE LEARNER</b> <i>•</i> <b class="role-chip">LIFELONG LEARNER</b></p><div class="hero-stats"><div><strong>01</strong><span>CREATIVITY</span></div><div><strong>02</strong><span>TECHNOLOGY</span></div><div><strong>∞</strong><span>LEARNING</span></div></div><a class="primary-link" href="proyek.html">EXPLORE PROJECTS <span>↘</span></a></div>
- <div class="hero-bottomline"><span>INDEPENDENT MIND. CONTINUOUS MOTION.</span><span class="hero-scroll"><i></i> SCROLL TO EXPLORE</span><span>JAPAN / ID</span></div>
- <div class="hero-coordinate" aria-hidden="true">PRATAMA SPACE — DIGITAL EXPERIENCE / 2026</div>
-</section></main><section class="bottom-navigation" id="bottomNavigation" aria-labelledby="bottomNavTitle">
- <div class="bottom-nav-heading"><span class="bottom-nav-kicker">PRATAMA SPACE / DIRECTORY</span><h2 id="bottomNavTitle">Explore your space<span>.</span></h2><p>Pilih ruang untuk melanjutkan perjalananmu.</p></div>
- <div class="bottom-nav-grid">
- <a class="bottom-nav-card" href="index.html" data-page="index.html" style="--nav-index:0"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="bottom-nav-card-copy"><small>01 / DESTINATION</small><strong>Beranda</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="tentang.html" data-page="tentang.html" style="--nav-index:1"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><span class="bottom-nav-card-copy"><small>02 / DESTINATION</small><strong>Tentang</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="keahlian.html" data-page="keahlian.html" style="--nav-index:2"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></span><span class="bottom-nav-card-copy"><small>03 / DESTINATION</small><strong>Keahlian</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="workspace.html" data-page="workspace.html" style="--nav-index:3"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><span class="bottom-nav-card-copy"><small>04 / DESTINATION</small><strong>Workspace</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="flashcards.html" data-page="flashcards.html" style="--nav-index:4"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14m0-14C8 3 3 4 3 4v14s5-1 9 3m0-14c4-4 9-3 9-3v14s-5-1-9 3"/></svg></span><span class="bottom-nav-card-copy"><small>05 / DESTINATION</small><strong>Flashcards</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="guestbook.html" data-page="guestbook.html" style="--nav-index:5"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><span class="bottom-nav-card-copy"><small>06 / DESTINATION</small><strong>Guestbook</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="proyek.html" data-page="proyek.html" style="--nav-index:6"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></svg></span><span class="bottom-nav-card-copy"><small>07 / DESTINATION</small><strong>Proyek</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
- <a class="bottom-nav-card" href="kontak.html" data-page="kontak.html" style="--nav-index:7"><span class="bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span class="bottom-nav-card-copy"><small>08 / DESTINATION</small><strong>Kontak</strong></span><span class="bottom-nav-arrow" aria-hidden="true">↗</span></a>
+
+ <h2 class="as-heading">Hari ini</h2>
+ <section class="as-card" aria-labelledby="asTasksLabel">
+  <div class="as-card-top"><span class="as-label" id="asTasksLabel">Daftar tugas</span><span class="as-label" id="asTaskCount"></span></div>
+  <ul class="as-tasks" id="asTaskList"></ul>
+  <div class="as-btn-row"><a class="as-btn is-quiet" href="workspace.html">Buka Workspace</a></div>
+ </section>
+
+ <h2 class="as-heading">Jalan pintas</h2>
+ <div class="as-quick">
+  <a class="as-tile" href="flashcards.html#kuis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg><div><strong>Kuis kanji</strong><small>10 soal pilihan ganda</small></div></a>
+  <a class="as-tile" href="workspace.html#timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><div><strong>Timer fokus</strong><small>Sesi 25 menit</small></div></a>
+  <a class="as-tile" href="workspace.html#catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg><div><strong>Catatan cepat</strong><small>Simpan ide sebelum lupa</small></div></a>
+  <a class="as-tile" href="guestbook.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/></svg><div><strong>Komunitas</strong><small>Baca dan tulis pesan</small></div></a>
  </div>
- <div class="bottom-nav-beam" aria-hidden="true"></div>
-</section><footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer><script> // Cinematic portfolio intro: once per tab, with skip and reduced-motion support.
+</main><footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer><script> // Cinematic portfolio intro: once per tab, with skip and reduced-motion support.
  (()=>{
   const intro=document.getElementById('siteIntro'),skip=document.getElementById('introSkip');
   if(!intro)return;
@@ -140,12 +145,4 @@ siteMusic.addEventListener('error',()=>{musicStatus.innerHTML='<i></i> AUDIO FIL
 menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
 document.addEventListener('click',event=>{if(!event.target.closest('.topbar')){closeMenu();closeMusic();}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();closeMusic();}});
-</script><script>
-(()=>{const section=document.getElementById('bottomNavigation');if(!section)return;
- const current=location.pathname.split('/').pop()||'index.html';
- section.querySelectorAll('[data-page]').forEach(link=>{if(link.dataset.page===current){link.classList.add('is-current');link.setAttribute('aria-current','page');}});
- if(!('IntersectionObserver' in window)){section.classList.add('is-visible');return;}
- const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){section.classList.add('is-visible');observer.unobserve(section);}}),{threshold:.12});
- observer.observe(section);
-})();
 </script></body></html>
