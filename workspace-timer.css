@@ -20,3 +20,10 @@
 @keyframes focus-status-pulse{50%{opacity:.45}}
 @media(max-width:650px){.focus-visual{min-height:245px;margin-inline:-2px}.focus-orb{width:185px}}
 @media(prefers-reduced-motion:reduce){.focus-bubble,.focus-orb,.focus-card .workspace-live.is-running i{animation:none!important}.focus-visual.is-active .focus-bubble{opacity:.3}}
+
+/* Detik membentuk gelembung kecil; menit menambah penanda yang lebih besar. */
+.focus-tick-bubble{position:absolute;z-index:1;bottom:-18px;left:var(--tick-left);width:7px;height:7px;border:1px solid #a5f3ffb0;border-radius:50%;background:#50dfff55;box-shadow:0 0 10px #32cfff9c;pointer-events:none;animation:focus-tick-rise 5.5s ease-out var(--tick-delay) infinite}
+.focus-minute-bubble{position:absolute;z-index:1;bottom:8%;left:var(--minute-left);width:clamp(15px,4vw,23px);height:clamp(15px,4vw,23px);border:1px solid #a5f3ffb0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,#54dfff55 35%,#087aff22 75%);box-shadow:0 0 16px #32cfff8a;pointer-events:none;animation:focus-minute-float 6s ease-in-out var(--minute-delay) infinite}
+@keyframes focus-tick-rise{0%{transform:translateY(0) scale(.5);opacity:0}20%{opacity:.9}100%{transform:translateY(-220px) scale(1.25);opacity:0}}
+@keyframes focus-minute-float{0%,100%{transform:translateY(4px);opacity:.48}50%{transform:translateY(-15px);opacity:.95}}
+@media(prefers-reduced-motion:reduce){.focus-tick-bubble,.focus-minute-bubble{animation:none!important;opacity:.45}}
