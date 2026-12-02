@@ -136,9 +136,11 @@
   function buildQuiz(){
     const pool=KANJI.slice().sort(()=>Math.random()-.5);
     quiz=pool.slice(0,Math.min(quizSize,pool.length)).map(k=>{
-      const type=Math.random()<.5?'meaning':'reading';
-      const correct=type==='meaning'?k.meaning:(k.on[0]||k.kun[0]||'—');
-      const distractors=KANJI.filter(x=>x.k!==k.k).sort(()=>Math.random()-.5).slice(0,3).map(x=>type==='meaning'?x.meaning:(x.on[0]||x.kun[0]||'—'));
+      const modes=['meaning']; if(k.on.length)modes.push('onyomi'); if(k.kun.length)modes.push('kunyomi');
+      const type=modes[Math.floor(Math.random()*modes.length)];
+      const readings=type==='onyomi'?k.on:type==='kunyomi'?k.kun:[];
+      const correct=type==='meaning'?k.meaning:readings[Math.floor(Math.random()*readings.length)];
+      const distractors=KANJI.filter(x=>x.k!==k.k).sort(()=>Math.random()-.5).map(x=>type==='meaning'?x.meaning:(type==='onyomi'?x.on[0]:x.kun[0])).filter(Boolean).slice(0,3);
       const choices=[...new Set([correct,...distractors])].sort(()=>Math.random()-.5);
       return {kanji:k,type,correct,choices};
     });
