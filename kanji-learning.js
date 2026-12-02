@@ -332,7 +332,7 @@
       const k=KANJI.find(entry=>entry.k===item.kanji);if(!k)return '';
       const prompt=item.type==='meaning'?'Arti Kanji':item.type==='onyomi'?'Onyomi':'Kunyomi';
       return '<article class="correction-card"><div class="correction-kanji">'+safe(k.k)+'</div><div class="correction-copy"><strong>'+safe(k.meaning)+'</strong><small>'+prompt+' · Salah '+(item.wrongCount||1)+' kali · Berhasil diulang '+(item.retryCorrectCount||0)+' kali</small><span class="correction-answer">Jawabanmu: '+safe(item.chosen)+'</span><span class="correction-answer is-correct">Jawaban benar: '+safe(item.correct)+'</span><span class="correction-answer">Onyomi: '+safe(k.on.join('、')||'—')+' · Kunyomi: '+safe(k.kun.join('、')||'—')+'</span><small class="correction-vocab">Contoh: '+safe((k.words||[]).slice(0,2).map(w=>w[0]+' ('+w[1]+') — '+w[2]).join(' · '))+'</small><small class="correction-status '+(item.resolved?'is-resolved':'')+'">'+(item.resolved?'Sudah diperbaiki':'Belum diperbaiki')+'</small></div><div class="correction-actions"><button type="button" data-retry-correction="'+safe(item.id)+'">Latihan ulang</button><button type="button" class="correction-delete" data-delete-correction="'+safe(item.id)+'" aria-label="Hapus catatan">Hapus</button></div></article>';
-    }).join('')||'<p class="muted">'+(corrections.length?'Tidak ada catatan untuk filter ini.':'Belum ada jawaban salah. Catatan kesalahan dari kuis akan muncul di sini.')+'</p>';
+    }).join(''):'<p class="muted">'+(corrections.length?'Tidak ada catatan untuk filter ini.':'Belum ada jawaban salah. Catatan kesalahan dari kuis akan muncul di sini.')+'</p>';
   }
 
   function renderHistory(){
