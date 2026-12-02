@@ -67,6 +67,16 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 - `supabase-config.js`, `supabase-schema.sql`, `community-schema.sql`, `SUPABASE_SETUP.md`: konfigurasi Supabase dan migrasi komunitas.\n- `community.js`, `community.css`: Google Auth, profil publik, komentar, balasan, dan pencarian pengguna.
 - `foto-rendi.png`, `musik.mp3`: aset.
 
+## PRATAMA ACADEMY — Riwayat Koreksi Kanji
+
+Skema database untuk menyimpan riwayat jawaban salah N5 dan N4 secara permanen tersedia di:
+
+- `supabase/migrations/20261202_kanji_corrections.sql`
+
+Migrasi ini membuat tabel `public.kanji_corrections`, indeks, trigger waktu pembaruan, dan kebijakan Row Level Security (RLS). Setiap pengguna hanya dapat membaca, menambah, memperbarui, dan menghapus catatan miliknya sendiri.
+
+**Status:** file migrasi sudah disiapkan di repositori, tetapi belum dijalankan pada proyek Supabase. Setelah migrasi diterapkan, frontend perlu dihubungkan ke tabel tersebut agar riwayat tersinkron lintas perangkat. Saat ini implementasi koreksi N5 masih menyimpan data lokal di browser.
+
 ## Menjalankan secara lokal
 
 1. Clone repositori ini:
