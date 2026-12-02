@@ -144,3 +144,27 @@
  .bottom-navigation,.bottom-nav-card,.bottom-nav-beam{transition:none!important;animation:none!important;transform:none!important}
  .bottom-navigation,.bottom-nav-card{opacity:1!important}
 }
+
+/* Navigation interaction hardening: keep menu cards above decorative layers and tappable */
+.bottom-navigation{
+ position:relative;
+ z-index:20;
+ pointer-events:auto;
+}
+.bottom-navigation .bottom-nav-grid,
+.bottom-navigation .bottom-nav-card{
+ position:relative;
+ pointer-events:auto;
+}
+.bottom-navigation .bottom-nav-card{
+ z-index:1;
+ cursor:pointer;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:rgba(112,222,250,.18);
+}
+.bottom-navigation .bottom-nav-card:before,
+.bottom-navigation .bottom-nav-icon,
+.bottom-navigation .bottom-nav-card-copy,
+.bottom-navigation .bottom-nav-arrow{
+ pointer-events:none;
+}
