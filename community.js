@@ -112,8 +112,7 @@
     action.id = 'homeAccountAction';
     action.type = 'button';
     action.textContent = 'Keluar dari akun';
-    action.hidden = true;
-    action.style.cssText = 'display:block;width:100%;text-align:left;padding:12px 16px;margin-top:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;';
+    action.style.cssText = 'display:none;width:100%;text-align:left;padding:12px 16px;margin-top:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;';
     action.addEventListener('click', async () => {
       action.disabled = true;
       action.textContent = 'Keluar...';
@@ -123,7 +122,7 @@
     });
     menu.append(action);
     const render = () => {
-      action.hidden = !session;
+      action.style.display = session ? 'block' : 'none';
     };
     window.addEventListener('community-auth-ready', render);
     render();
@@ -234,12 +233,14 @@
     });
   }
 
+  // Pasang kontrol akun sejak awal; visibilitasnya mengikuti status sesi.
+  mountHomeAccountAction();
+
   async function start() {
     const { data } = await db.auth.getSession(); session = data.session;
     me = await loadMyProfile();
     window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
     mountGuestbook();
-    mountHomeAccountAction();
     await mountProfile();
     mountSearch();
     db.auth.onAuthStateChange(async (_event, next) => {
