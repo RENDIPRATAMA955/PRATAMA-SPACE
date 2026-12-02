@@ -13,6 +13,7 @@ if(!display||!mode||!startButton||!resetButton||!feedback)return;
 const STORAGE_KEY='pratama-focus-session-v2';
 const DEFAULT_MINUTES=25;
 let ticker=null;
+let lastBubbleSecond=-1;
 let session=loadSession()||{status:'idle',duration:DEFAULT_MINUTES*60,remaining:DEFAULT_MINUTES*60,mode:'FOKUS',targetAt:null,startedAt:null,completedSessions:0,totalFocusSeconds:0,lastTickAt:null};
 
 function loadSession(){
@@ -29,6 +30,28 @@ function updateBubbles(){
  visual.dataset.second=String(second%60);
  visual.dataset.minute=String(Math.floor(second/60));
  visual.classList.toggle('is-active',session.status==='running');
+ if(second!==lastBubbleSecond){
+  lastBubbleSecond=second;
+  visual.querySelectorAll('.focus-tick-bubble,.focus-minute-bubble').forEach(node=>node.remove());
+  const secondBubbles=Math.min(8,(second%60)+1);
+  for(let i=0;i<secondBubbles;i++){
+   const bubble=document.createElement('span');
+   bubble.className='focus-tick-bubble';
+   bubble.setAttribute('aria-hidden','true');
+   bubble.style.setProperty('--tick-left',(8+((i*13+second*7)%84))+'%');
+   bubble.style.setProperty('--tick-delay',(-((i*1.7)%8))+'s');
+   visual.append(bubble);
+  }
+  const minuteBubbles=Math.min(4,Math.floor(second/60));
+  for(let i=0;i<minuteBubbles;i++){
+   const bubble=document.createElement('span');
+   bubble.className='focus-minute-bubble';
+   bubble.setAttribute('aria-hidden','true');
+   bubble.style.setProperty('--minute-left',(18+i*19)+'%');
+   bubble.style.setProperty('--minute-delay',(-i*2)+'s');
+   visual.append(bubble);
+  }
+ }
 }
 function render(){
  display.textContent=format(session.remaining);
