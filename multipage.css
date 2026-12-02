@@ -6,3 +6,81 @@
 .welcome{display:flex!important;}
 .menu a[aria-current="page"]{color:var(--cyan);text-shadow:0 0 14px #6ddcff66}
 @media(max-width:760px){.content-section{padding-top:110px;}}
+
+
+/* Beranda mobile: restore the original vertical composition */
+@media(max-width:650px){
+  .hero-stage{
+    min-height:100svh;
+    padding:112px 22px 76px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:center;
+    gap:0;
+    text-align:left;
+  }
+  .hero-kicker{
+    align-self:center;
+    margin:0 0 26px;
+    font-size:.48rem;
+    letter-spacing:.13em;
+  }
+  .hero-side-left{
+    order:1;
+    width:min(100%,390px);
+    max-width:390px;
+    align-self:center;
+    text-align:left;
+    margin:0 auto 26px;
+  }
+  .hero-side-left .side-index,
+  .hero-side-left h2,
+  .hero-side-left p,
+  .hero-side-left .hero-side-link{
+    display:block;
+  }
+  .hero-side-left h2{
+    font-size:clamp(1.8rem,7vw,2.5rem);
+    margin:0 0 15px;
+  }
+  .hero-side-left p{
+    max-width:340px;
+    font-size:.82rem;
+    margin:0;
+  }
+  .hero-side-left .hero-side-link{margin-top:18px}
+  .hero-portrait-stage{
+    order:2;
+    width:min(100%,470px);
+    height:min(58svh,590px);
+    min-height:390px;
+    max-height:590px;
+    margin:0 auto 38px;
+  }
+  .portrait-frame{
+    width:min(76%,360px);
+    height:100%;
+  }
+  .hero-side-right{
+    order:3;
+    width:min(100%,390px);
+    max-width:390px;
+    align-self:center;
+    text-align:left;
+    margin:0 auto 70px;
+  }
+  .hero-side-right .side-index{display:block}
+  .hero-name{font-size:clamp(2rem,8vw,2.6rem);line-height:.98}
+  .hero-role{font-size:.58rem!important;line-height:1.8;margin:10px 0 0}
+  .hero-stats{justify-content:flex-start;gap:28px;margin:18px 0;padding:12px 0}
+  .hero-stats strong{font-size:1.15rem}
+  .hero-stats span{font-size:.45rem}
+  .hero-side-right .primary-link{font-size:.6rem;padding:11px 16px}
+  .hero-bottomline{position:absolute;bottom:17px;left:18px;right:18px;width:auto}
+  .hero-coordinate{display:none}
+}
+@media(max-width:380px){
+  .hero-portrait-stage{min-height:340px;height:48svh}
+  .portrait-frame{width:78%}
+}
