@@ -2,13 +2,14 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, dailyGoal:20, jlpt:'N5' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, dailyGoal:20, jlpt:'N5', language:'id' };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
   const save = (message) => {
     try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { feedback('Penyimpanan perangkat tidak tersedia.'); return; }
     apply();
+    window.dispatchEvent(new CustomEvent('pratama-language-change',{detail:{language:prefs.language}}));
     if (message) feedback(message);
   };
   const feedback = message => { const node=$('settingsFeedback'); if(node) node.textContent=message; };
@@ -40,6 +41,7 @@
   bind('settingFont','fontSize');
   bind('settingGoal','dailyGoal',Number);
   bind('settingJlpt','jlpt');
+  bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
   const sound=$('settingSound');if(sound){sound.checked=!!prefs.sound;sound.addEventListener('change',()=>{prefs.sound=sound.checked;save('Preferensi suara disimpan untuk fitur yang mendukung.');});}
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
@@ -69,7 +71,7 @@
     bindValues();
   });
   function bindValues(){
-    [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
+    [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
     if(sound)sound.checked=!!prefs.sound;
   }
