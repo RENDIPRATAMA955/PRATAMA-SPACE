@@ -129,7 +129,7 @@
   };
   window.PratamaSound = api;
   const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,#musicButton,#musicPlay,#musicProgress,#focusStart,#focusReset,#focusTestBell,[data-sound-ignore]';
-  const customSound = '#quizChoices button,#quizOptions button,#flashCard,#flashKnown,#flashAgain,#flashNext,#flashPrev,#flashShuffle,#startFlashcards,#startQuiz,#startReview,#startFlash,#quizNext,#quizClose,#flashClose,.vocab-cat,.grammar-toggle,.level-opt,[data-learning-tab],#focusStart,#focusReset,#focusTestBell,.focus-preset,.community-send,.community-login,.community-logout';
+  const customSound = '#quizChoices button,#quizOptions button,#flashCard,#flashKnown,#flashAgain,#flashNext,#flashPrev,#flashShuffle,#startFlashcards,#startQuiz,#startReview,#startFlash,#quizNext,#quizClose,#flashClose,#libraryExpand,#closeDetail,#kanjiGrid [data-kanji],#taskList button,#clearCompleted,.vocab-cat,.grammar-toggle,.level-opt,[data-learning-tab],#focusStart,#focusReset,#focusTestBell,.focus-preset,.community-send,.community-login,.community-logout';
   document.addEventListener('pointerdown', unlock, { once: true, passive: true });
   document.addEventListener('keydown', unlock, { once: true });
   document.addEventListener('click', event => {
