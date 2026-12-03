@@ -87,6 +87,50 @@
   applySavedPreferences();
 
 
+
+  /* ---------- Banner sambutan pengunjung baru: tampil satu kali per perangkat ---------- */
+  function mountFirstVisitWelcome() {
+    const key = 'pratama-welcome-banner-seen-v1';
+    try { if (localStorage.getItem(key) === '1') return; } catch (e) { return; }
+
+    const show = () => {
+      // Jangan menumpuk banner di atas intro sinematik beranda.
+      const overlay = document.createElement('div');
+      overlay.className = 'as-welcome-overlay';
+      overlay.setAttribute('role', 'presentation');
+      overlay.innerHTML = `
+        <section class="as-welcome-ad" role="dialog" aria-modal="true" aria-labelledby="asWelcomeTitle" aria-describedby="asWelcomeDesc">
+          <button class="as-welcome-close" type="button" aria-label="Tutup banner">×</button>
+          <span class="as-welcome-tag"><i></i> KHUSUS PENGUNJUNG BARU</span>
+          <div class="as-welcome-mark" aria-hidden="true">P<span>.</span></div>
+          <p class="as-welcome-eyebrow">PERSONAL LEARNING SPACE</p>
+          <h2 id="asWelcomeTitle">Selamat datang di <span>PRATAMA SPACE</span></h2>
+          <p id="asWelcomeDesc">Satu ruang untuk belajar hal baru, mengembangkan kemampuan, dan membangun kebiasaan produktif.</p>
+          <a class="as-welcome-cta" href="belajar.html">Mulai jelajahi <span aria-hidden="true">↗</span></a>
+          <small class="as-welcome-foot">LEARN · CREATE · GROW</small>
+        </section>`;
+      const close = () => {
+        overlay.classList.add('is-closing');
+        window.setTimeout(() => overlay.remove(), 220);
+      };
+      overlay.querySelector('.as-welcome-close').addEventListener('click', close);
+      overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+      document.addEventListener('keydown', function onEscape(event) {
+        if (event.key === 'Escape' && document.body.contains(overlay)) {
+          close();
+          document.removeEventListener('keydown', onEscape);
+        }
+      });
+      document.body.append(overlay);
+      try { localStorage.setItem(key, '1'); } catch (e) {}
+      window.setTimeout(() => overlay.querySelector('.as-welcome-close')?.focus(), 50);
+    };
+
+    // Beranda memiliki intro sinematik sekitar empat detik; tampilkan banner sesudahnya.
+    const delay = document.body.classList.contains('intro-playing') ? 4200 : 750;
+    window.setTimeout(show, delay);
+  }
+
   /* ---------- Tab bawah ---------- */
   function mountTabbar() {
     const active = TAB_OF[file] || (file === 'index.html' ? 'home' : '');
@@ -300,6 +344,7 @@
     });
   }
 
+  mountFirstVisitWelcome();
   mountTabbar();
   mountBackLink();
   mountDashboard();
