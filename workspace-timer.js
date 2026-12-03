@@ -78,6 +78,9 @@ function getAudioContext(){
  return audioContext;
 }
 async function playBell(){
+ let preferences={};try{preferences=JSON.parse(localStorage.getItem('pratama-settings-v1')||'{}')||{};}catch(error){}
+ if(!preferences.sound)return;
+ if(window.PratamaSound){window.PratamaSound.play('timer');return;}
  const context=getAudioContext();
  if(!context){feedback.textContent='Audio tidak didukung browser ini.';return;}
  try{if(context.state==='suspended')await context.resume();}catch(error){feedback.textContent='Izinkan audio browser untuk mendengar bel.';return;}
