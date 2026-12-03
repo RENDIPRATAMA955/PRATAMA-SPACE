@@ -431,12 +431,12 @@
     $('reviewList').innerHTML=KANJI.filter(k=>progress[k.k].wrong>0&&!progress[k.k].mastered).slice(0,8).map(k=>'<div class="review-row"><strong>'+k.k+'</strong><span>'+safe(k.meaning)+'</span><small>'+progress[k.k].wrong+' kali salah</small></div>').join('')||'<p class="muted">Belum ada catatan pengulangan.</p>';
   }
 
-  $('kanjiGrid').addEventListener('click',e=>{const b=e.target.closest('[data-kanji]');if(b)openDetail(b.dataset.kanji);});
-  $('closeDetail').addEventListener('click',closeDetail);
+  $('kanjiGrid').addEventListener('click',e=>{const b=e.target.closest('[data-kanji]');if(b){window.PratamaSound?.play('open');openDetail(b.dataset.kanji);}});
+  $('closeDetail').addEventListener('click',()=>{window.PratamaSound?.play('close');closeDetail();});
   $('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))closeDetail();});
   $('kanjiSearch').addEventListener('input',()=>{libraryExpanded=false;renderLibrary();});
   $('kanjiFilter').addEventListener('change',e=>{selectedFilter=e.target.value;libraryExpanded=false;renderLibrary();});
-  $('libraryExpand').addEventListener('click',()=>{libraryExpanded=!libraryExpanded;renderLibrary();});
+  $('libraryExpand').addEventListener('click',()=>{window.PratamaSound?.play('open');libraryExpanded=!libraryExpanded;renderLibrary();});
   document.querySelectorAll('[data-learning-tab]').forEach(button=>button.addEventListener('click',()=>{
     const target=button.dataset.learningTab;
     document.querySelectorAll('[data-learning-tab]').forEach(tab=>{
@@ -448,7 +448,7 @@
   }));
   $('startFlashcards').addEventListener('click',()=>beginFlashcards());
   $('startQuiz').addEventListener('click',buildQuiz);
-  $('startReview').addEventListener('click',startReview);
+  $('startReview').addEventListener('click',()=>{window.PratamaSound?.play('quizStart');startReview();});
   $('flashCard').addEventListener('click',()=>{window.PratamaSound?.play('flip');flipped=!flipped;drawFlashcard();});
   $('flashPrev').addEventListener('click',()=>moveFlash(-1));
   $('flashNext').addEventListener('click',()=>moveFlash(1));
