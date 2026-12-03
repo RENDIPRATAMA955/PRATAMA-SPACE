@@ -102,16 +102,12 @@
       overlay.className = 'as-welcome-overlay';
       overlay.setAttribute('role', 'presentation');
       overlay.innerHTML = `
-        <section class="as-welcome-ad" role="dialog" aria-modal="true" aria-labelledby="asWelcomeTitle" aria-describedby="asWelcomeDesc">
+        <section class="as-welcome-ad" role="dialog" aria-modal="true" aria-label="Selamat datang di PRATAMA SPACE">
           <button class="as-welcome-close" type="button" aria-label="Tutup banner">×</button>
-          <div class="as-welcome-orbit" aria-hidden="true"><span class="as-welcome-planet"></span><span class="as-welcome-rocket">↗</span></div>
-          <span class="as-welcome-tag"><i></i> PERSONAL LEARNING SPACE</span>
-          <p class="as-welcome-eyebrow">LEARN · EXPLORE · GROW</p>
-          <h2 id="asWelcomeTitle">Selamat datang di <span>PRATAMA SPACE</span></h2>
-          <p id="asWelcomeDesc">Satu ruang untuk belajar, berkembang, dan menciptakan masa depan. Perjalanan hebatmu dimulai di sini.</p>
-          <a class="as-welcome-cta" href="belajar.html">Mari jelajahi bersama <span aria-hidden="true">↗</span></a>
-          <small class="as-welcome-foot">DREAM BIG · CODE BIGGER</small>
-        </section>`;
+          <a class="as-welcome-poster-link" href="belajar.html" aria-label="Jelajahi PRATAMA SPACE">
+            <img class="as-welcome-poster" src="assets/pratama-welcome.webp" alt="Selamat datang di PRATAMA SPACE — satu ruang untuk belajar, berkembang, dan menciptakan masa depan" fetchpriority="high">
+          </a>
+        </section>`
       const close = () => {
         overlay.classList.add('is-closing');
         window.setTimeout(() => overlay.remove(), 220);
