@@ -153,3 +153,25 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
  .as-creator-copy p{font-size:.74rem}
 }
 .as-progress-copy .as-streak{margin-top:6px;color:#ffb27a;font-size:.74rem;font-weight:650}
+
+/* ===== Banner sambutan pengunjung baru ===== */
+.as-welcome-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:22px;background:rgba(2,6,18,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:as-welcome-fade .28s ease both}
+.as-welcome-ad{position:relative;width:min(100%,430px);overflow:hidden;padding:34px 28px 25px;border:1px solid rgba(109,220,255,.36);border-radius:26px;background:radial-gradient(ellipse at 90% 0%,rgba(55,133,255,.28),transparent 48%),linear-gradient(145deg,#111e39,#080e1e 72%);box-shadow:0 30px 100px rgba(0,0,0,.65),0 0 45px rgba(64,151,255,.13);text-align:center;color:#f5f8ff;animation:as-welcome-rise .42s cubic-bezier(.2,.8,.2,1) both}
+.as-welcome-close{position:absolute;top:12px;right:13px;width:36px;height:36px;border:1px solid rgba(220,235,255,.18);border-radius:50%;background:rgba(255,255,255,.06);color:#dce9ff;font-size:1.5rem;line-height:1;cursor:pointer}
+.as-welcome-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(109,220,255,.22);border-radius:999px;background:rgba(109,220,255,.07);color:#9ddfff;font-size:.57rem;font-weight:850;letter-spacing:.14em}
+.as-welcome-tag i{width:6px;height:6px;border-radius:50%;background:#72e1ff;box-shadow:0 0 10px #72e1ff}
+.as-welcome-mark{display:grid;place-items:center;width:58px;height:58px;margin:23px auto 14px;border:1px solid rgba(128,199,255,.5);border-radius:18px;background:linear-gradient(145deg,#1d4d88,#102344);box-shadow:0 0 28px rgba(66,151,255,.22);font-size:2rem;font-weight:900;letter-spacing:-.1em}
+.as-welcome-mark span{color:#6ddcff}
+.as-welcome-eyebrow{margin:0 0 9px;color:#80c9f5;font-size:.58rem;font-weight:850;letter-spacing:.2em}
+.as-welcome-ad h2{max-width:330px;margin:0 auto;font-size:clamp(1.8rem,7vw,2.45rem);line-height:1.12;letter-spacing:-.055em}
+.as-welcome-ad h2 span{display:block;color:#8cddff}
+.as-welcome-ad>p:not(.as-welcome-eyebrow){max-width:330px;margin:15px auto 22px;color:#aab9d2;font-size:.86rem;line-height:1.75}
+.as-welcome-cta{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:46px;padding:0 21px;border:1px solid rgba(123,218,255,.6);border-radius:999px;background:linear-gradient(105deg,#1857a8,#087e9d);color:#fff;font-size:.78rem;font-weight:800;box-shadow:0 10px 28px rgba(8,127,158,.24)}
+.as-welcome-cta span{color:#a6edff;font-size:1rem}
+.as-welcome-foot{display:block;margin-top:23px;color:#7185a7;font-size:.53rem;font-weight:800;letter-spacing:.22em}
+.as-welcome-overlay.is-closing{animation:as-welcome-fade .2s ease reverse both}
+.as-welcome-overlay.is-closing .as-welcome-ad{animation:as-welcome-rise .2s ease reverse both}
+@keyframes as-welcome-fade{from{opacity:0}to{opacity:1}}
+@keyframes as-welcome-rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.as-welcome-overlay,.as-welcome-ad{animation:none!important}}
+@media(max-width:380px){.as-welcome-ad{padding:30px 21px 22px;border-radius:22px}}
