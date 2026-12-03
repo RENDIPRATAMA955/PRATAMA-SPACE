@@ -125,7 +125,7 @@
   async function deleteComment(id) {
     if (!confirm('Hapus komentar ini?')) return;
     const { error } = await db.from('community_comments').delete().eq('id', id);
-    if (error) alert('Komentar tidak dapat dihapus: ' + error.message); else loadComments();
+    if (error) { window.PratamaSound?.play('error'); alert('Komentar tidak dapat dihapus: ' + error.message); } else { window.PratamaSound?.play('close'); loadComments(); }
   }
 
   function mountHomeAccountAction() {
