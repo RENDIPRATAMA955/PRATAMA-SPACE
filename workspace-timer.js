@@ -77,9 +77,9 @@ function getAudioContext(){
  if(!audioContext)audioContext=new AudioContextClass();
  return audioContext;
 }
-async function playBell(){
- let preferences={};try{preferences=JSON.parse(localStorage.getItem('pratama-settings-v1')||'{}')||{};}catch(error){}
- if(!preferences.sound)return;
+function playBell(){
+ // Audio selalu aktif. Jangan membaca preferences.sound karena kontrol suara sudah dihapus.
+ // PratamaSound menangani pembukaan AudioContext sesuai kebijakan Safari.
  if(window.PratamaSound){window.PratamaSound.play('timer');return;}
  const context=getAudioContext();
  if(!context){feedback.textContent='Audio tidak didukung browser ini.';return;}
