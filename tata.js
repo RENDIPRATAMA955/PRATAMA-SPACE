@@ -79,6 +79,7 @@
     $('quizFeedback').className = 'quiz-feedback ' + (ok ? 'is-good' : 'is-bad'); $('quizNext').disabled = false; renderStats();
   }
   function nextQuiz() {
+    if (qi < quiz.length - 1) window.PratamaSound?.play('next');
     if (qi < quiz.length - 1) { qi++; drawQuiz(); return; }
     const pct = Math.round(qCorrect / quiz.length * 100); window.PratamaSound?.play(pct === 100 ? 'perfect' : 'quizComplete'); state.best = Math.max(state.best || 0, pct); saveJSON(KEY, state); renderStats();
     $('quizProgress').style.width = '100%'; $('quizNumber').textContent = 'SELESAI'; $('quizPrompt').textContent = 'Hasil latihan tata bahasa';
@@ -89,7 +90,7 @@
 
   $('startRead').addEventListener('click', () => $('grammarList').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('startQuiz').addEventListener('click', buildQuiz);
-  $('quizClose').addEventListener('click', () => { $('quizPanel').hidden = true; });
+  $('quizClose').addEventListener('click', () => { window.PratamaSound?.play('close'); $('quizPanel').hidden = true; });
   $('quizNext').addEventListener('click', nextQuiz);
   renderCats(); renderList(); renderStats();
   if (location.hash === '#kuis') buildQuiz();
