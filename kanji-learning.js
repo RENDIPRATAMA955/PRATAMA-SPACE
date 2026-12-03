@@ -287,19 +287,22 @@
   }
   function moveFlash(step){
     if(!session.length)return;
+    window.PratamaSound?.play(step>0?'next':'previous');
     sessionIndex=(sessionIndex+step+session.length)%session.length;flipped=false;drawFlashcard();
   }
   function markFlash(mastered){
+    window.PratamaSound?.play(mastered?'correct':'wrong');
     const k=session[sessionIndex],p=progress[k.k];
     p.seen++;p.lastStudied=today();
     if(mastered){p.correct++;p.mastered=p.correct>=2;grade(p,true);}
-    else{p.wrong++;p.mastered=false;grade(p,false);}
+    else{window.PratamaSound?.play('wrong');p.wrong++;p.mastered=false;grade(p,false);}
     saveJSON(PROGRESS_KEY,progress);syncDashboardCards();
     renderStats();renderLibrary();
     if(sessionIndex<session.length-1)moveFlash(1);else{$('flashMessage').textContent='Sesi selesai. Status hafalan sudah disimpan.';}
   }
 
   function buildQuiz(sourceItems, retryMode){
+    window.PratamaSound?.play('quizStart');
     const pool=(Array.isArray(sourceItems)&&sourceItems.length?sourceItems:KANJI).slice().sort(()=>Math.random()-.5);
     quizRetryMode=!!retryMode;
     quiz=pool.slice(0,Math.min(quizRetryMode?1:quizSize,pool.length)).map(k=>{
@@ -332,7 +335,7 @@
     const q=quiz[quizIndex],chosen=button.dataset.choice,correct=chosen===q.correct;
     $('quizChoices').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.choice===q.correct)b.classList.add('is-correct');else if(b===button)b.classList.add('is-wrong');});
     const p=progress[q.kanji.k];p.seen++;p.lastStudied=today();
-    if(correct){quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.mastered=p.correct>=2;grade(p,true);$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
+    if(correct){window.PratamaSound?.play((quizCorrect+1)%5===0?'streak':'correct');quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.mastered=p.correct>=2;grade(p,true);$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
     else{p.wrong++;p.mastered=false;grade(p,false);
       let record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(!record){record={id:q.kanji.k+'-'+q.type,kanji:q.kanji.k,type:q.type,chosen,correct:q.correct,wrongCount:0,resolved:false,firstWrong:new Date().toISOString(),lastWrong:new Date().toISOString()};corrections.push(record);}
@@ -349,8 +352,9 @@
       const q=quiz[quizIndex];
       const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(record && !record.resolved){buildQuiz([q.kanji],true);return;}
-      window.PratamaSound?.play(state.correct===state.quiz.length?'perfect':'quizComplete');$('quizNumber').textContent='SELESAI';$('quizPrompt').textContent='Latihan ulang berhasil';$('quizKanji').textContent='✓';$('quizChoices').innerHTML='<p class="quiz-result-copy">Jawaban sudah benar. Riwayat kesalahan tetap tersimpan.</p>';$('quizFeedback').textContent='Kanji berhasil diperbaiki.';$('quizNext').textContent='Tutup latihan';$('quizNext').disabled=false;$('quizNext').onclick=()=>{$('quizNext').onclick=null;$('quizNext').textContent='Soal berikutnya';$('quizPanel').hidden=true;};return;
+      window.PratamaSound?.play('perfect');$('quizNumber').textContent='SELESAI';$('quizPrompt').textContent='Latihan ulang berhasil';$('quizKanji').textContent='✓';$('quizChoices').innerHTML='<p class="quiz-result-copy">Jawaban sudah benar. Riwayat kesalahan tetap tersimpan.</p>';$('quizFeedback').textContent='Kanji berhasil diperbaiki.';$('quizNext').textContent='Tutup latihan';$('quizNext').disabled=false;$('quizNext').onclick=()=>{$('quizNext').onclick=null;$('quizNext').textContent='Soal berikutnya';$('quizPanel').hidden=true;};return;
     }
+    window.PratamaSound?.play(quizCorrect===quiz.length?'perfect':'quizComplete');
     $('quizNumber').textContent='SELESAI';
     $('quizPrompt').textContent='Hasil latihan Kanji';
     $('quizKanji').textContent=quizCorrect+' / '+quiz.length;
