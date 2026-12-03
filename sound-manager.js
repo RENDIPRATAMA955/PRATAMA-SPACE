@@ -3,11 +3,8 @@
 (() => {
   'use strict';
   if (window.PratamaSound) return;
-  const KEY = 'pratama-settings-v1';
-  const readPrefs = () => {
-    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
-    catch (_) { return {}; }
-  };
+  // Efek suara selalu aktif pada volume penuh; tingkat akhir tetap mengikuti volume perangkat/browser.
+  const readPrefs = () => ({ sound: true, soundVolume: 100 });
   let context = null;
   let unlocked = false;
   let lastGenericAt = 0;
@@ -52,17 +49,15 @@
     if (!ctx) return false;
     try { if (ctx.state === 'suspended') await ctx.resume(); unlocked = ctx.state === 'running'; }
     catch (_) { unlocked = false; }
-    const prefs = readPrefs();
-    if (unlocked && prefs.ambientEnabled && prefs.ambient && prefs.ambient !== 'off' && !ambientName) setAmbient(prefs.ambient, prefs.ambientVolume ?? 20);
     return unlocked;
   }
   function play(name) {
     const prefs = readPrefs();
-    if (!prefs.sound || document.hidden) return false;
+    if (document.hidden) return false;
     const pattern = patterns[name] || patterns.tap;
     const ctx = getContext();
     if (!ctx || !unlocked || ctx.state !== 'running') return false;
-    const volume = Math.max(0, Math.min(1, Number(prefs.soundVolume ?? 35) / 100));
+    const volume = 1;
     if (!volume) return false;
     const now = ctx.currentTime;
     pattern.forEach(note => {
@@ -145,13 +140,5 @@
       if (now - lastGenericAt > 65) { play('tap'); lastGenericAt = now; }
     }
   }, true);
-  window.addEventListener('pratama-settings-change', async () => {
-    const prefs = readPrefs();
-    if (prefs.sound || prefs.ambientEnabled) await unlock();
-    if (prefs.ambientEnabled && prefs.ambient && prefs.ambient !== 'off') setAmbient(prefs.ambient, prefs.ambientVolume ?? 20);
-    else stopAmbient();
-  });
-  window.addEventListener('storage', event => {
-    if (event.key === KEY && readPrefs().sound) unlock();
-  });
+  // AudioContext dibuka pada interaksi pertama karena browser melarang autoplay audio tanpa gesture pengguna.
 })();
