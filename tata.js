@@ -31,7 +31,7 @@
     ['Semua', ...new Set(GRAM.map(g => g.cat))].forEach(name => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
       b.className = 'vocab-cat' + (name === cat ? ' is-active' : ''); b.setAttribute('aria-selected', String(name === cat)); b.textContent = name;
-      b.addEventListener('click', () => { cat = name; renderCats(); renderList(); }); box.append(b);
+      b.addEventListener('click', () => { window.PratamaSound?.play('navigation'); cat = name; renderCats(); renderList(); }); box.append(b);
     });
   }
   function renderList() {
@@ -49,12 +49,13 @@
       const ex = document.createElement('div'); ex.className = 'grammar-example';
       const jp = document.createElement('b'); jp.textContent = g.ex[0]; const ro = document.createElement('small'); ro.textContent = g.ex[1]; const id = document.createElement('span'); id.textContent = g.ex[2]; ex.append(jp, ro, id);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'grammar-toggle'; btn.textContent = state[g.id] ? 'Tandai belum paham' : 'Saya sudah paham ✓';
-      btn.addEventListener('click', () => { state[g.id] = !state[g.id]; if (!state[g.id]) delete state[g.id]; saveJSON(KEY, state); renderStats(); d.classList.toggle('is-done', !!state[g.id]); mark.textContent = state[g.id] ? '✓' : ''; btn.textContent = state[g.id] ? 'Tandai belum paham' : 'Saya sudah paham ✓'; });
+      btn.addEventListener('click', () => { window.PratamaSound?.play(state[g.id] ? 'toggle' : 'saved'); state[g.id] = !state[g.id]; if (!state[g.id]) delete state[g.id]; saveJSON(KEY, state); renderStats(); d.classList.toggle('is-done', !!state[g.id]); mark.textContent = state[g.id] ? '✓' : ''; btn.textContent = state[g.id] ? 'Tandai belum paham' : 'Saya sudah paham ✓'; });
       body.append(f, n, ex, btn); d.append(sum, body); box.append(d);
     });
   }
 
   function buildQuiz() {
+    window.PratamaSound?.play('quizStart');
     quiz = shuffle(QUIZ).slice(0, 10).map(q => { const correct = q[1][q[2]]; return { s: q[0], choices: shuffle(q[1]), correct, why: q[3] }; });
     qi = 0; qCorrect = 0; $('quizPanel').hidden = false; drawQuiz(); $('quizPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -71,14 +72,15 @@
     if (locked) return; locked = true;
     const q = quiz[qi], ok = button.dataset.choice === q.correct;
     $('quizChoices').querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.choice === q.correct) b.classList.add('is-correct'); else if (b === button) b.classList.add('is-wrong'); });
-    if (ok) { qCorrect++; score.points = (Number(score.points) || 0) + 10; saveJSON(SCORE_KEY, score); }
+    if (ok) { window.PratamaSound?.play(qCorrect > 0 && (qCorrect + 1) % 5 === 0 ? 'streak' : 'correct'); qCorrect++; score.points = (Number(score.points) || 0) + 10; saveJSON(SCORE_KEY, score); }
+    if (!ok) window.PratamaSound?.play('wrong');
     recordStudy();
     $('quizFeedback').textContent = (ok ? 'Benar! +10 XP — ' : 'Belum tepat. Jawaban: ' + q.correct + ' — ') + q.why;
     $('quizFeedback').className = 'quiz-feedback ' + (ok ? 'is-good' : 'is-bad'); $('quizNext').disabled = false; renderStats();
   }
   function nextQuiz() {
     if (qi < quiz.length - 1) { qi++; drawQuiz(); return; }
-    const pct = Math.round(qCorrect / quiz.length * 100); state.best = Math.max(state.best || 0, pct); saveJSON(KEY, state); renderStats();
+    const pct = Math.round(qCorrect / quiz.length * 100); window.PratamaSound?.play(pct === 100 ? 'perfect' : 'quizComplete'); state.best = Math.max(state.best || 0, pct); saveJSON(KEY, state); renderStats();
     $('quizProgress').style.width = '100%'; $('quizNumber').textContent = 'SELESAI'; $('quizPrompt').textContent = 'Hasil latihan tata bahasa';
     $('quizSentence').textContent = qCorrect + ' / ' + quiz.length; $('quizChoices').innerHTML = '<p class="quiz-result-copy">Pola yang masih salah bisa dibuka lagi di daftar di bawah.</p>';
     $('quizFeedback').textContent = 'Pertahankan konsistensi belajar.'; $('quizFeedback').className = 'quiz-feedback';
