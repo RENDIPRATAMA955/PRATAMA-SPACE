@@ -158,11 +158,11 @@
     if (!due.length) { $('reviewMessage').textContent = 'Belum ada kata yang perlu diulang. Pelajari kata baru terlebih dahulu.'; return; }
     $('reviewMessage').textContent = due.length + ' kata masuk sesi review.'; openFlash(shuffle(due), 'Review');
   });
-  $('flashClose').addEventListener('click', () => { $('flashPanel').hidden = true; });
-  $('quizClose').addEventListener('click', () => { $('quizPanel').hidden = true; });
-  $('flashCard').addEventListener('click', () => { flipped = !flipped; drawFlash(); });
+  $('flashClose').addEventListener('click', () => { window.PratamaSound?.play('close'); $('flashPanel').hidden = true; });
+  $('quizClose').addEventListener('click', () => { window.PratamaSound?.play('close'); $('quizPanel').hidden = true; });
+  $('flashCard').addEventListener('click', () => { window.PratamaSound?.play('flip'); flipped = !flipped; drawFlash(); });
   $('flashPrev').addEventListener('click', () => moveFlash(-1)); $('flashNext').addEventListener('click', () => moveFlash(1));
-  $('flashShuffle').addEventListener('click', () => { session = shuffle(session); idx = 0; flipped = false; drawFlash(); });
+  $('flashShuffle').addEventListener('click', () => { window.PratamaSound?.play('tap'); session = shuffle(session); idx = 0; flipped = false; drawFlash(); });
   $('flashKnown').addEventListener('click', () => markFlash(true)); $('flashAgain').addEventListener('click', () => markFlash(false));
   $('quizNext').addEventListener('click', nextQuiz);
   function setLevel(lv) {
