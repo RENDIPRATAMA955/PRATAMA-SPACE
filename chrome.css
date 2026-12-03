@@ -1,3 +1,5 @@
+/* Halaman tanpa style.css (mis. Flashcards) tetap memakai border-box pada bingkai bersama */
+.topbar,.topbar *,.topbar *:before,.topbar *:after,footer,footer *{box-sizing:border-box}
 /* PRATAMA SPACE — kerangka bersama: latar (aurora + bintang), header kaca, menu, dan pemutar musik.
    Dipindahkan dari style.css supaya semua halaman (termasuk Flashcards) tampil sama. */
 @keyframes star-drift{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:160px 220px,-190px 130px,210px -180px,-130px 190px,170px -210px}}
