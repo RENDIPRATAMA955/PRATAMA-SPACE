@@ -41,7 +41,42 @@
     if (raw === null) return fallback;
     try { return JSON.parse(raw); } catch (e) { return fallback; }
   };
-  const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);\n
+  // Terapkan preferensi tampilan tersimpan pada seluruh halaman aplikasi.
+  function applySavedPreferences() {
+    let prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem('pratama-settings-v1') || '{}') || {}; } catch (e) {}
+    const systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const theme = prefs.theme === 'system' || !prefs.theme ? (systemLight ? 'light' : 'dark') : prefs.theme;
+    document.documentElement.dataset.appTheme = theme;
+    document.documentElement.dataset.appAccent = prefs.accent || 'blue';
+    document.documentElement.dataset.appFont = prefs.fontSize || 'normal';
+    if (prefs.reduceMotion) document.documentElement.classList.add('app-reduce-motion');
+    const style = document.createElement('style');
+    style.id = 'pratama-preference-style';
+    style.textContent = `
+      :root[data-app-font="small"]{font-size:14px}
+      :root[data-app-font="normal"]{font-size:16px}
+      :root[data-app-font="large"]{font-size:18px}
+      :root[data-app-accent="violet"]{--as-cyan:#c2a0ff;--as-blue:#8c72e8}
+      :root[data-app-accent="emerald"]{--as-cyan:#73e2b1;--as-blue:#269c79}
+      :root[data-app-accent="rose"]{--as-cyan:#ff9bb9;--as-blue:#d66b91}
+      :root.app-reduce-motion *,:root.app-reduce-motion *::before,:root.app-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+      :root[data-app-theme="light"] body{background:#eef3fb!important;color:#17243a!important}
+      :root[data-app-theme="light"] .community-panel,:root[data-app-theme="light"] .glass-panel,:root[data-app-theme="light"] .as-card{background:rgba(255,255,255,.88)!important;border-color:rgba(50,80,120,.18)!important;color:#17243a!important;box-shadow:0 12px 35px rgba(25,50,90,.08)}
+      :root[data-app-theme="light"] .community-title,:root[data-app-theme="light"] .community-panel h1,:root[data-app-theme="light"] .community-panel h2,:root[data-app-theme="light"] .community-panel h3,:root[data-app-theme="light"] .settings-row strong{color:#17243a!important}
+      :root[data-app-theme="light"] .community-lead,:root[data-app-theme="light"] .community-panel p,:root[data-app-theme="light"] .settings-row small,:root[data-app-theme="light"] .settings-note{color:#53647d}
+      :root[data-app-theme="light"] .settings-row,:root[data-app-theme="light"] .settings-detail{background:rgba(230,238,249,.8)!important;border-color:rgba(50,80,120,.16)!important}
+      :root[data-app-theme="light"] .settings-detail select{background:#fff;color:#17243a;border-color:#c6d2e2}
+      :root[data-app-theme="light"] .topbar{background:rgba(235,243,255,.88);border-color:#c4d2e5}
+      :root[data-app-theme="light"] .wordmark,:root[data-app-theme="light"] .topbar a{color:#17243a}
+      :root[data-app-theme="light"] footer{color:#53647d;border-color:#c8d4e3}
+      :root[data-app-theme="light"] footer a{color:#245f9d}
+    `;
+    document.head.append(style);
+  }
+  applySavedPreferences();
+
 
   /* ---------- Tab bawah ---------- */
   function mountTabbar() {
