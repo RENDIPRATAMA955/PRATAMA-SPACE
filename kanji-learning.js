@@ -472,6 +472,8 @@
   $('year').textContent=new Date().getFullYear();
   loadLevel(currentLevel);
   renderStreak();
+  if(location.hash==='#n4')loadLevel('N4');
+  if(location.hash==='#review')startReview();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();

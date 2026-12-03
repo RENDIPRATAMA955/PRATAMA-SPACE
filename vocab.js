@@ -155,4 +155,7 @@
   $('flashKnown').addEventListener('click', () => markFlash(true)); $('flashAgain').addEventListener('click', () => markFlash(false));
   $('quizNext').addEventListener('click', nextQuiz);
   renderCats(); refresh();
+  if (location.hash === '#kuis') $('startQuiz').click();
+  if (location.hash === '#belajar') $('startFlash').click();
+  if (location.hash === '#review') $('startReview').click();
 })();
