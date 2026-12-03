@@ -127,15 +127,20 @@
   };
   window.PratamaSound = api;
   const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,[data-sound-ignore]';
+  const customSound = '#quizChoices button,#quizOptions button,#flashCard,#flashKnown,#flashAgain,#flashNext,#flashPrev,#flashShuffle,#startFlashcards,#startQuiz,#startReview,#startFlash,#quizNext,#quizClose,#flashClose,.vocab-cat,.grammar-toggle,.level-opt,[data-learning-tab],#focusStart,#focusReset,#focusTestBell,.focus-preset,.community-send,.community-login,.community-logout';
   document.addEventListener('pointerdown', unlock, { once: true, passive: true });
   document.addEventListener('keydown', unlock, { once: true });
   document.addEventListener('click', event => {
     const target = event.target.closest('button,a,[role="button"]');
     if (!target || target.matches(ignored) || target.closest(ignored)) return;
+    if (target.matches(customSound) || target.closest(customSound)) return;
     if (target.dataset.sound) { play(target.dataset.sound); return; }
     if (target.matches('a')) {
       const now = Date.now();
       if (now - lastGenericAt > 65) { play('navigation'); lastGenericAt = now; }
+    } else if (target.matches('button,[role="button"]')) {
+      const now = Date.now();
+      if (now - lastGenericAt > 65) { play('tap'); lastGenericAt = now; }
     }
   }, true);
   window.addEventListener('pratama-settings-change', async () => {
