@@ -52,7 +52,7 @@
   const ambient=$('settingAmbient'),ambientType=$('settingAmbientType'),ambientVolume=$('settingAmbientVolume'),ambientVolumeValue=$('settingAmbientVolumeValue');
   if(ambient){ambient.checked=!!prefs.ambientEnabled;ambient.addEventListener('change',()=>{prefs.ambientEnabled=ambient.checked;save(prefs.ambientEnabled?'Suasana ambient diaktifkan.':'Suasana ambient dimatikan.');});}
   if(ambientType){ambientType.value=prefs.ambient;ambientType.addEventListener('change',()=>{prefs.ambient=ambientType.value;save('Tema ambient diperbarui.');});}
-  if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';ambientVolume.addEventListener('change',()=>{prefs.ambientVolume=Number(ambientVolume.value);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';save('Volume ambient diperbarui.');});}
+  if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';ambientVolume.addEventListener('input',()=>{if(ambientVolumeValue)ambientVolumeValue.textContent=ambientVolume.value+'%';});ambientVolume.addEventListener('change',()=>{prefs.ambientVolume=Number(ambientVolume.value);save('Volume ambient diperbarui.');});}
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
   const refreshNotification=()=>{
     if(!notifyStatus)return;
