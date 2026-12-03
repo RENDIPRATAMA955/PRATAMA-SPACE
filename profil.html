@@ -92,6 +92,20 @@
     <input id="settingAmbientVolume" type="range" min="0" max="100" step="5" value="20" aria-label="Volume ambient">
     <small>Ambient hanya aktif setelah kamu mengaktifkannya. Suara latar dan efek tombol memiliki kontrol terpisah.</small>
     <small>Efek suara dibuat langsung oleh browser. Musik latar tetap dikendalikan dari pemutar di bagian atas.</small>
+    <div class="sound-library" style="display:grid;gap:12px;margin-top:14px">
+     <div><strong>UI & Navigasi</strong><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <button class="settings-action" type="button" data-sound="tap">Tap</button><button class="settings-action" type="button" data-sound="click">Click</button><button class="settings-action" type="button" data-sound="open">Open</button><button class="settings-action" type="button" data-sound="close">Close</button><button class="settings-action" type="button" data-sound="toggle">Toggle</button><button class="settings-action" type="button" data-sound="navigation">Navigate</button>
+     </div></div>
+     <div><strong>Belajar</strong><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <button class="settings-action" type="button" data-sound="flip">Flip</button><button class="settings-action" type="button" data-sound="next">Next</button><button class="settings-action" type="button" data-sound="previous">Previous</button><button class="settings-action" type="button" data-sound="bookmark">Bookmark</button><button class="settings-action" type="button" data-sound="saved">Saved</button>
+     </div></div>
+     <div><strong>Kuis & Pencapaian</strong><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <button class="settings-action" type="button" data-sound="correct">Correct</button><button class="settings-action" type="button" data-sound="wrong">Wrong</button><button class="settings-action" type="button" data-sound="perfect">Perfect</button><button class="settings-action" type="button" data-sound="streak">Streak</button><button class="settings-action" type="button" data-sound="quizStart">Quiz Start</button><button class="settings-action" type="button" data-sound="quizComplete">Quiz Complete</button><button class="settings-action" type="button" data-sound="achievement">Achievement</button><button class="settings-action" type="button" data-sound="levelUp">Level Up</button>
+     </div></div>
+     <div><strong>Komunitas & Sistem</strong><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
+      <button class="settings-action" type="button" data-sound="notification">Notification</button><button class="settings-action" type="button" data-sound="message">Message</button><button class="settings-action" type="button" data-sound="like">Like</button><button class="settings-action" type="button" data-sound="error">Error</button><button class="settings-action" type="button" data-sound="warning">Warning</button><button class="settings-action" type="button" data-sound="timer">Timer</button>
+     </div></div>
+    </div>
    </div>
    <button class="settings-row" type="button" data-settings-toggle="notifications" aria-expanded="false"><span class="settings-symbol">♧</span><span><strong>Notifikasi</strong><small>Izin pemberitahuan dari browser.</small></span><span class="settings-chevron">›</span></button>
    <div class="settings-detail" id="settings-notifications" hidden>
