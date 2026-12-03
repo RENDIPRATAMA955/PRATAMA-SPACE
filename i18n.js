@@ -109,7 +109,7 @@
     'Sesi selesai. Ambil jeda sejenak sebelum melanjutkan.':'セッションが終了しました。続ける前に少し休憩しましょう。','Timer dijeda. Lanjutkan saat siap.':'タイマーを一時停止しました。準備ができたら再開してください。',
     'Tetap fokus pada satu hal.':'一つのことに集中しましょう。','Mulai lagi':'再開','Mulai Fokus':'集中を開始','Jeda':'一時停止','Lanjutkan':'続ける','Audio tidak didukung browser ini.':'このブラウザーは音声に対応していません。',
     'Izinkan audio browser untuk mendengar bel.':'ベル音を聞くにはブラウザーの音声を許可してください。',
-    'hari beruntun':'連続学習日数','Selesai':'完了','Lanjutkan di sini':'ここから続ける','Mulai di sini':'ここから始める','Buka':'開く',
+    'hari beruntun':'連続学習日数','Kanji N5':'N5漢字','Kosakata N5':'N5語彙','Tata Bahasa N5':'N5文法','Kanji N4':'N4漢字','Kosakata N4':'N4語彙','baru saja':'たった今','Selesai':'完了','Lanjutkan di sini':'ここから続ける','Mulai di sini':'ここから始める','Buka':'開く',
     'Mulai dari Kanji N5: 10 kartu pertama':'N5漢字から始める：最初の10枚','Mulai 10 kartu pertama':'最初の10枚を始める',
     'Buka kartu pertama, ketuk untuk melihat arti, lalu tandai sudah hafal atau belum. Cukup 10 kartu untuk hari ini.':'最初のカードを開き、タップして意味を確認し、覚えたかどうかを記録しましょう。今日は10枚で十分です。',
     'Mulai review':'復習を始める','Tidak ada yang perlu diulang. Buka satu pola, pahami contohnya, lalu coba latihan.':'復習する項目はありません。文型を一つ開き、例文を理解して練習しましょう。',
@@ -155,6 +155,7 @@
     if ((m=s.match(/^(\d+) \/ 10 kartu hari ini$/))) return '今日のカード '+m[1]+' / 10';
     if ((m=s.match(/^Diperbarui (.+)$/))) return '更新：'+m[1];
     if ((m=s.match(/^Selamat (pagi|siang|sore|malam)$/))) return ({pagi:'おはようございます',siang:'こんにちは',sore:'こんにちは',malam:'こんばんは'})[m[1]];
+    if ((m=s.match(/^🔥 (\d+) hari beruntun · hari ini (\d+)\/10 kartu$/))) return '🔥 '+m[1]+'日連続 · 今日 '+m[2]+' / 10枚';
     if ((m=s.match(/^()?$/))) return s;
     return Object.prototype.hasOwnProperty.call(DICT,s) ? DICT[s] : s;
   };
