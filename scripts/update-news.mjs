@@ -8,11 +8,10 @@ export const FEEDS = [
   { cat: 'dunia', source: 'ANTARA', url: 'https://www.antaranews.com/rss/dunia.xml' },
   { cat: 'teknologi', source: 'ANTARA', url: 'https://www.antaranews.com/rss/tekno.xml' },
   // Jepang (bahasa Inggris)
-  { cat: 'jepang', source: 'NHK World', url: 'https://www3.nhk.or.jp/nhkworld/en/news/feeds/' },
   { cat: 'jepang', source: 'Japan Today', url: 'https://japantoday.com/feed' },
   { cat: 'jepang', source: 'The Japan Times', url: 'https://www.japantimes.co.jp/feed/' }
 ];
-const PER_FEED = 6, MAX_PER_CAT = 12;
+const PER_FEED = 12, MAX_PER_CAT = 12;
 
 const decode = (s) => s
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
