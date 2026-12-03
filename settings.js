@@ -40,7 +40,6 @@
   bind('settingFont','fontSize');
   bind('settingGoal','dailyGoal',Number);
   bind('settingJlpt','jlpt');
-  bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
   const sound=$('settingSound');if(sound){sound.checked=!!prefs.sound;sound.addEventListener('change',()=>{prefs.sound=sound.checked;save('Preferensi suara disimpan untuk fitur yang mendukung.');});}
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
