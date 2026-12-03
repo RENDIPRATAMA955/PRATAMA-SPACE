@@ -4,6 +4,14 @@
 (() => {
   'use strict';
 
+  // Shared audio manager: available to every page using the application shell.
+  if (!document.querySelector('script[data-pratama-sound]')) {
+    const soundScript = document.createElement('script');
+    soundScript.src = 'sound-manager.js';
+    soundScript.dataset.pratamaSound = 'true';
+    document.head.append(soundScript);
+  }
+
   let file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (file && !file.includes('.')) file += '.html'; // GitHub Pages juga melayani /tentang tanpa .html
 
