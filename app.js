@@ -94,7 +94,7 @@ if(form&&input&&list&&counter&&summary){
   const {error}=await client.from('guestbook_entries').insert({name,message});
   submit.disabled=false;submit.innerHTML='Kirim pesan <span>↗</span>';
   if(error){showMessage('Pesan gagal dikirim. Coba lagi beberapa saat.','error');return;}
-  form.reset();count.textContent='0 / 500';showMessage('Pesan berhasil dikirim dan menunggu persetujuan admin.','success');
+  form.reset();count.textContent='0 / 500';showMessage('Pesan berhasil dikirim dan menunggu persetujuan admin.','success');window.PratamaSound?.play('saved');
   await loadEntries();
  });
  loadEntries();
