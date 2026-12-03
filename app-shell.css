@@ -135,3 +135,20 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 .as-news-foot small{color:#7f93b1;font-size:.64rem}
 .as-news-foot button{padding:7px 12px;border:1px solid var(--as-line);border-radius:99px;background:transparent;color:#bcd6f5;font:inherit;font-size:.7rem;cursor:pointer}
 .as-news-tabs button{font-size:.7rem;padding:0 4px}
+
+
+/* Identitas pembuat di Beranda */
+.as-creator{margin-bottom:24px}
+.as-creator .as-profile-head{align-items:center;gap:18px}
+.as-creator .as-avatar{width:108px;height:124px;border-radius:18px;flex:none}
+.as-creator .as-avatar img{object-position:center 16%}
+.as-creator-copy{min-width:0}
+.as-creator-copy h3{margin:5px 0 6px;font-size:1.18rem;letter-spacing:-.03em}
+.as-creator-copy p{margin:0 0 10px;color:var(--as-muted);font-size:.8rem;line-height:1.65}
+.as-creator-copy .as-link{display:inline-flex;margin-top:1px}
+@media(max-width:420px){
+ .as-creator .as-profile-head{align-items:flex-start;gap:13px}
+ .as-creator .as-avatar{width:86px;height:106px;border-radius:15px}
+ .as-creator-copy h3{font-size:1.03rem}
+ .as-creator-copy p{font-size:.74rem}
+}
