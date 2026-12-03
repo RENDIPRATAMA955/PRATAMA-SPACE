@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   news:
     runs-on: ubuntu-latest
@@ -17,4 +18,10 @@ jobs:
           git config user.name "pratama-space-bot"
           git config user.email "actions@users.noreply.github.com"
           git add berita.json
-          git diff --cached --quiet || (git commit -m "Perbarui berita otomatis" && git push)
+          if git diff --cached --quiet; then echo "Tidak ada berita baru"; else
+            git commit -m "Perbarui berita otomatis" && git push
+            # push oleh GITHUB_TOKEN tidak memicu workflow lain, jadi situs diterbitkan ulang secara eksplisit
+            gh workflow run deploy-pages.yml --ref main
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
