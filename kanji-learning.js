@@ -295,7 +295,7 @@
     const k=session[sessionIndex],p=progress[k.k];
     p.seen++;p.lastStudied=today();
     if(mastered){p.correct++;p.mastered=p.correct>=2;grade(p,true);}
-    else{window.PratamaSound?.play('wrong');p.wrong++;p.mastered=false;grade(p,false);}
+    else{p.wrong++;p.mastered=false;grade(p,false);}
     saveJSON(PROGRESS_KEY,progress);syncDashboardCards();
     renderStats();renderLibrary();
     if(sessionIndex<session.length-1)moveFlash(1);else{$('flashMessage').textContent='Sesi selesai. Status hafalan sudah disimpan.';}
@@ -336,7 +336,7 @@
     $('quizChoices').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.choice===q.correct)b.classList.add('is-correct');else if(b===button)b.classList.add('is-wrong');});
     const p=progress[q.kanji.k];p.seen++;p.lastStudied=today();
     if(correct){window.PratamaSound?.play((quizCorrect+1)%5===0?'streak':'correct');quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.mastered=p.correct>=2;grade(p,true);$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
-    else{p.wrong++;p.mastered=false;grade(p,false);
+    else{window.PratamaSound?.play('wrong');p.wrong++;p.mastered=false;grade(p,false);
       let record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(!record){record={id:q.kanji.k+'-'+q.type,kanji:q.kanji.k,type:q.type,chosen,correct:q.correct,wrongCount:0,resolved:false,firstWrong:new Date().toISOString(),lastWrong:new Date().toISOString()};corrections.push(record);}
       record.chosen=chosen;record.correct=q.correct;record.wrongCount=(record.wrongCount||0)+1;record.resolved=false;record.lastWrong=new Date().toISOString();saveCorrections();
