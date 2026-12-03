@@ -171,7 +171,7 @@
     const box = $('asNews');
     if (!box) return;
     const list = $('asNewsList'), more = $('asNewsMore'), meta = $('asNewsMeta');
-    let items = [], cat = 'jepang', expanded = false;
+    let items = [], cat = 'terkini', expanded = false;
     const ago = (iso) => {
       const h = Math.round((Date.now() - new Date(iso)) / 36e5);
       return h < 1 ? 'baru saja' : h < 24 ? h + ' jam lalu' : Math.round(h / 24) + ' hari lalu';

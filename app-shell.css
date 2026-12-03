@@ -134,3 +134,4 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 .as-news-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .as-news-foot small{color:#7f93b1;font-size:.64rem}
 .as-news-foot button{padding:7px 12px;border:1px solid var(--as-line);border-radius:99px;background:transparent;color:#bcd6f5;font:inherit;font-size:.7rem;cursor:pointer}
+.as-news-tabs button{font-size:.7rem;padding:0 4px}

@@ -3,12 +3,14 @@
 import { writeFileSync } from 'node:fs';
 
 export const FEEDS = [
+  // Bahasa Indonesia — alamat dari halaman RSS resmi ANTARA (https://www.antaranews.com/rss)
+  { cat: 'terkini', source: 'ANTARA', url: 'https://www.antaranews.com/rss/terkini.xml' },
+  { cat: 'dunia', source: 'ANTARA', url: 'https://www.antaranews.com/rss/dunia.xml' },
+  { cat: 'teknologi', source: 'ANTARA', url: 'https://www.antaranews.com/rss/tekno.xml' },
+  // Jepang (bahasa Inggris)
   { cat: 'jepang', source: 'NHK World', url: 'https://www3.nhk.or.jp/nhkworld/en/news/feeds/' },
   { cat: 'jepang', source: 'Japan Today', url: 'https://japantoday.com/feed' },
-  { cat: 'jepang', source: 'The Japan Times', url: 'https://www.japantimes.co.jp/feed/' },
-  { cat: 'teknologi', source: 'The Verge', url: 'https://www.theverge.com/rss/index.xml' },
-  { cat: 'teknologi', source: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index' },
-  { cat: 'teknologi', source: 'TechCrunch', url: 'https://techcrunch.com/feed/' }
+  { cat: 'jepang', source: 'The Japan Times', url: 'https://www.japantimes.co.jp/feed/' }
 ];
 const PER_FEED = 6, MAX_PER_CAT = 12;
 
@@ -43,7 +45,7 @@ async function main() {
   }
   if (!items.length) { console.error('Tidak ada berita terambil; berita.json lama dipertahankan.'); return; }
   const out = [];
-  for (const cat of ['jepang', 'teknologi']) {
+  for (const cat of ['terkini', 'dunia', 'teknologi', 'jepang']) {
     out.push(...items.filter((i) => i.cat === cat).sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_PER_CAT));
   }
   writeFileSync('berita.json', JSON.stringify({ updated: new Date().toISOString(), items: out }, null, 1) + '\n');
