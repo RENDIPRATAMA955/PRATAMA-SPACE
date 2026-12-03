@@ -77,7 +77,7 @@ function getAudioContext(){
  if(!audioContext)audioContext=new AudioContextClass();
  return audioContext;
 }
-function playBell(){
+async function playBell(){
  // Audio selalu aktif. Jangan membaca preferences.sound karena kontrol suara sudah dihapus.
  // PratamaSound menangani pembukaan AudioContext sesuai kebijakan Safari.
  if(window.PratamaSound){window.PratamaSound.play('timer');return;}
