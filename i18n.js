@@ -22,7 +22,7 @@
     'LEWATI INTRO':'イントロをスキップ','WELCOME TO':'ようこそ','CREATIVITY':'創造性','TECHNOLOGY':'テクノロジー','CONTINUOUS LEARNING':'継続的な学び',
     'Hari ini':'今日','Halo':'こんにちは','Pengunjung':'ゲスト','Selamat pagi':'おはようございます','Selamat siang':'こんにちは','Selamat sore':'こんにちは','Selamat malam':'こんばんは',
     'Ruang belajarmu hari ini. Lanjutkan kanji, selesaikan tugas, atau mulai sesi fokus.':'今日の学習スペースです。漢字学習を続けたり、タスクを終わらせたり、集中セッションを始めましょう。',
-    'Pusat Belajar':'学習センター','Pusat Belajar.':'学習センター。','Pusat':'学習','Belajar.':'する。',
+    'Pusat Belajar':'学習センター','Pusat Belajar.':'学習センター。','Pusat':'学習センター','Belajar.':'',
     'Bingung mulai dari mana? Ikuti langkah di bawah, satu per satu.':'何から始めればよいか迷っていますか？以下のステップを一つずつ進めましょう。',
     'LANGKAH HARI INI':'今日のステップ','Mulai':'開始','Mulai belajar':'学習を始める','Lanjut belajar':'学習を続ける','Mulai kuis':'クイズを始める',
     'Belajar':'学習','Poin':'ポイント','Level':'レベル','Pemula':'初心者','Penjelajah':'探求者','Pembelajar':'学習者','Menengah':'中級','Mahir':'上級','Master':'マスター',
@@ -123,7 +123,7 @@
     if ((m=s.match(/^Diperbarui (.+)$/))) return '更新：'+m[1];
     if ((m=s.match(/^Selamat (pagi|siang|sore|malam)$/))) return ({pagi:'おはようございます',siang:'こんにちは',sore:'こんにちは',malam:'こんばんは'})[m[1]];
     if ((m=s.match(/^()?$/))) return s;
-    return DICT[s] || s;
+    return Object.prototype.hasOwnProperty.call(DICT,s) ? DICT[s] : s;
   };
   let language = 'id';
   const originals = new WeakMap();
