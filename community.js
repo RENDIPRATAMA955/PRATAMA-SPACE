@@ -106,13 +106,13 @@
   }
 
   function mountHomeAccountAction() {
-    const menu = $('menu');
-    if (!menu || $('homeAccountAction')) return;
+    const lead = document.querySelector('#asDashboard .as-lead');
+    if (!lead || $('homeAccountAction')) return;
     const action = document.createElement('button');
     action.id = 'homeAccountAction';
     action.type = 'button';
     action.textContent = 'Keluar dari akun';
-    action.style.cssText = 'display:none;width:100%;text-align:left;padding:12px 16px;margin-top:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;';
+    action.style.cssText = 'display:none;padding:9px 16px;margin:0 0 14px;font-size:.78rem;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;';
     action.addEventListener('click', async () => {
       action.disabled = true;
       action.textContent = 'Keluar...';
@@ -120,7 +120,7 @@
       action.disabled = false;
       action.textContent = 'Keluar dari akun';
     });
-    menu.append(action);
+    lead.after(action);
     const render = () => {
       action.style.display = session ? 'block' : 'none';
     };

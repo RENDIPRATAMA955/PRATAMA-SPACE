@@ -151,6 +151,7 @@
     KANJI.forEach(item => { if (!progress[item.k]) progress[item.k] = {seen:0,correct:0,wrong:0,mastered:false,due:'9999-12-31',lastStudied:null}; });
     saveJSON(PROGRESS_KEY, progress);
     $('jlptLevelSelect').value = currentLevel;
+    document.querySelectorAll('.level-opt').forEach(b => { const on = b.dataset.level === currentLevel; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
     $('activeLevelTitle').textContent = currentLevel + (currentLevel === 'N5' ? ' · BEGINNER' : ' · ELEMENTARY');
     $('activeLevelNote').textContent = KANJI.length + ' Kanji tersedia';
     $('heroDescription').textContent = currentLevel === 'N5' ? 'Mulai dari dasar dan bangun fondasi bahasa Jepang.' : 'Perluas kemampuan membaca Kanji untuk tingkat dasar lanjutan.';
@@ -413,6 +414,7 @@
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
   $('correctionFilter').addEventListener('change',renderCorrections);
   $('jlptLevelSelect').addEventListener('change',e=>loadLevel(e.target.value));
+  document.querySelectorAll('.level-opt').forEach(b => b.addEventListener('click', () => { if (b.dataset.level !== currentLevel) loadLevel(b.dataset.level); }));
   $('correctionCloudLogin')?.addEventListener('click',async()=>{try{await window.PratamaAcademy.signIn();}catch(error){setCorrectionSyncStatus('Login gagal: '+error.message,false);}});
 
   $('correctionList').addEventListener('click',e=>{
