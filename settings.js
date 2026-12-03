@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, soundVolume:35, dailyGoal:20, jlpt:'N5', language:'id' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, soundVolume:35, ambientEnabled:false, ambient:'zen', ambientVolume:20, dailyGoal:20, jlpt:'N5', language:'id' };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -49,6 +49,10 @@
   if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';soundVolume.addEventListener('input',()=>{prefs.soundVolume=Number(soundVolume.value);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';save('Volume efek suara diperbarui.');});}
   $('settingSoundPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('tap'));});
   $('settingSuccessPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('achievement'));});
+  const ambient=$('settingAmbient'),ambientType=$('settingAmbientType'),ambientVolume=$('settingAmbientVolume'),ambientVolumeValue=$('settingAmbientVolumeValue');
+  if(ambient){ambient.checked=!!prefs.ambientEnabled;ambient.addEventListener('change',async()=>{prefs.ambientEnabled=ambient.checked;await window.PratamaSound?.unlock();if(prefs.ambientEnabled)window.PratamaSound?.setAmbient(prefs.ambient,prefs.ambientVolume);else window.PratamaSound?.stopAmbient();save(prefs.ambientEnabled?'Suasana ambient diaktifkan.':'Suasana ambient dimatikan.');});}
+  if(ambientType){ambientType.value=prefs.ambient;ambientType.addEventListener('change',async()=>{prefs.ambient=ambientType.value;if(prefs.ambientEnabled){await window.PratamaSound?.unlock();window.PratamaSound?.setAmbient(prefs.ambient,prefs.ambientVolume);}save('Tema ambient diperbarui.');});}
+  if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';ambientVolume.addEventListener('input',()=>{prefs.ambientVolume=Number(ambientVolume.value);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';if(prefs.ambientEnabled)window.PratamaSound?.setAmbient(prefs.ambient,prefs.ambientVolume);save('Volume ambient diperbarui.');});}
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
   const refreshNotification=()=>{
     if(!notifyStatus)return;
@@ -80,6 +84,7 @@
     if(motion)motion.checked=!!prefs.reduceMotion;
     if(sound)sound.checked=!!prefs.sound;
     if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';}
+    if(ambient)ambient.checked=!!prefs.ambientEnabled;if(ambientType)ambientType.value=prefs.ambient;if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';}
   }
   window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();bindValues();window.dispatchEvent(new CustomEvent('pratama-settings-change',{detail:{...prefs}}));}});
 })();
