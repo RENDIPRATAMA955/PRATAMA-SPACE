@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, soundVolume:35, ambientEnabled:false, ambient:'zen', ambientVolume:20, dailyGoal:20, jlpt:'N5', language:'id' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, dailyGoal:20, jlpt:'N5', language:'id' };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -44,15 +44,6 @@
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
-  const sound=$('settingSound');if(sound){sound.checked=!!prefs.sound;sound.addEventListener('change',()=>{prefs.sound=sound.checked;save(prefs.sound?'Efek suara aktif. Coba tombol preview.':'Efek suara dinonaktifkan.');});}
-  const soundVolume=$('settingSoundVolume'),soundVolumeValue=$('settingSoundVolumeValue');
-  if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';soundVolume.addEventListener('input',()=>{if(soundVolumeValue)soundVolumeValue.textContent=soundVolume.value+'%';});soundVolume.addEventListener('change',()=>{prefs.soundVolume=Number(soundVolume.value);save('Volume efek suara diperbarui.');});}
-  $('settingSoundPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('tap'));});
-  $('settingSuccessPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('achievement'));});
-  const ambient=$('settingAmbient'),ambientType=$('settingAmbientType'),ambientVolume=$('settingAmbientVolume'),ambientVolumeValue=$('settingAmbientVolumeValue');
-  if(ambient){ambient.checked=!!prefs.ambientEnabled;ambient.addEventListener('change',()=>{prefs.ambientEnabled=ambient.checked;save(prefs.ambientEnabled?'Suasana ambient diaktifkan.':'Suasana ambient dimatikan.');});}
-  if(ambientType){ambientType.value=prefs.ambient;ambientType.addEventListener('change',()=>{prefs.ambient=ambientType.value;save('Tema ambient diperbarui.');});}
-  if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';ambientVolume.addEventListener('input',()=>{if(ambientVolumeValue)ambientVolumeValue.textContent=ambientVolume.value+'%';});ambientVolume.addEventListener('change',()=>{prefs.ambientVolume=Number(ambientVolume.value);save('Volume ambient diperbarui.');});}
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
   const refreshNotification=()=>{
     if(!notifyStatus)return;
@@ -82,9 +73,6 @@
   function bindValues(){
     [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
-    if(sound)sound.checked=!!prefs.sound;
-    if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';}
-    if(ambient)ambient.checked=!!prefs.ambientEnabled;if(ambientType)ambientType.value=prefs.ambient;if(ambientVolume){ambientVolume.value=String(prefs.ambientVolume);if(ambientVolumeValue)ambientVolumeValue.textContent=prefs.ambientVolume+'%';}
   }
   window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();bindValues();window.dispatchEvent(new CustomEvent('pratama-settings-change',{detail:{...prefs}}));}});
 })();
