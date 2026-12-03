@@ -133,21 +133,21 @@
   document.addEventListener('pointerdown', unlock, { once: true, passive: true });
   document.addEventListener('keydown', unlock, { once: true });
   document.addEventListener('click', event => {
-    const target = event.target.closest('button,a,[role="button"]');
+    const target = event.target.closest('button,a,summary,[role="button"]');
     if (!target || target.matches(ignored) || target.closest(ignored)) return;
     if (target.matches(customSound) || target.closest(customSound)) return;
     if (target.dataset.sound) { play(target.dataset.sound); return; }
     if (target.matches('a')) {
       const now = Date.now();
       if (now - lastGenericAt > 65) { play('navigation'); lastGenericAt = now; }
-    } else if (target.matches('button,[role="button"]')) {
+    } else if (target.matches('button,summary,[role="button"]')) {
       const now = Date.now();
       if (now - lastGenericAt > 65) { play('tap'); lastGenericAt = now; }
     }
   }, true);
   window.addEventListener('pratama-settings-change', async () => {
     const prefs = readPrefs();
-    if (prefs.sound) await unlock();
+    if (prefs.sound || prefs.ambientEnabled) await unlock();
     if (prefs.ambientEnabled && prefs.ambient && prefs.ambient !== 'off') setAmbient(prefs.ambient, prefs.ambientVolume ?? 20);
     else stopAmbient();
   });
