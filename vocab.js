@@ -141,6 +141,7 @@
     $('quizNext').disabled = false; refresh();
   }
   function nextQuiz() {
+    if (qi < quiz.length - 1) window.PratamaSound?.play('next');
     if (qi < quiz.length - 1) { qi++; drawQuiz(); return; }
     window.PratamaSound?.play(qCorrect === quiz.length ? 'perfect' : 'quizComplete');
     $('quizProgress').style.width = '100%'; $('quizNumber').textContent = 'SELESAI'; $('quizPrompt').textContent = 'Hasil latihan kosakata';
