@@ -118,20 +118,24 @@ function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;
 function startTicker(){stopTicker();ticker=window.setInterval(refresh,250);}
 function start(){
  if(session.status==='running')return;
+ window.PratamaSound?.play('open');
  if(session.status==='finished'||session.remaining<=0)session.remaining=session.duration;
  session.status='running';session.startedAt=session.startedAt||Date.now();session.targetAt=Date.now()+session.remaining*1000;session.lastTickAt=Date.now();
  save();render();startTicker();
 }
 function pause(){
  if(session.status!=='running')return;
+ window.PratamaSound?.play('close');
  refresh();if(session.status!=='running')return;
  session.status='paused';session.targetAt=null;session.lastTickAt=Date.now();save();stopTicker();render();
 }
 function reset(){
+ window.PratamaSound?.play('tap');
  stopTicker();session.status='idle';session.remaining=session.duration;session.targetAt=null;session.startedAt=null;session.lastTickAt=null;save();render();
 }
 presets.forEach(button=>button.addEventListener('click',()=>{
  if(session.status==='running')return;
+ window.PratamaSound?.play('toggle');
  const minutes=Math.max(1,Math.min(180,Number(button.dataset.minutes)||DEFAULT_MINUTES));
  session.duration=minutes*60;session.remaining=session.duration;session.mode=button.dataset.mode||'FOKUS';session.status='idle';session.targetAt=null;session.startedAt=null;save();render();
 }));
