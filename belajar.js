@@ -8,17 +8,19 @@
 
   // Jumlah materi per bagian (ubah di sini jika materi ditambah).
   const TRACKS = [
-    { id: 'kanji-n5', title: 'Kanji N5', desc: '103 kanji dasar: arti, bacaan, dan contoh kata.', key: 'pratama-kanji-progress-v1', total: 103, href: 'flashcards.html', unit: 'kanji' },
-    { id: 'vocab-n5', title: 'Kosakata N5', desc: '142 kata sehari-hari: angka, keluarga, makanan, kata kerja, dan lainnya.', key: 'pratama-vocab-progress-v1', total: 142, href: 'kosakata.html', unit: 'kata' },
-    { id: 'kanji-n4', title: 'Kanji N4', desc: '200 kanji tingkat dasar lanjutan. Mulai setelah N5 terasa nyaman.', key: 'pratama-kanji-progress-n4-v1', total: 200, href: 'flashcards.html#n4', unit: 'kanji' }
+    { title: 'Kanji N5', desc: '103 kanji dasar: arti, bacaan, dan contoh kata.', key: 'pratama-kanji-progress-v1', total: 103, page: 'flashcards.html', n4: false, unit: 'kanji' },
+    { title: 'Kosakata N5', desc: '142 kata sehari-hari: angka, keluarga, makanan, kata kerja, dan lainnya.', key: 'pratama-vocab-progress-v1', total: 142, page: 'kosakata.html', n4: false, unit: 'kata' },
+    { title: 'Tata Bahasa N5', desc: '35 pola kalimat dengan rumus, contoh, dan latihan isi bagian kosong.', key: 'pratama-grammar-v1', total: 35, page: 'tatabahasa.html', n4: false, unit: 'pola', grammar: true },
+    { title: 'Kanji N4', desc: '200 kanji tingkat dasar lanjutan. Mulai setelah N5 terasa nyaman.', key: 'pratama-kanji-progress-n4-v1', total: 200, page: 'flashcards.html', n4: true, unit: 'kanji' },
+    { title: 'Kosakata N4', desc: '125 kata baru untuk tingkat dasar lanjutan: kegiatan, perasaan, dan pekerjaan.', key: 'pratama-vocab-progress-n4-v1', total: 125, page: 'kosakata.html', n4: true, unit: 'kata' }
   ];
+  // Alamat langsung ke aksi (belajar / kuis / review) di tiap bagian.
+  const link = (t, action) => t.page + (t.grammar ? (action === 'kuis' ? '#kuis' : '') : '#' + (t.n4 ? 'n4' + (action ? '-' + action : '') : (action || '')));
   const stat = t => {
-    const p = readJSON(t.key, {}) || {}, v = Object.values(p).filter(x => x && typeof x === 'object');
-    return {
-      seen: v.filter(x => x.seen > 0).length,
-      mastered: v.filter(x => x.mastered).length,
-      due: v.filter(x => x.seen > 0 && x.due <= today).length
-    };
+    const p = readJSON(t.key, {}) || {};
+    if (t.grammar) { const n = Object.keys(p).filter(k => k !== 'best' && p[k]).length; return { seen: n, mastered: n, due: 0 }; }
+    const v = Object.values(p).filter(x => x && typeof x === 'object');
+    return { seen: v.filter(x => x.seen > 0).length, mastered: v.filter(x => x.mastered).length, due: v.filter(x => x.seen > 0 && x.due <= today).length };
   };
   const stats = TRACKS.map(stat);
 
@@ -51,32 +53,33 @@
     const p = document.createElement('p'); p.textContent = t.desc;
     const bar = document.createElement('div'); bar.className = 'progress-track'; const fill = document.createElement('i'); fill.style.width = pct + '%'; bar.append(fill);
     const meta = document.createElement('small'); meta.textContent = s.mastered + ' dari ' + t.total + ' ' + t.unit + ' dikuasai (' + pct + '%)' + (s.due ? ' · ' + s.due + ' perlu diulang' : '');
-    const go = document.createElement('a'); go.className = 'hub-go'; go.href = t.href; go.textContent = s.seen ? 'Buka' : 'Mulai'; go.setAttribute('aria-label', go.textContent + ' ' + t.title);
+    const go = document.createElement('a'); go.className = 'hub-go'; go.href = link(t, ''); go.textContent = s.seen ? 'Buka' : 'Mulai'; go.setAttribute('aria-label', go.textContent + ' ' + t.title);
     box.append(h, p, bar, meta); li.append(num, box, go); path.append(li);
   });
 
   // Langkah hari ini
-  const dueAll = stats.reduce((a, s, i) => a + (s.due), 0);
+  const dueAll = stats.reduce((x, s) => x + s.due, 0);
   const dueTrack = stats.findIndex(s => s.due > 0);
   let title, text, href, cta;
   if (stats.every(s => s.seen === 0)) {
     title = 'Mulai dari Kanji N5: 10 kartu pertama';
     text = 'Buka kartu pertama, ketuk untuk melihat arti, lalu tandai sudah hafal atau belum. Cukup 10 kartu untuk hari ini.';
-    href = 'flashcards.html#belajar'; cta = 'Mulai 10 kartu pertama';
+    href = link(TRACKS[0], 'belajar'); cta = 'Mulai 10 kartu pertama';
   } else if (dueAll > 0) {
     const t = TRACKS[dueTrack];
     title = 'Ulangi ' + stats[dueTrack].due + ' ' + t.unit + ' yang jatuh tempo';
     text = 'Mengulang tepat waktu membuat hafalan bertahan lama. Mulai dari ' + t.title + '.';
-    href = t.href.split('#')[0] + '#review'; cta = 'Mulai review';
+    href = link(t, 'review'); cta = 'Mulai review';
   } else if (done < 10) {
     const t = TRACKS[current];
     title = 'Tambah materi baru di ' + t.title;
-    text = 'Tidak ada yang perlu diulang. Pelajari ' + (10 - done) + ' kartu baru untuk memenuhi target hari ini.';
-    href = t.href.split('#')[0] + (t.href.includes('#n4') ? '#n4' : '#belajar'); cta = 'Pelajari kartu baru';
+    text = t.grammar ? 'Tidak ada yang perlu diulang. Buka satu pola, pahami contohnya, lalu coba latihan.' : 'Tidak ada yang perlu diulang. Pelajari ' + (10 - done) + ' kartu baru untuk memenuhi target hari ini.';
+    href = t.grammar ? link(t, '') : link(t, 'belajar'); cta = t.grammar ? 'Buka daftar pola' : 'Pelajari kartu baru';
   } else {
+    const t = TRACKS[current];
     title = 'Target hari ini tercapai 🎉';
-    text = 'Kerja bagus. Mau lanjut? Coba quiz untuk menguji ingatanmu.';
-    href = TRACKS[current].href.split('#')[0] + '#kuis'; cta = 'Coba quiz';
+    text = 'Kerja bagus. Mau lanjut? Coba latihan untuk menguji ingatanmu.';
+    href = link(t, 'kuis'); cta = 'Coba latihan';
   }
   $('nextTitle').textContent = title; $('nextText').textContent = text; $('nextCta').href = href; $('nextCta').textContent = cta;
 })();

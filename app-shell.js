@@ -24,6 +24,7 @@
     'belajar.html': 'learn',
     'flashcards.html': 'learn',
     'kosakata.html': 'learn',
+    'tatabahasa.html': 'learn',
     'workspace.html': 'work',
     'guestbook.html': 'community',
     'profil.html': 'profile',
