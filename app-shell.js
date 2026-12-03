@@ -88,26 +88,29 @@
 
 
 
-  /* ---------- Banner sambutan pengunjung baru: tampil satu kali per perangkat ---------- */
+  /* ---------- Banner sambutan: kunjungan pertama, login, dan logout ---------- */
   function mountFirstVisitWelcome() {
-    const key = 'pratama-welcome-banner-seen-v1';
-    try { if (localStorage.getItem(key) === '1') return; } catch (e) { return; }
+    if (file !== 'index.html' || !$('asDashboard')) return;
+    const firstVisitKey = 'pratama-welcome-banner-seen-v2';
+    const requested = new URLSearchParams(location.search).get('welcome');
+    let shown = false;
 
-    const show = () => {
-      // Jangan menumpuk banner di atas intro sinematik beranda.
+    const show = (reason) => {
+      if (shown || document.querySelector('.as-welcome-overlay')) return;
+      shown = true;
       const overlay = document.createElement('div');
       overlay.className = 'as-welcome-overlay';
       overlay.setAttribute('role', 'presentation');
       overlay.innerHTML = `
         <section class="as-welcome-ad" role="dialog" aria-modal="true" aria-labelledby="asWelcomeTitle" aria-describedby="asWelcomeDesc">
           <button class="as-welcome-close" type="button" aria-label="Tutup banner">×</button>
-          <span class="as-welcome-tag"><i></i> KHUSUS PENGUNJUNG BARU</span>
-          <div class="as-welcome-mark" aria-hidden="true">P<span>.</span></div>
-          <p class="as-welcome-eyebrow">PERSONAL LEARNING SPACE</p>
+          <div class="as-welcome-orbit" aria-hidden="true"><span class="as-welcome-planet"></span><span class="as-welcome-rocket">↗</span></div>
+          <span class="as-welcome-tag"><i></i> PERSONAL LEARNING SPACE</span>
+          <p class="as-welcome-eyebrow">LEARN · EXPLORE · GROW</p>
           <h2 id="asWelcomeTitle">Selamat datang di <span>PRATAMA SPACE</span></h2>
-          <p id="asWelcomeDesc">Satu ruang untuk belajar hal baru, mengembangkan kemampuan, dan membangun kebiasaan produktif.</p>
-          <a class="as-welcome-cta" href="belajar.html">Mulai jelajahi <span aria-hidden="true">↗</span></a>
-          <small class="as-welcome-foot">LEARN · CREATE · GROW</small>
+          <p id="asWelcomeDesc">Satu ruang untuk belajar, berkembang, dan menciptakan masa depan. Perjalanan hebatmu dimulai di sini.</p>
+          <a class="as-welcome-cta" href="belajar.html">Mari jelajahi bersama <span aria-hidden="true">↗</span></a>
+          <small class="as-welcome-foot">DREAM BIG · CODE BIGGER</small>
         </section>`;
       const close = () => {
         overlay.classList.add('is-closing');
@@ -115,20 +118,40 @@
       };
       overlay.querySelector('.as-welcome-close').addEventListener('click', close);
       overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
-      document.addEventListener('keydown', function onEscape(event) {
+      const onEscape = (event) => {
         if (event.key === 'Escape' && document.body.contains(overlay)) {
           close();
           document.removeEventListener('keydown', onEscape);
         }
-      });
+      };
+      document.addEventListener('keydown', onEscape);
       document.body.append(overlay);
-      try { localStorage.setItem(key, '1'); } catch (e) {}
-      window.setTimeout(() => overlay.querySelector('.as-welcome-close')?.focus(), 50);
+      try { localStorage.setItem(firstVisitKey, '1'); } catch (e) {}
+      window.setTimeout(() => overlay.querySelector('.as-welcome-close')?.focus(), 60);
+      if (reason === 'login' || reason === 'logout') {
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      }
     };
 
-    // Beranda memiliki intro sinematik sekitar empat detik; tampilkan banner sesudahnya.
-    const delay = document.body.classList.contains('intro-playing') ? 4200 : 750;
-    window.setTimeout(show, delay);
+    const showAfterIntro = (reason) => {
+      const delay = document.body.classList.contains('intro-playing') ? 4200 : 650;
+      window.setTimeout(() => show(reason), delay);
+    };
+
+    let seen = false;
+    try { seen = localStorage.getItem(firstVisitKey) === '1'; } catch (e) { seen = true; }
+    if (requested === 'login' || requested === 'logout') {
+      showAfterIntro(requested);
+    } else if (!seen) {
+      showAfterIntro('first-visit');
+    }
+
+    window.addEventListener('community-auth-ready', (event) => {
+      const authEvent = event.detail && event.detail.authEvent;
+      if (authEvent === 'SIGNED_IN' || authEvent === 'SIGNED_OUT') {
+        showAfterIntro(authEvent === 'SIGNED_IN' ? 'login' : 'logout');
+      }
+    });
   }
 
   /* ---------- Tab bawah ---------- */
