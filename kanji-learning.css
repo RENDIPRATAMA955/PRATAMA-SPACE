@@ -206,3 +206,13 @@ a{color:inherit;text-decoration:none}
 .grammar-toggle{justify-self:start;padding:8px 14px;border:1px solid #7acbff40;border-radius:99px;background:transparent;color:#cfe6ff;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
 .grammar-item.is-done .grammar-toggle{border-color:#5fe0a050;color:#8ff0c4}
 .grammar-sentence{font-size:1.5rem!important;line-height:1.5;letter-spacing:.02em}
+
+/* Seragamkan kepala halaman Belajar dengan tab lain (Beranda, Workspace, Komunitas, Profil): tanpa kotak, judul 32px */
+.kanji-shell{width:min(980px,calc(100% - 32px))}
+.kanji-hero{padding:0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none}
+.kanji-hero .hero-kanji{display:none}
+.k-eyebrow{color:#8fcfff;font-size:.65rem;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+.kanji-hero-compact .hero-copy h1,.hero-copy h1{margin:12px 0 6px;font-size:2rem;font-weight:700;letter-spacing:-.055em;line-height:1.1}
+.kanji-hero-compact .hero-copy p{font-size:.9rem;line-height:1.6;color:#aebdd6;max-width:46ch}
+.kanji-hero .hero-level{margin-top:16px}
+@media(min-width:720px){.kanji-hero-compact .hero-copy h1,.hero-copy h1{font-size:2.6rem}}

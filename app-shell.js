@@ -101,23 +101,19 @@
       $('asDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
     } catch (e) { $('asDate').textContent = 'Hari ini'; }
 
-    // Progres kartu belajar
-    const cards = readJSON('pusatkita-flashcards-v1', null);
+    // Progres belajar gabungan: kanji N5/N4, kosakata N5/N4, dan tata bahasa (jumlah materi sama dengan belajar.js)
+    const masteredIn = (key) => Object.values(readJSON(key, {}) || {}).filter((x) => x && typeof x === 'object' && x.mastered).length;
+    const grammarDone = Object.entries(readJSON('pratama-grammar-v1', {}) || {}).filter(([k, v]) => k !== 'best' && v).length;
+    const total = 103 + 200 + 142 + 125 + 35;
+    const done = masteredIn('pratama-kanji-progress-v1') + masteredIn('pratama-kanji-progress-n4-v1') +
+      masteredIn('pratama-vocab-progress-v1') + masteredIn('pratama-vocab-progress-n4-v1') + grammarDone;
+    const pct = Math.round((done / total) * 100);
     const ring = $('asRing');
-    if (Array.isArray(cards) && cards.length) {
-      const total = cards.length;
-      const done = cards.filter((c) => c && c.mastered).length;
-      const pct = Math.round((done / total) * 100);
-      ring.style.setProperty('--p', String(pct));
-      $('asRingText').textContent = pct + '%';
-      $('asProgressTitle').textContent = done + ' dari ' + total + ' kartu dikuasai';
-      $('asProgressText').textContent = done === total ? 'Semua kartu sudah dikuasai. Tambah materi baru di Flashcards.' : 'Lanjutkan sedikit demi sedikit. Konsisten lebih penting dari cepat.';
-    } else {
-      ring.style.setProperty('--p', '0');
-      $('asRingText').textContent = '0%';
-      $('asProgressTitle').textContent = 'Belum mulai belajar';
-      $('asProgressText').textContent = 'Buka Flashcards untuk memuat kanji JLPT N5 dan mulai dari kartu pertama.';
-    }
+    ring.style.setProperty('--p', String(pct));
+    $('asRingText').textContent = pct + '%';
+    const started = done > 0 || ['pratama-kanji-progress-v1', 'pratama-vocab-progress-v1', 'pratama-grammar-v1'].some((k) => read(k) !== null);
+    $('asProgressTitle').textContent = started ? done + ' dari ' + total + ' materi dikuasai' : 'Belum mulai belajar';
+    $('asProgressText').textContent = started ? 'Kanji, kosakata, dan tata bahasa. Konsisten lebih penting dari cepat.' : 'Buka Pusat Belajar dan mulai dari 10 kartu pertama.';
 
     // Streak belajar harian (ditulis oleh halaman Belajar)
     const streakDays = (readJSON('pratama-streak-v1', {}) || {}).days || {};
