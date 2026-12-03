@@ -347,6 +347,7 @@
     renderStats();renderLibrary();
   }
   function nextQuiz(){
+    if(quizIndex<quiz.length-1)window.PratamaSound?.play('next');
     if(quizIndex<quiz.length-1){quizIndex++;drawQuiz();return;}
     if(quizRetryMode){
       const q=quiz[quizIndex];
@@ -455,7 +456,7 @@
   $('flashShuffle').addEventListener('click',()=>{session.sort(()=>Math.random()-.5);sessionIndex=0;flipped=false;drawFlashcard();});
   $('flashKnown').addEventListener('click',()=>markFlash(true));
   $('flashAgain').addEventListener('click',()=>markFlash(false));
-  $('flashClose').addEventListener('click',()=>{$('flashcardPanel').hidden=true;});
+  $('flashClose').addEventListener('click',()=>{window.PratamaSound?.play('close');$('flashcardPanel').hidden=true;});
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
   $('correctionFilter').addEventListener('change',renderCorrections);
   $('jlptLevelSelect').addEventListener('change',e=>loadLevel(e.target.value));
@@ -470,7 +471,7 @@
   });
   $('clearCorrections').addEventListener('click',()=>{if(corrections.length&&confirm('Hapus seluruh riwayat kesalahan '+currentLevel+'? Tindakan ini tidak bisa dibatalkan.')){corrections=[];saveCorrections();window.PratamaAcademy?.clear?.(currentLevel)?.then(result=>setCorrectionSyncStatus(result.deleted?'Seluruh riwayat akun berhasil dihapus.':'Riwayat lokal dihapus; login untuk menghapus salinan akun.',!result.deleted)).catch(error=>setCorrectionSyncStatus('Gagal menghapus riwayat akun: '+error.message,false));renderCorrections();}});
   $('quizNext').addEventListener('click',nextQuiz);
-  $('quizClose').addEventListener('click',()=>{$('quizPanel').hidden=true;});
+  $('quizClose').addEventListener('click',()=>{window.PratamaSound?.play('close');$('quizPanel').hidden=true;});
   $('quizSize').addEventListener('change',e=>{quizSize=Number(e.target.value)||10;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
   $('year').textContent=new Date().getFullYear();
