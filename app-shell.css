@@ -175,3 +175,11 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 @keyframes as-welcome-rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.as-welcome-overlay,.as-welcome-ad{animation:none!important}}
 @media(max-width:380px){.as-welcome-ad{padding:30px 21px 22px;border-radius:22px}}
+
+
+/* Banner sambutan memakai poster final PRATAMA SPACE (rasio 1:1). */
+.as-welcome-ad{width:min(100%,480px);max-height:calc(100dvh - 36px);padding:0;overflow:visible;border:0;border-radius:22px;background:transparent;box-shadow:0 28px 90px rgba(0,0,0,.68);text-align:left}
+.as-welcome-poster-link{display:block;width:100%;max-height:calc(100dvh - 36px);overflow:hidden;border:1px solid rgba(109,220,255,.45);border-radius:22px;background:#06153b;box-shadow:0 0 42px rgba(40,137,255,.24)}
+.as-welcome-poster{display:block;width:100%;height:auto;max-height:calc(100dvh - 36px);object-fit:contain;border-radius:21px}
+.as-welcome-close{z-index:2;top:10px;right:10px;width:38px;height:38px;border:1px solid rgba(255,255,255,.42);background:rgba(3,12,35,.78);color:#fff;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+@media(max-width:520px){.as-welcome-overlay{padding:14px}.as-welcome-ad,.as-welcome-poster-link{border-radius:18px}.as-welcome-poster{border-radius:17px}}
