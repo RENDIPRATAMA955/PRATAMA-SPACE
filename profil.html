@@ -73,7 +73,14 @@
    <button class="settings-row" type="button" data-settings-toggle="experience" aria-expanded="false"><span class="settings-symbol">▣</span><span><strong>Pengalaman Aplikasi</strong><small>Navigasi, animasi, dan preferensi suara.</small></span><span class="settings-chevron">›</span></button>
    <div class="settings-detail" id="settings-experience" hidden>
     <label class="settings-check"><span><strong>Kurangi animasi</strong><small>Kurangi gerakan dekoratif dan transisi.</small></span><input id="settingMotion" type="checkbox"></label>
-    <label class="settings-check"><span><strong>Efek suara</strong><small>Simpan preferensi suara untuk fitur yang mendukung.</small></span><input id="settingSound" type="checkbox"></label>
+    <label class="settings-check"><span><strong>Efek suara</strong><small>Respons audio untuk tombol, belajar, kuis, dan pencapaian.</small></span><input id="settingSound" type="checkbox"></label>
+    <label for="settingSoundVolume">Volume efek suara <strong id="settingSoundVolumeValue">35%</strong></label>
+    <input id="settingSoundVolume" type="range" min="0" max="100" step="5" value="35" aria-label="Volume efek suara">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="settings-action" id="settingSoundPreview" type="button" data-sound-ignore>▶ Coba suara tombol</button>
+     <button class="settings-action" id="settingSuccessPreview" type="button" data-sound-ignore>♪ Coba suara sukses</button>
+    </div>
+    <small>Efek suara dibuat langsung oleh browser. Musik latar tetap dikendalikan dari pemutar di bagian atas.</small>
    </div>
    <button class="settings-row" type="button" data-settings-toggle="notifications" aria-expanded="false"><span class="settings-symbol">♧</span><span><strong>Notifikasi</strong><small>Izin pemberitahuan dari browser.</small></span><span class="settings-chevron">›</span></button>
    <div class="settings-detail" id="settings-notifications" hidden>
