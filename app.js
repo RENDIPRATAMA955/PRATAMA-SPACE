@@ -29,10 +29,10 @@ if(form&&input&&list&&counter&&summary){
   tasks.forEach(task=>{
    const li=document.createElement('li');li.className='task-item'+(task.done?' done':'');
    const check=document.createElement('input');check.type='checkbox';check.checked=!!task.done;check.setAttribute('aria-label','Tandai tugas selesai');
-   check.addEventListener('change',()=>{task.done=check.checked;save();render();});
+   check.addEventListener('change',()=>{window.PratamaSound?.play(check.checked?'correct':'toggle');task.done=check.checked;save();render();});
    const label=document.createElement('span');label.textContent=task.text;
    const del=document.createElement('button');del.type='button';del.className='task-delete';del.textContent='×';del.setAttribute('aria-label','Hapus tugas');
-   del.addEventListener('click',()=>{tasks=tasks.filter(item=>item.id!==task.id);save();render();});
+   del.addEventListener('click',()=>{window.PratamaSound?.play('close');tasks=tasks.filter(item=>item.id!==task.id);save();render();});
    li.append(check,label,del);list.append(li);
   });
   const done=tasks.filter(t=>t.done).length;
@@ -41,10 +41,10 @@ if(form&&input&&list&&counter&&summary){
  };
  form.addEventListener('submit',event=>{
   event.preventDefault();const text=input.value.trim();if(!text)return;
-  tasks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text,done:false});
+  tasks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text,done:false});window.PratamaSound?.play('saved');
   save();render();input.value='';input.focus();
  });
- clearCompleted?.addEventListener('click',()=>{tasks=tasks.filter(t=>!t.done);save();render();});
+ clearCompleted?.addEventListener('click',()=>{window.PratamaSound?.play('close');tasks=tasks.filter(t=>!t.done);save();render();});
  render();
 }
 })();
