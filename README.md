@@ -60,6 +60,7 @@ Setelah mengubah file CSS atau JS, naikkan `CACHE_VERSION` di `sw.js` supaya per
 - `index.html`, `flashcards.html`, `workspace.html`, `guestbook.html`, `profil.html`: lima tab utama.
 - `tentang.html`, `keahlian.html`, `proyek.html`, `kontak.html`: sub-halaman Profil.
 - `app-shell.css` dan `app-shell.js`: tab bawah, dashboard, hub Profil, tombol pasang, dan pendaftaran service worker.
+- `chrome.css` dan `chrome.js`: bingkai yang sama di semua halaman (navbar, menu, pemutar musik, latar bintang, footer). Ubah tampilan bingkai cukup di sini. Di HTML, `chrome.css` harus dimuat tepat setelah `style.css`.
 - `style.css` dan `multipage.css`: gaya visual umum. `flashcards.css`: gaya khusus Flashcards.
 - `app.js`: timer, catatan, tugas, dan Guestbook. `flashcards.js`: logika Flashcards.
 - `page-navigation.js`: membuka setiap halaman dari atas.

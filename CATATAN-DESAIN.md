@@ -8,6 +8,7 @@ Situs dibuat seperti aplikasi, bukan brosur portofolio. Fitur utamanya belajar (
 ## Navigasi
 - Lima tab bawah: Beranda, Belajar, Workspace, Komunitas, Profil. Dibuat oleh `app-shell.js` di semua halaman, jadi mengubah menu cukup di satu tempat.
 - Tentang, Keahlian, Proyek, dan Kontak ada di bawah tab Profil dan punya tombol kembali.
+- Bingkai seragam dari navbar sampai tab bawah: header, menu, pemutar musik, latar, dan footer ada di `chrome.css` + `chrome.js`, dipakai semua halaman termasuk Flashcards. Ikon menu HP yang tampil sebagai kotak putih sudah diperbaiki.
 - Setiap tab masih halaman HTML sendiri (bukan satu halaman). Rasa "tanpa reload" datang dari View Transitions (`@view-transition` di `app-shell.css`) dan tab bar yang tetap di tempat.
 
 ## Beranda (dashboard)
