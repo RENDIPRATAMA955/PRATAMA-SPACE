@@ -51,7 +51,7 @@
     'hari; matahari':'日；太陽','ONYOMI · 音読み':'音読み','KUNYOMI · 訓読み':'訓読み','4 goresan':'4画','Contoh kosakata':'単語の例',
     'Kosakata':'語彙','Hafalkan kata sehari-hari JLPT N5 dan N4 dengan kartu, quiz, dan pengulangan berjarak.':'カード、クイズ、間隔反復でJLPT N5・N4の日常語彙を覚えましょう。',
     '0 kata tersedia':'利用可能な単語 0語','PROGRES':'進捗','Dikuasai':'習得済み','KOSAKATA':'語彙','VOCAB LIBRARY':'語彙ライブラリ','Daftar kata':'単語一覧','0 kata':'0語',
-    'Tata':'文法','Bahasa.':'','Pola kalimat JLPT N5 dengan rumus, contoh, dan latihan isi bagian kosong.':'JLPT N5の文型を、文法ルール・例文・穴埋め練習で学びます。',
+    'Tata':'文','Bahasa.':'法。','Pola kalimat JLPT N5 dengan rumus, contoh, dan latihan isi bagian kosong.':'JLPT N5の文型を、文法ルール・例文・穴埋め練習で学びます。',
     'TOTAL POLA':'文型の合計','DIPAHAMI':'理解済み','NILAI QUIZ':'クイズ得点','Dipahami':'理解済み','Pelajari pola':'文型を学ぶ','Buka daftar di bawah':'下の一覧を開く',
     'Latihan':'練習','Isi bagian kosong':'空欄を埋める','Pilih partikel atau bentuk yang tepat':'適切な助詞または形を選んでください','POLA KALIMAT':'文型','Daftar pola':'文型一覧','0 pola':'0文型',
     'PERSONAL WORKSPACE':'パーソナルワークスペース','Ruang kerja pribadi.':'自分専用のワークスペース。','Atur fokus, simpan ide, dan pantau hal yang ingin kamu selesaikan. Catatan dan tugas tersimpan di browser perangkat ini.':'集中力を整え、アイデアを保存し、やるべきことを管理しましょう。メモとタスクはこの端末のブラウザーに保存されます。',
@@ -140,7 +140,7 @@
   };
   const translateNode = (node, force=false) => {
     if(!originals.has(node)) originals.set(node,node.nodeValue);
-    else if(!force && node.nodeValue !== dynamic(originals.get(node)) && language==='ja') originals.set(node,node.nodeValue);
+    else if(!force) { const saved=originals.get(node); const rendered=language==='ja'?dynamic(saved.trim()):saved.trim(); const lead=(saved.match(/^\\s*/)||[''])[0],trail=(saved.match(/\\s*$/)||[''])[0]; if(node.nodeValue!==lead+rendered+trail) originals.set(node,node.nodeValue); }
     const source=originals.get(node);
     const next=language==='ja' ? dynamic(source.trim()) : source.trim();
     const lead=(source.match(/^\s*/)||[''])[0],trail=(source.match(/\s*$/)||[''])[0];
@@ -160,6 +160,7 @@
       });
     });
   };
+  const originalTitle=document.title;
   const apply = () => {
     let prefs={};try{prefs=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{};}catch(e){}
     language=prefs.language==='ja'?'ja':'id';
@@ -168,8 +169,7 @@
       const source=el.dataset.i18nSource || el.content; if(!el.dataset.i18nSource)el.dataset.i18nSource=source;
       el.content=language==='ja'?(dynamic(source)||source):source;
     });
-    const titleSource=document.title;
-    const title=language==='ja'?dynamic(titleSource):titleSource;
+    const title=language==='ja'?dynamic(originalTitle):originalTitle;
     if(document.title!==title)document.title=title;
     textNodes().forEach(node=>translateNode(node,true));
     translateAttrs();
