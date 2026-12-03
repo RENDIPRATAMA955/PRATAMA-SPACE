@@ -15,6 +15,8 @@
   }
   const db = window.supabase.createClient(config.url, config.anonKey);
   let session = null, me = null;
+  const pendingCommentKeys = new Set();
+  let commentLoadVersion = 0;
 
   const signIn = async () => {
     const next = location.origin + location.pathname + location.search + location.hash;
@@ -40,12 +42,15 @@
 
   async function loadComments() {
     const feed = $('communityFeed'); if (!feed) return;
-    feed.replaceChildren();
+    const requestVersion = ++commentLoadVersion;
     const { data, error } = await db.from('community_comments')
       .select('id,author_id,parent_id,content,created_at,profiles(id,username,display_name,avatar_url)')
       .order('created_at', { ascending: true }).limit(300);
+    // Abaikan hasil permintaan lama agar pemuatan yang tumpang tindih tidak menimpa tampilan terbaru.
+    if (requestVersion !== commentLoadVersion) return;
     if (error) { feed.textContent = 'Komentar belum dapat dimuat. Jalankan SQL setup komunitas di Supabase.'; return; }
-    const rows = data || [], roots = rows.filter(row => !row.parent_id), replies = new Map();
+    const uniqueRows = Array.from(new Map((data || []).map(row => [row.id, row])).values());
+    const rows = uniqueRows, roots = rows.filter(row => !row.parent_id), replies = new Map();
     rows.filter(row => row.parent_id).forEach(row => { if (!replies.has(row.parent_id)) replies.set(row.parent_id, []); replies.get(row.parent_id).push(row); });
     if (!roots.length) { const empty = document.createElement('p'); empty.className = 'community-empty'; empty.textContent = 'Belum ada komentar. Mulai percakapan pertama.'; feed.append(empty); return; }
     roots.reverse().forEach(row => {
@@ -91,13 +96,30 @@
     }); card.append(form); input.focus();
   }
   async function sendComment(content, parentId, button) {
-    const text = content.trim(); if (!text || !session) return;
-    button.disabled = true;
-    const { error } = await db.from('community_comments').insert({ author_id: session.user.id, parent_id: parentId || null, content: text });
-    button.disabled = false;
-    if (error) { alert('Komentar gagal dikirim: ' + error.message); return; }
-    const composer = $('communityMessage'); if (composer && !parentId) composer.value = '';
-    await loadComments();
+    const text = content.trim();
+    if (!text || !session) return;
+    // Satu pengiriman aktif per form induk/balasan, termasuk jika submit terpanggil berulang.
+    const requestKey = parentId || 'new-comment';
+    if (pendingCommentKeys.has(requestKey)) return;
+    pendingCommentKeys.add(requestKey);
+    const originalLabel = button ? button.textContent : '';
+    if (button) { button.disabled = true; button.textContent = 'Mengirim...'; }
+    try {
+      const { error } = await db.from('community_comments').insert({ author_id: session.user.id, parent_id: parentId || null, content: text });
+      if (error) { alert('Komentar gagal dikirim: ' + error.message); return; }
+      const composer = $('communityMessage');
+      if (composer && !parentId) {
+        composer.value = '';
+        const count = $('communityCount'); if (count) count.textContent = '0 / 1000';
+      }
+      if (parentId && button) button.closest('.community-reply-form')?.remove();
+      await loadComments();
+    } catch (error) {
+      alert('Komentar belum dapat dipastikan terkirim. Periksa daftar komentar sebelum mencoba lagi.');
+    } finally {
+      pendingCommentKeys.delete(requestKey);
+      if (button && button.isConnected) { button.disabled = false; button.textContent = originalLabel; }
+    }
   }
   async function deleteComment(id) {
     if (!confirm('Hapus komentar ini?')) return;
