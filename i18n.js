@@ -140,7 +140,7 @@
   };
   const translateNode = (node, force=false) => {
     if(!originals.has(node)) originals.set(node,node.nodeValue);
-    else if(!force) { const saved=originals.get(node); const rendered=language==='ja'?dynamic(saved.trim()):saved.trim(); const lead=(saved.match(/^\\s*/)||[''])[0],trail=(saved.match(/\\s*$/)||[''])[0]; if(node.nodeValue!==lead+rendered+trail) originals.set(node,node.nodeValue); }
+    else if(!force) { const saved=originals.get(node); const rendered=language==='ja'?dynamic(saved.trim()):saved.trim(); const lead=(saved.match(/^\s*/)||[''])[0],trail=(saved.match(/\s*$/)||[''])[0]; if(node.nodeValue!==lead+rendered+trail) originals.set(node,node.nodeValue); }
     const source=originals.get(node);
     const next=language==='ja' ? dynamic(source.trim()) : source.trim();
     const lead=(source.match(/^\s*/)||[''])[0],trail=(source.match(/\s*$/)||[''])[0];
@@ -176,6 +176,9 @@
     document.querySelectorAll('.creator-name-ja').forEach(el=>{el.hidden=language!=='ja';});
     document.documentElement.dataset.appLanguage=language;
   };
+  const style=document.createElement('style');
+  style.textContent='.creator-name-ja:not([hidden]){display:block;margin-top:3px;color:#8fcfff;font-size:.76rem;letter-spacing:.04em}.creator-name-ja[hidden]{display:none!important}';
+  document.head.append(style);
   window.PratamaI18n={apply,translate:dynamic,get language(){return language;}};
   apply();
   const observer=new MutationObserver(records=>{
