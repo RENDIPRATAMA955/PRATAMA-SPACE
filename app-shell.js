@@ -116,6 +116,16 @@
       $('asProgressText').textContent = 'Buka Flashcards untuk memuat kanji JLPT N5 dan mulai dari kartu pertama.';
     }
 
+    // Streak belajar harian (ditulis oleh halaman Belajar)
+    const streakDays = (readJSON('pratama-streak-v1', {}) || {}).days || {};
+    const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const cursor = new Date();
+    const doneToday = streakDays[key(cursor)] || 0;
+    if (!doneToday) cursor.setDate(cursor.getDate() - 1);
+    let streak = 0;
+    while (streakDays[key(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    $('asStreak').textContent = streak ? '🔥 ' + streak + ' hari beruntun · hari ini ' + doneToday + '/10 kartu' : 'Belajar 10 kartu hari ini untuk memulai streak.';
+
     // Poin & level kuis
     const saved = readJSON('pusatkita-flashcards-score-v1', {});
     const points = Math.max(0, Number(saved && saved.points) || 0);

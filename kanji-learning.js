@@ -122,7 +122,48 @@
   const readJSON = (key, fallback) => { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch (_) { return fallback; } };
   const saveJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
   function syncDashboardCards(){ const make=(level,items,key)=>{const p=readJSON(key,{});return items.map(k=>({id:'kanji-'+level.toLowerCase()+'-'+k.k,question:k.k+' — arti dan bacaan?',answer:k.meaning,category:'JLPT '+level+' Kanji',mastered:!!p[k.k]?.mastered}));}; const cards=make('N5',KANJI_N5,'pratama-kanji-progress-v1').concat(make('N4',window.PRATAMA_KANJI_N4||[],'pratama-kanji-progress-n4-v1')); const old=readJSON(LEGACY_CARDS_KEY,[]); const extras=Array.isArray(old)?old.filter(item=>item && !['kanji-n5-','kanji-n4-','n5-','n4-'].some(prefix=>String(item.id||'').startsWith(prefix))):[]; saveJSON(LEGACY_CARDS_KEY,cards.concat(extras)); }
-  const today = () => new Date().toISOString().slice(0,10);
+  const dayKey = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const today = () => dayKey(new Date());
+  const inDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+  /* Pengulangan berjarak: benar naik satu kotak (jeda makin panjang), salah kembali ke kotak 0 dan muncul lagi hari ini. */
+  const BOX_DAYS = [0, 1, 2, 4, 8, 16, 32];
+  const STREAK_KEY = 'pratama-streak-v1', DAILY_GOAL = 10;
+  let streakData = readJSON(STREAK_KEY, {days:{}});
+  if (!streakData || typeof streakData.days !== 'object') streakData = {days:{}};
+  function grade(p, ok){
+    p.box = Math.max(0, Math.min(6, Number(p.box) || 0));
+    if (ok) { p.box = Math.min(6, p.box + 1); p.due = inDays(BOX_DAYS[p.box]); }
+    else { p.box = 0; p.due = today(); }
+    recordStudy();
+  }
+  function recordStudy(){
+    streakData.days[today()] = (streakData.days[today()] || 0) + 1;
+    const keep = Object.keys(streakData.days).sort().slice(-60), days = {};
+    keep.forEach(k => days[k] = streakData.days[k]);
+    streakData = {days};
+    saveJSON(STREAK_KEY, streakData);
+    renderStreak();
+  }
+  function streakCount(){
+    let n = 0; const d = new Date();
+    if (!streakData.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (streakData.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderStreak(){
+    const box = $('streakStrip'); if (!box) return;
+    const done = streakData.days[today()] || 0, n = streakCount();
+    $('streakCount').textContent = n;
+    $('streakLabel').textContent = n ? 'hari beruntun' : 'mulai streak hari ini';
+    $('goalText').textContent = Math.min(done, DAILY_GOAL) + ' / ' + DAILY_GOAL + ' kartu hari ini' + (done >= DAILY_GOAL ? ' ✓' : '');
+    $('goalBar').style.width = Math.min(100, done / DAILY_GOAL * 100) + '%';
+    const wrap = $('streakDots'); wrap.replaceChildren();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const s = document.createElement('i'); s.className = 'streak-dot' + (streakData.days[dayKey(d)] ? ' on' : '') + (i === 0 ? ' today' : '');
+      s.title = dayKey(d); s.textContent = ['M','S','S','R','K','J','S'][d.getDay()]; wrap.append(s);
+    }
+  }
   const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let progress = readJSON(PROGRESS_KEY, {});
   let score = readJSON(SCORE_KEY, {points:0});
@@ -188,7 +229,7 @@
     $('statTotal').textContent=KANJI.length;
     $('statStudied').textContent=studied;
     $('statMastered').textContent=mastered;
-    $('statReview').textContent=KANJI.filter(k=>!progress[k.k].mastered && progress[k.k].due<=today() && progress[k.k].seen>0).length;
+    $('statReview').textContent=KANJI.filter(k=>progress[k.k].due<=today() && progress[k.k].seen>0).length;
     $('mainProgress').style.width=(mastered/KANJI.length*100)+'%';
     $('mainProgressText').textContent=Math.round(mastered/KANJI.length*100)+'% dikuasai';
     $('xpValue').textContent=Number(score.points)||0;
@@ -251,8 +292,8 @@
   function markFlash(mastered){
     const k=session[sessionIndex],p=progress[k.k];
     p.seen++;p.lastStudied=today();
-    if(mastered){p.correct++;p.mastered=p.correct>=2;p.due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);}
-    else{p.wrong++;p.mastered=false;p.due=today();}
+    if(mastered){p.correct++;p.mastered=p.correct>=2;grade(p,true);}
+    else{p.wrong++;p.mastered=false;grade(p,false);}
     saveJSON(PROGRESS_KEY,progress);syncDashboardCards();
     renderStats();renderLibrary();
     if(sessionIndex<session.length-1)moveFlash(1);else{$('flashMessage').textContent='Sesi selesai. Status hafalan sudah disimpan.';}
@@ -291,8 +332,8 @@
     const q=quiz[quizIndex],chosen=button.dataset.choice,correct=chosen===q.correct;
     $('quizChoices').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.choice===q.correct)b.classList.add('is-correct');else if(b===button)b.classList.add('is-wrong');});
     const p=progress[q.kanji.k];p.seen++;p.lastStudied=today();
-    if(correct){quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.due=new Date(Date.now()+3*86400000).toISOString().slice(0,10);p.mastered=p.correct>=2;$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
-    else{p.wrong++;p.mastered=false;p.due=today();
+    if(correct){quizCorrect++;p.correct++;score.points=(Number(score.points)||0)+10;p.mastered=p.correct>=2;grade(p,true);$('quizFeedback').textContent='Benar! +10 XP';$('quizFeedback').className='quiz-feedback is-good';}
+    else{p.wrong++;p.mastered=false;grade(p,false);
       let record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(!record){record={id:q.kanji.k+'-'+q.type,kanji:q.kanji.k,type:q.type,chosen,correct:q.correct,wrongCount:0,resolved:false,firstWrong:new Date().toISOString(),lastWrong:new Date().toISOString()};corrections.push(record);}
       record.chosen=chosen;record.correct=q.correct;record.wrongCount=(record.wrongCount||0)+1;record.resolved=false;record.lastWrong=new Date().toISOString();saveCorrections();
@@ -320,7 +361,7 @@
   }
 
   function startReview(){
-    const due=KANJI.filter(k=>progress[k.k].seen>0 && !progress[k.k].mastered && progress[k.k].due<=today());
+    const due=KANJI.filter(k=>progress[k.k].seen>0 && progress[k.k].due<=today());
     const items=due;
     if(!items.length){$('reviewMessage').textContent='Belum ada Kanji yang perlu diulang. Pelajari materi baru terlebih dahulu.';return;}
     $('reviewMessage').textContent=items.length+' Kanji masuk sesi review.';
@@ -430,6 +471,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('flashcardPanel').hidden=true;$('quizPanel').hidden=true;}});
   $('year').textContent=new Date().getFullYear();
   loadLevel(currentLevel);
+  renderStreak();
   if(location.hash==='#kuis')buildQuiz();
   if(location.hash==='#belajar')beginFlashcards();
 })();

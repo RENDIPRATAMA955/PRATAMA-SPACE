@@ -152,3 +152,4 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
  .as-creator-copy h3{font-size:1.03rem}
  .as-creator-copy p{font-size:.74rem}
 }
+.as-progress-copy .as-streak{margin-top:6px;color:#ffb27a;font-size:.74rem;font-weight:650}

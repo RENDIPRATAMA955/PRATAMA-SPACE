@@ -133,3 +133,14 @@ a{color:inherit;text-decoration:none}
 .level-opt.is-active{background:linear-gradient(110deg,#1c4772,#34305f);color:#f2f7ff;box-shadow:0 4px 14px #0003}
 @media(max-width:560px){.kanji-hero-compact .hero-level{align-items:stretch}.level-switch{width:100%}.level-opt{min-width:0}}
 .level-info>span:first-child{color:#8da2c1;font-size:.58rem;font-weight:800;letter-spacing:.15em}.level-info strong{padding:6px 10px;border:1px solid #7acbff40;border-radius:99px;background:#6bbcff12;color:#a9dcff;font-size:.68rem}
+
+/* Streak harian */
+.streak-strip{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--k-line,#7acbff30);border-radius:14px;background:#ffffff06}
+.streak-main{display:flex;align-items:center;gap:10px}.streak-flame{font-size:1.5rem}
+.streak-main strong{display:block;font-size:1.4rem;line-height:1}.streak-main small{display:block;margin-top:3px;color:#8fa3c0;font-size:.62rem}
+.streak-goal span{display:block;margin-bottom:6px;color:#b9cbe4;font-size:.7rem}
+.streak-goal .progress-track{height:6px}
+.streak-dots{grid-column:1/-1;display:flex;gap:6px;justify-content:space-between}
+.streak-dot{flex:1;display:grid;place-items:center;height:26px;border-radius:8px;background:#ffffff0a;color:#6f829f;font-size:.6rem;font-style:normal;font-weight:700}
+.streak-dot.on{background:linear-gradient(110deg,#ff9a3c,#ff5e62);color:#fff}
+.streak-dot.today{outline:1.5px solid #7fdcff;outline-offset:1px}
