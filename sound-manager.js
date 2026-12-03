@@ -56,7 +56,13 @@
     if (document.hidden) return false;
     const pattern = patterns[name] || patterns.tap;
     const ctx = getContext();
-    if (!ctx || !unlocked || ctx.state !== 'running') return false;
+    if (!ctx) return false;
+    // Klik pertama dapat terjadi sebelum AudioContext selesai resume dari pointerdown.
+    // Coba buka audio dari gesture klik itu sendiri, lalu putar setelah browser mengizinkan.
+    if (!unlocked || ctx.state !== 'running') {
+      unlock().then(() => { if (unlocked && ctx.state === 'running') play(name); });
+      return false;
+    }
     const volume = 1;
     if (!volume) return false;
     const now = ctx.currentTime;
