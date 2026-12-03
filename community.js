@@ -19,11 +19,11 @@
   let commentLoadVersion = 0;
 
   const signIn = async () => {
-    const next = location.origin + location.pathname + location.search + location.hash;
+    const next = location.origin + location.pathname.replace(/[^/]*$/, 'index.html') + '?welcome=login';
     const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: next, queryParams: { prompt: 'select_account' } } });
     if (error) alert('Login Google gagal: ' + error.message);
   };
-  const signOut = async () => { const { error } = await db.auth.signOut(); if (error) alert(error.message); else location.reload(); };
+  const signOut = async () => { const { error } = await db.auth.signOut(); if (error) alert(error.message); else location.href = 'index.html?welcome=logout'; };
   const profileLink = (p) => 'profil.html?u=' + encodeURIComponent(p.username);
   const avatar = (p, size = '') => {
     const wrap = document.createElement('span'); wrap.className = 'community-avatar ' + size;
@@ -262,13 +262,13 @@
   async function start() {
     const { data } = await db.auth.getSession(); session = data.session;
     me = await loadMyProfile();
-    window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
+    window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null, authEvent: 'INITIAL_SESSION' } }));
     mountGuestbook();
     await mountProfile();
     mountSearch();
-    db.auth.onAuthStateChange(async (_event, next) => {
+    db.auth.onAuthStateChange(async (authEvent, next) => {
       session = next; me = await loadMyProfile();
-      window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null } }));
+      window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null, authEvent } }));
       if ($('profileCommunity')) { $('profileCommunity').dataset.refresh = String(Date.now()); await mountProfile(); }
     });
   }
