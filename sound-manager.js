@@ -47,8 +47,12 @@
   async function unlock() {
     const ctx = getContext();
     if (!ctx) return false;
-    try { if (ctx.state === 'suspended') await ctx.resume(); unlocked = ctx.state === 'running'; }
-    catch (_) { unlocked = false; }
+    try {
+      // Safari/iOS dapat mengembalikan AudioContext ke status suspended/interrupted.
+      // Coba resume setiap kali status belum running, bukan hanya saat suspended.
+      if (ctx.state !== 'running') await ctx.resume();
+      unlocked = ctx.state === 'running';
+    } catch (_) { unlocked = false; }
     return unlocked;
   }
   function play(name) {
