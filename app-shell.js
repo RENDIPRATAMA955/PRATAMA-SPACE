@@ -5,7 +5,7 @@
   'use strict';
 
   // Shared audio manager: available to every page using the application shell.
-  if (!document.querySelector('script[data-pratama-sound]')) {
+  if (!document.querySelector('script[data-pratama-sound],script[src="sound-manager.js"]')) {
     const soundScript = document.createElement('script');
     soundScript.src = 'sound-manager.js';
     soundScript.dataset.pratamaSound = 'true';
