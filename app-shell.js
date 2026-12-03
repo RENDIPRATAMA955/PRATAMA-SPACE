@@ -130,8 +130,20 @@
     };
 
     const showAfterIntro = (reason) => {
-      const delay = document.body.classList.contains('intro-playing') ? 4200 : 650;
-      window.setTimeout(() => show(reason), delay);
+      const intro = document.getElementById('siteIntro');
+      if (!intro || !document.body.classList.contains('intro-playing')) {
+        window.setTimeout(() => show(reason), 650);
+        return;
+      }
+
+      // Tunggu intro benar-benar selesai atau dilewati, bukan memakai perkiraan durasi.
+      const observer = new MutationObserver(() => {
+        if (!document.getElementById('siteIntro')) {
+          observer.disconnect();
+          window.setTimeout(() => show(reason), 250);
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
     };
 
     let seen = false;
