@@ -108,7 +108,30 @@
     'Supabase belum siap. Periksa konfigurasi koneksi.':'Supabaseの準備ができていません。接続設定を確認してください。',
     'Sesi selesai. Ambil jeda sejenak sebelum melanjutkan.':'セッションが終了しました。続ける前に少し休憩しましょう。','Timer dijeda. Lanjutkan saat siap.':'タイマーを一時停止しました。準備ができたら再開してください。',
     'Tetap fokus pada satu hal.':'一つのことに集中しましょう。','Mulai lagi':'再開','Mulai Fokus':'集中を開始','Jeda':'一時停止','Lanjutkan':'続ける','Audio tidak didukung browser ini.':'このブラウザーは音声に対応していません。',
-    'Izinkan audio browser untuk mendengar bel.':'ベル音を聞くにはブラウザーの音声を許可してください。'
+    'Izinkan audio browser untuk mendengar bel.':'ベル音を聞くにはブラウザーの音声を許可してください。',
+    'hari beruntun':'連続学習日数','Selesai':'完了','Lanjutkan di sini':'ここから続ける','Mulai di sini':'ここから始める','Buka':'開く',
+    'Mulai dari Kanji N5: 10 kartu pertama':'N5漢字から始める：最初の10枚','Mulai 10 kartu pertama':'最初の10枚を始める',
+    'Buka kartu pertama, ketuk untuk melihat arti, lalu tandai sudah hafal atau belum. Cukup 10 kartu untuk hari ini.':'最初のカードを開き、タップして意味を確認し、覚えたかどうかを記録しましょう。今日は10枚で十分です。',
+    'Mulai review':'復習を始める','Tidak ada yang perlu diulang. Buka satu pola, pahami contohnya, lalu coba latihan.':'復習する項目はありません。文型を一つ開き、例文を理解して練習しましょう。',
+    'Target hari ini tercapai 🎉':'今日の目標を達成しました 🎉','Kerja bagus. Mau lanjut? Coba latihan untuk menguji ingatanmu.':'よくできました。続けますか？練習して記憶を確認しましょう。',
+    'Pelajari kartu baru':'新しいカードを学ぶ','Coba latihan':'練習する','Buka daftar pola':'文型一覧を開く',
+    '103 kanji dasar: arti, bacaan, dan contoh kata.':'基礎漢字103字：意味、読み方、単語の例。','142 kata sehari-hari: angka, keluarga, makanan, kata kerja, dan lainnya.':'日常語彙142語：数字、家族、食べ物、動詞など。',
+    '35 pola kalimat dengan rumus, contoh, dan latihan isi bagian kosong.':'文法ルール、例文、穴埋め練習を含む35の文型。','200 kanji tingkat dasar lanjutan. Mulai setelah N5 terasa nyaman.':'初級後半レベルの漢字200字。N5に慣れてから始めましょう。',
+    '125 kata baru untuk tingkat dasar lanjutan: kegiatan, perasaan, dan pekerjaan.':'初級後半レベルの新しい語彙125語：活動、感情、仕事。',
+    'Tandai belum paham':'未理解にする','Saya sudah paham ✓':'理解しました ✓','Belum ada bio.':'自己紹介はまだありません。',
+    'Tidak ada kartu yang cocok':'一致するカードはありません','Belum ada kartu belajar':'学習カードはまだありません','Coba kata kunci atau kategori lain.':'別のキーワードやカテゴリを試してください。',
+    'Mulai dari satu pertanyaan sederhana. Materi bisa kamu tambahkan kapan saja.':'簡単な質問を一つ作ることから始めましょう。教材はいつでも追加できます。',
+    'Edit flashcard':'フラッシュカードを編集','Buat flashcard':'フラッシュカードを作成','Simpan kartu':'カードを保存','Pertanyaan dan jawaban wajib diisi.':'質問と回答を入力してください。',
+    'Hapus flashcard ini?':'このフラッシュカードを削除しますか？','Belum ada kartu untuk dipelajari. Tambahkan kartu terlebih dahulu.':'学習するカードがありません。先にカードを追加してください。',
+    'Kartu ini sudah kamu tandai dikuasai.':'このカードは習得済みとして記録されています。','Nilai ingatanmu setelah melihat jawaban.':'答えを見た後、記憶の定着度を評価してください。',
+    'Tersimpan. Kartu ditandai sudah hafal.':'保存しました。このカードを習得済みにしました。','Tersimpan. Kartu akan perlu kamu ulangi lagi.':'保存しました。このカードは再復習が必要です。',
+    'Sempurna! Pertahankan konsistensimu.':'完璧です！この調子で続けましょう。','Bagus. Terus latih materi yang belum dikuasai.':'よくできました。まだ習得していない教材を練習しましょう。',
+    'Ulangi latihan untuk meningkatkan hasil.':'結果を伸ばすためにもう一度練習しましょう。','Hasil latihan kosakata':'語彙練習の結果','Hasil latihan tata bahasa':'文法練習の結果',
+    'Progres dan XP sudah disimpan.':'進捗とXPを保存しました。','Pertahankan konsistensi belajar.':'学習を続けましょう。','Pola yang masih salah bisa dibuka lagi di daftar di bawah.':'間違えた文型は下の一覧からもう一度確認できます。',
+    'Benar! +10 XP':'正解！+10 XP','Belum tepat. Jawaban: ':'不正解。正解：','Belum tepat. Jawaban benar sudah ditandai.':'不正解です。正解を表示しました。',
+    'Sesi selesai!':'セッション終了！','Lihat hasil ↗':'結果を見る ↗','Ulangi kuis ↻':'クイズをもう一度 ↻','Ulangi latihan':'練習をもう一度',
+    'Cari username...':'ユーザー名を検索…','Tulis balasan...':'返信を書く…','Isi catatan pribadi':'個人メモを入力',
+    'Penyimpanan browser penuh atau tidak tersedia. Coba hapus beberapa kartu.':'ブラウザーの保存容量が不足しているか、利用できません。カードをいくつか削除してください。'
   };
   const dynamic = (s) => {
     let m;
@@ -119,6 +142,16 @@
     if ((m=s.match(/^(\d+) jam lalu$/))) return m[1]+'時間前';
     if ((m=s.match(/^(\d+) hari lalu$/))) return m[1]+'日前';
     if ((m=s.match(/^(\d+) menit lalu$/))) return m[1]+'分前';
+    if ((m=s.match(/^(\d+) \/ (\d+) kartu hari ini(?: ✓)?$/))) return '今日のカード '+m[1]+' / '+m[2];
+    if ((m=s.match(/^(\d+) (kanji|kata|pola) tersedia$/))) return ({kanji:'漢字',kata:'語',pola:'文型'})[m[2]]+' '+m[1]+' 件';
+    if ((m=s.match(/^(\d+) (kata|pola)$/))) return m[1]+({kata:'語',pola:'文型'})[m[2]];
+    if ((m=s.match(/^(\d+) dari (\d+) (kanji|kata|pola) dikuasai \((\d+)%\)(?: · (\d+) perlu diulang)?$/))) return m[1]+' / '+m[2]+' '+({kanji:'字',kata:'語',pola:'文型'})[m[3]]+'を習得（'+m[4]+'%）'+(m[5]?'・'+m[5]+'件復習':'');
+    if ((m=s.match(/^Ulangi (\d+) (kanji|kata|pola) yang jatuh tempo$/))) return '復習期限：'+m[1]+({kanji:'字',kata:'語',pola:'文型'})[m[2]];
+    if ((m=s.match(/^Tambah materi baru di (.+)$/))) return '新しい教材を追加：'+(DICT[m[1]]||m[1]);
+    if ((m=s.match(/^Mengulang tepat waktu membuat hafalan bertahan lama\. Mulai dari (.+)\.$/))) return '適切なタイミングで復習すると記憶が長続きします。まずは'+(DICT[m[1]]||m[1])+'から始めましょう。';
+    if ((m=s.match(/^Belum tepat\. Jawaban: (.+)$/))) return '不正解。正解：'+m[1];
+    if ((m=s.match(/^Benar! \+10 XP, bonus streak \+5\.$/))) return '正解！+10 XP、連続正解ボーナス +5。';
+    if ((m=s.match(/^Tepat! \+10 poin\.$/))) return '正解！+10ポイント。';
     if ((m=s.match(/^(\d+) \/ 10 kartu hari ini$/))) return '今日のカード '+m[1]+' / 10';
     if ((m=s.match(/^Diperbarui (.+)$/))) return '更新：'+m[1];
     if ((m=s.match(/^Selamat (pagi|siang|sore|malam)$/))) return ({pagi:'おはようございます',siang:'こんにちは',sore:'こんにちは',malam:'こんばんは'})[m[1]];
