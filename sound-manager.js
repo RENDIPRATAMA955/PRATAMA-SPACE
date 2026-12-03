@@ -44,16 +44,32 @@
     if (!context) context = new Audio();
     return context;
   }
-  async function unlock() {
+  function unlock() {
     const ctx = getContext();
-    if (!ctx) return false;
+    if (!ctx) return Promise.resolve(false);
     try {
-      // Safari/iOS dapat mengembalikan AudioContext ke status suspended/interrupted.
-      // Coba resume setiap kali status belum running, bukan hanya saat suspended.
-      if (ctx.state !== 'running') await ctx.resume();
-      unlocked = ctx.state === 'running';
-    } catch (_) { unlocked = false; }
-    return unlocked;
+      // Panggil resume dan buat node senyap langsung dari gesture pengguna.
+      // Pola ini membantu Safari iOS yang kadang menolak audio sebelum ada node
+      // Web Audio yang pernah dimulai dalam interaksi pengguna.
+      const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+      const oscillator = ctx.createOscillator();
+      const silentGain = ctx.createGain();
+      silentGain.gain.value = 0;
+      oscillator.connect(silentGain);
+      silentGain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.01);
+      return Promise.resolve(resumed).then(() => {
+        unlocked = ctx.state === 'running';
+        return unlocked;
+      }).catch(() => {
+        unlocked = false;
+        return false;
+      });
+    } catch (_) {
+      unlocked = false;
+      return Promise.resolve(false);
+    }
   }
   function play(name) {
     const prefs = readPrefs();
@@ -135,8 +151,8 @@
   window.PratamaSound = api;
   const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,#musicButton,#musicPlay,#musicProgress,#focusStart,#focusReset,#focusTestBell,[data-sound-ignore]';
   const customSound = '#quizChoices button,#quizOptions button,#flashCard,#flashKnown,#flashAgain,#flashNext,#flashPrev,#flashShuffle,#startFlashcards,#startQuiz,#startReview,#startFlash,#quizNext,#quizClose,#flashClose,#libraryExpand,#closeDetail,#kanjiGrid [data-kanji],#taskList button,#clearCompleted,.vocab-cat,.grammar-toggle,.level-opt,[data-learning-tab],#focusStart,#focusReset,#focusTestBell,.focus-preset,.community-send,.community-login,.community-logout';
-  document.addEventListener('pointerdown', unlock, { once: true, passive: true });
-  document.addEventListener('keydown', unlock, { once: true });
+  document.addEventListener('pointerdown', unlock, { passive: true });
+  document.addEventListener('keydown', unlock);
   document.addEventListener('click', event => {
     const target = event.target.closest('button,a,summary,[role="button"]');
     if (!target || target.matches(ignored) || target.closest(ignored)) return;
