@@ -1,3 +1,5 @@
+/* Ketuk dua kali tidak memperbesar halaman (cubit dua jari tetap bisa) */
+html,body,a,button,summary,label,input,select,textarea,[role="tab"]{touch-action:manipulation}
 /* Halaman tanpa style.css (mis. Flashcards) tetap memakai border-box pada bingkai bersama */
 .topbar,.topbar *,.topbar *:before,.topbar *:after,footer,footer *{box-sizing:border-box}
 /* PRATAMA SPACE — kerangka bersama: latar (aurora + bintang), header kaca, menu, dan pemutar musik.
