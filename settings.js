@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, dailyGoal:20, jlpt:'N5', language:'id' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, dailyGoal:20, jlpt:'N5' };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -70,7 +70,7 @@
     bindValues();
   });
   function bindValues(){
-    [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
+    [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
     if(sound)sound.checked=!!prefs.sound;
   }
