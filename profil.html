@@ -80,6 +80,17 @@
      <button class="settings-action" id="settingSoundPreview" type="button" data-sound-ignore>▶ Coba suara tombol</button>
      <button class="settings-action" id="settingSuccessPreview" type="button" data-sound-ignore>♪ Coba suara sukses</button>
     </div>
+    <label class="settings-check"><span><strong>Suasana ambient</strong><small>Suara latar lembut untuk menemani belajar. Mati secara default.</small></span><input id="settingAmbient" type="checkbox"></label>
+    <label for="settingAmbientType">Tema ambient</label>
+    <select id="settingAmbientType">
+     <option value="zen">Zen — nada tenang</option>
+     <option value="rain">Rain — hujan lembut</option>
+     <option value="library">Library — suasana hening</option>
+     <option value="digital">Digital — ruang futuristik</option>
+    </select>
+    <label for="settingAmbientVolume">Volume ambient <strong id="settingAmbientVolumeValue">20%</strong></label>
+    <input id="settingAmbientVolume" type="range" min="0" max="100" step="5" value="20" aria-label="Volume ambient">
+    <small>Ambient hanya aktif setelah kamu mengaktifkannya. Suara latar dan efek tombol memiliki kontrol terpisah.</small>
     <small>Efek suara dibuat langsung oleh browser. Musik latar tetap dikendalikan dari pemutar di bagian atas.</small>
    </div>
    <button class="settings-row" type="button" data-settings-toggle="notifications" aria-expanded="false"><span class="settings-symbol">♧</span><span><strong>Notifikasi</strong><small>Izin pemberitahuan dari browser.</small></span><span class="settings-chevron">›</span></button>
