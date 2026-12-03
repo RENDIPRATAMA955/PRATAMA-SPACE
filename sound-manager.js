@@ -11,6 +11,9 @@
   let context = null;
   let unlocked = false;
   let lastGenericAt = 0;
+  let ambientNodes = [];
+  let ambientName = '';
+  let ambientGain = null;
   const patterns = {
     tap: [{ f: 720, end: 610, d: .045, g: .045, type: 'sine' }],
     click: [{ f: 660, end: 560, d: .055, g: .05, type: 'sine' }],
@@ -77,7 +80,52 @@
     });
     return true;
   }
-  window.PratamaSound = { play, unlock, preview: play, isEnabled: () => !!readPrefs().sound, patterns: Object.keys(patterns) };
+  function stopAmbient() {
+    ambientNodes.forEach(node => { try { node.stop?.(); } catch (_) {} try { node.disconnect?.(); } catch (_) {} });
+    ambientNodes = []; ambientName = '';
+    if (ambientGain) { try { ambientGain.disconnect(); } catch (_) {} ambientGain = null; }
+  }
+  function setAmbient(name, volume) {
+    const ctx = getContext();
+    if (!ctx || !unlocked || ctx.state !== 'running') return false;
+    stopAmbient();
+    if (!name || name === 'off' || volume <= 0) return true;
+    ambientName = name;
+    ambientGain = ctx.createGain();
+    ambientGain.gain.value = Math.max(0, Math.min(1, Number(volume) / 100)) * 0.12;
+    ambientGain.connect(ctx.destination);
+    const makeTone = (frequency, type, gainValue, detune = 0) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.value = frequency; osc.detune.value = detune;
+      gain.gain.value = gainValue; osc.connect(gain); gain.connect(ambientGain); osc.start();
+      ambientNodes.push(osc, gain);
+    };
+    const makeNoise = (cutoff, resonance, gainValue) => {
+      const length = ctx.sampleRate * 3, buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + .025 * white) / 1.025;
+        data[i] = name === 'rain' ? white : last * 3.5;
+      }
+      const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      source.buffer = buffer; source.loop = true; filter.type = 'lowpass'; filter.frequency.value = cutoff; filter.Q.value = resonance;
+      gain.gain.value = gainValue; source.connect(filter); filter.connect(gain); gain.connect(ambientGain); source.start();
+      ambientNodes.push(source, gain, filter);
+    };
+    if (name === 'rain') makeNoise(1250, .6, .24);
+    else if (name === 'library') makeNoise(520, .4, .28);
+    else if (name === 'zen') { makeTone(130.81, 'sine', .25); makeTone(196, 'sine', .16, 2); makeTone(261.63, 'sine', .08, -3); }
+    else if (name === 'digital') { makeTone(98, 'sine', .24); makeTone(146.83, 'triangle', .12, 5); makeTone(196, 'sine', .06, -4); }
+    else return false;
+    return true;
+  }
+  const api = {
+    play, unlock, preview: play, isEnabled: () => !!readPrefs().sound,
+    patterns: Object.keys(patterns), setAmbient, stopAmbient,
+    getAmbient: () => ambientName
+  };
+  window.PratamaSound = api;
   const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,[data-sound-ignore]';
   document.addEventListener('pointerdown', unlock, { once: true, passive: true });
   document.addEventListener('keydown', unlock, { once: true });
@@ -85,16 +133,15 @@
     const target = event.target.closest('button,a,[role="button"]');
     if (!target || target.matches(ignored) || target.closest(ignored)) return;
     if (target.dataset.sound) { play(target.dataset.sound); return; }
-    if (target.matches('a,.as-tab,.as-btn,.as-tile,.settings-row,.settings-action')) {
+    if (target.matches('a')) {
       const now = Date.now();
       if (now - lastGenericAt > 65) { play(target.matches('a') ? 'navigation' : 'tap'); lastGenericAt = now; }
-    } else if (target.matches('button') && !target.closest('form')) {
-      const now = Date.now();
-      if (now - lastGenericAt > 65) { play('tap'); lastGenericAt = now; }
-    }
   }, true);
-  window.addEventListener('pratama-settings-change', () => {
-    if (readPrefs().sound) unlock();
+  window.addEventListener('pratama-settings-change', async () => {
+    const prefs = readPrefs();
+    if (prefs.sound) await unlock();
+    if (prefs.ambientEnabled && prefs.ambient && prefs.ambient !== 'off') setAmbient(prefs.ambient, prefs.ambientVolume ?? 20);
+    else stopAmbient();
   });
   window.addEventListener('storage', event => {
     if (event.key === KEY && readPrefs().sound) unlock();
