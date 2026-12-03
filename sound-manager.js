@@ -52,6 +52,8 @@
     if (!ctx) return false;
     try { if (ctx.state === 'suspended') await ctx.resume(); unlocked = ctx.state === 'running'; }
     catch (_) { unlocked = false; }
+    const prefs = readPrefs();
+    if (unlocked && prefs.ambientEnabled && prefs.ambient && prefs.ambient !== 'off' && !ambientName) setAmbient(prefs.ambient, prefs.ambientVolume ?? 20);
     return unlocked;
   }
   function play(name) {
@@ -126,7 +128,7 @@
     getAmbient: () => ambientName
   };
   window.PratamaSound = api;
-  const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,[data-sound-ignore]';
+  const ignored = '.music-button,.music-play,.music-progress,.focus-start,.focus-reset,.focus-preset,.focus-test-bell,.quiz-option,#musicButton,#musicPlay,#musicProgress,#focusStart,#focusReset,#focusTestBell,[data-sound-ignore]';
   const customSound = '#quizChoices button,#quizOptions button,#flashCard,#flashKnown,#flashAgain,#flashNext,#flashPrev,#flashShuffle,#startFlashcards,#startQuiz,#startReview,#startFlash,#quizNext,#quizClose,#flashClose,.vocab-cat,.grammar-toggle,.level-opt,[data-learning-tab],#focusStart,#focusReset,#focusTestBell,.focus-preset,.community-send,.community-login,.community-logout';
   document.addEventListener('pointerdown', unlock, { once: true, passive: true });
   document.addEventListener('keydown', unlock, { once: true });
