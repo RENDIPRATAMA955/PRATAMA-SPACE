@@ -462,7 +462,7 @@
   $('quizChoices').addEventListener('click',e=>{const b=e.target.closest('.quiz-choice');if(b)answerQuiz(b);});
   $('correctionFilter').addEventListener('change',renderCorrections);
   $('jlptLevelSelect').addEventListener('change',e=>loadLevel(e.target.value));
-  document.querySelectorAll('.level-opt').forEach(b => b.addEventListener('click', () => { if (b.dataset.level !== currentLevel) loadLevel(b.dataset.level); }));
+  document.querySelectorAll('.level-opt').forEach(b => b.addEventListener('click', () => { if (b.dataset.level !== currentLevel) { window.PratamaSound?.play('navigation'); loadLevel(b.dataset.level); } }));
   $('correctionCloudLogin')?.addEventListener('click',async()=>{try{await window.PratamaAcademy.signIn();}catch(error){setCorrectionSyncStatus('Login gagal: '+error.message,false);}});
 
   $('correctionList').addEventListener('click',e=>{
