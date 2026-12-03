@@ -349,7 +349,7 @@
       const q=quiz[quizIndex];
       const record=corrections.find(item=>item.kanji===q.kanji.k && item.type===q.type);
       if(record && !record.resolved){buildQuiz([q.kanji],true);return;}
-      $('quizNumber').textContent='SELESAI';$('quizPrompt').textContent='Latihan ulang berhasil';$('quizKanji').textContent='✓';$('quizChoices').innerHTML='<p class="quiz-result-copy">Jawaban sudah benar. Riwayat kesalahan tetap tersimpan.</p>';$('quizFeedback').textContent='Kanji berhasil diperbaiki.';$('quizNext').textContent='Tutup latihan';$('quizNext').disabled=false;$('quizNext').onclick=()=>{$('quizNext').onclick=null;$('quizNext').textContent='Soal berikutnya';$('quizPanel').hidden=true;};return;
+      window.PratamaSound?.play(state.correct===state.quiz.length?'perfect':'quizComplete');$('quizNumber').textContent='SELESAI';$('quizPrompt').textContent='Latihan ulang berhasil';$('quizKanji').textContent='✓';$('quizChoices').innerHTML='<p class="quiz-result-copy">Jawaban sudah benar. Riwayat kesalahan tetap tersimpan.</p>';$('quizFeedback').textContent='Kanji berhasil diperbaiki.';$('quizNext').textContent='Tutup latihan';$('quizNext').disabled=false;$('quizNext').onclick=()=>{$('quizNext').onclick=null;$('quizNext').textContent='Soal berikutnya';$('quizPanel').hidden=true;};return;
     }
     $('quizNumber').textContent='SELESAI';
     $('quizPrompt').textContent='Hasil latihan Kanji';
@@ -445,7 +445,7 @@
   $('startFlashcards').addEventListener('click',()=>beginFlashcards());
   $('startQuiz').addEventListener('click',buildQuiz);
   $('startReview').addEventListener('click',startReview);
-  $('flashCard').addEventListener('click',()=>{flipped=!flipped;drawFlashcard();});
+  $('flashCard').addEventListener('click',()=>{window.PratamaSound?.play('flip');flipped=!flipped;drawFlashcard();});
   $('flashPrev').addEventListener('click',()=>moveFlash(-1));
   $('flashNext').addEventListener('click',()=>moveFlash(1));
   $('flashShuffle').addEventListener('click',()=>{session.sort(()=>Math.random()-.5);sessionIndex=0;flipped=false;drawFlashcard();});
