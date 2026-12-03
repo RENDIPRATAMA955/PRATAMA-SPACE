@@ -166,6 +166,47 @@
     render();
   }
 
+  /* ---------- Berita (berita.json diisi otomatis oleh GitHub Actions) ---------- */
+  function mountNews() {
+    const box = $('asNews');
+    if (!box) return;
+    const list = $('asNewsList'), more = $('asNewsMore'), meta = $('asNewsMeta');
+    let items = [], cat = 'jepang', expanded = false;
+    const ago = (iso) => {
+      const h = Math.round((Date.now() - new Date(iso)) / 36e5);
+      return h < 1 ? 'baru saja' : h < 24 ? h + ' jam lalu' : Math.round(h / 24) + ' hari lalu';
+    };
+    const render = () => {
+      const shown = items.filter((i) => i.cat === cat);
+      list.replaceChildren();
+      if (!shown.length) {
+        const li = document.createElement('li'); li.className = 'as-empty';
+        li.textContent = items.length ? 'Belum ada berita di kategori ini.' : 'Berita akan muncul setelah pembaruan otomatis pertama.';
+        list.append(li); more.hidden = true; return;
+      }
+      shown.slice(0, expanded ? 12 : 3).forEach((n) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'as-news-item';
+        const t = document.createElement('strong'); t.textContent = n.title;
+        const m = document.createElement('span'); m.textContent = n.source + ' · ' + ago(n.date);
+        a.append(t, m); li.append(a); list.append(li);
+      });
+      more.hidden = shown.length <= 3;
+      more.textContent = expanded ? 'Tampilkan lebih sedikit' : 'Tampilkan lainnya';
+    };
+    box.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.cat; expanded = false;
+      box.querySelectorAll('[data-cat]').forEach((x) => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
+      render();
+    }));
+    more.addEventListener('click', () => { expanded = !expanded; render(); });
+    fetch('berita.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+      items = Array.isArray(d.items) ? d.items : [];
+      if (d.updated) meta.textContent = 'Diperbarui ' + ago(d.updated);
+    }).catch(() => { meta.textContent = 'Berita belum bisa dimuat.'; }).finally(render);
+  }
+
   /* ---------- Tombol pasang aplikasi (hub Profil) ---------- */
   function mountInstall() {
     const button = $('asInstall');
@@ -209,6 +250,7 @@
   mountTabbar();
   mountBackLink();
   mountDashboard();
+  mountNews();
   mountInstall();
   registerServiceWorker();
 })();
