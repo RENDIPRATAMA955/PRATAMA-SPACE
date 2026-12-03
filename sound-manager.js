@@ -135,7 +135,8 @@
     if (target.dataset.sound) { play(target.dataset.sound); return; }
     if (target.matches('a')) {
       const now = Date.now();
-      if (now - lastGenericAt > 65) { play(target.matches('a') ? 'navigation' : 'tap'); lastGenericAt = now; }
+      if (now - lastGenericAt > 65) { play('navigation'); lastGenericAt = now; }
+    }
   }, true);
   window.addEventListener('pratama-settings-change', async () => {
     const prefs = readPrefs();
