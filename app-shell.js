@@ -41,7 +41,8 @@
     if (raw === null) return fallback;
     try { return JSON.parse(raw); } catch (e) { return fallback; }
   };
-  const $ = (id) => document.getElementById(id);\n
+  const $ = (id) => document.getElementById(id);
+
   // Terapkan preferensi tampilan tersimpan pada seluruh halaman aplikasi.
   function applySavedPreferences() {
     let prefs = {};
