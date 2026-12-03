@@ -113,6 +113,7 @@
         const count = $('communityCount'); if (count) count.textContent = '0 / 1000';
       }
       if (parentId && button) button.closest('.community-reply-form')?.remove();
+      window.PratamaSound?.play(parentId ? 'message' : 'notification');
       await loadComments();
     } catch (error) {
       alert('Komentar belum dapat dipastikan terkirim. Periksa daftar komentar sebelum mencoba lagi.');
