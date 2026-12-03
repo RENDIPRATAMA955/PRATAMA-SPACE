@@ -2,13 +2,13 @@
    Halaman: jaringan dulu, cadangan dari cache (jadi pembaruan langsung terlihat).
    File statis: tampil dari cache lalu diperbarui di latar belakang.
    Naikkan CACHE_VERSION setiap kali ada rilis besar. */
-const CACHE_VERSION = 'v18-streak';
+const CACHE_VERSION = 'v19-kosakata';
 const CACHE = 'pratama-space-' + CACHE_VERSION;
 const CORE = [
   './', 'index.html', 'profil.html', 'tentang.html', 'keahlian.html', 'proyek.html', 'kontak.html',
-  'workspace.html', 'flashcards.html', 'guestbook.html', 'workspace-timer.css', 'workspace-timer.js',
+  'workspace.html', 'flashcards.html', 'kosakata.html', 'guestbook.html', 'workspace-timer.css', 'workspace-timer.js',
   'style.css', 'chrome.css', 'multipage.css', 'flashcards.css', 'kanji-learning.css', 'app-shell.css',
-  'app.js', 'community.js', 'community.css', 'community-schema.sql', 'flashcards.js', 'kanji-learning.js', 'kanji-n4-data.js', 'chrome.js', 'app-shell.js', 'page-navigation.js', 'supabase-config.js', 'academy-data.js',
+  'app.js', 'community.js', 'community.css', 'community-schema.sql', 'flashcards.js', 'vocab.js', 'vocab-n5-data.js', 'kanji-learning.js', 'kanji-n4-data.js', 'chrome.js', 'app-shell.js', 'page-navigation.js', 'supabase-config.js', 'academy-data.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

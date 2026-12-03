@@ -22,6 +22,7 @@
   const TAB_OF = {
     'index.html': 'home',
     'flashcards.html': 'learn',
+    'kosakata.html': 'learn',
     'workspace.html': 'work',
     'guestbook.html': 'community',
     'profil.html': 'profile',
