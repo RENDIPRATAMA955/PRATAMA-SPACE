@@ -266,6 +266,7 @@
   function closeDetail(){ $('detailModal').hidden=true; }
 
   function beginFlashcards(items){
+    window.PratamaSound?.play('quizStart');
     session=(items||KANJI).slice(); if(!session.length)return;
     sessionIndex=0;flipped=false;
     $('flashcardPanel').hidden=false;
@@ -439,6 +440,7 @@
   $('kanjiFilter').addEventListener('change',e=>{selectedFilter=e.target.value;libraryExpanded=false;renderLibrary();});
   $('libraryExpand').addEventListener('click',()=>{window.PratamaSound?.play('open');libraryExpanded=!libraryExpanded;renderLibrary();});
   document.querySelectorAll('[data-learning-tab]').forEach(button=>button.addEventListener('click',()=>{
+    window.PratamaSound?.play('navigation');
     const target=button.dataset.learningTab;
     document.querySelectorAll('[data-learning-tab]').forEach(tab=>{
       const active=tab===button;
@@ -449,11 +451,11 @@
   }));
   $('startFlashcards').addEventListener('click',()=>beginFlashcards());
   $('startQuiz').addEventListener('click',buildQuiz);
-  $('startReview').addEventListener('click',()=>{window.PratamaSound?.play('quizStart');startReview();});
+  $('startReview').addEventListener('click',startReview);
   $('flashCard').addEventListener('click',()=>{window.PratamaSound?.play('flip');flipped=!flipped;drawFlashcard();});
   $('flashPrev').addEventListener('click',()=>moveFlash(-1));
   $('flashNext').addEventListener('click',()=>moveFlash(1));
-  $('flashShuffle').addEventListener('click',()=>{session.sort(()=>Math.random()-.5);sessionIndex=0;flipped=false;drawFlashcard();});
+  $('flashShuffle').addEventListener('click',()=>{window.PratamaSound?.play('tap');session.sort(()=>Math.random()-.5);sessionIndex=0;flipped=false;drawFlashcard();});
   $('flashKnown').addEventListener('click',()=>markFlash(true));
   $('flashAgain').addEventListener('click',()=>markFlash(false));
   $('flashClose').addEventListener('click',()=>{window.PratamaSound?.play('close');$('flashcardPanel').hidden=true;});
