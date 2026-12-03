@@ -66,7 +66,7 @@
     ['Semua', ...new Set(WORDS.map(w => w.cat))].forEach(name => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
       b.className = 'vocab-cat' + (name === cat ? ' is-active' : ''); b.setAttribute('aria-selected', String(name === cat));
-      b.textContent = name; b.addEventListener('click', () => { cat = name; renderCats(); renderList(); }); box.append(b);
+      b.textContent = name; b.addEventListener('click', () => { window.PratamaSound?.play('navigation'); cat = name; renderCats(); renderList(); }); box.append(b);
     });
   }
   function renderList() {
@@ -87,6 +87,7 @@
   /* ---- flashcard ---- */
   function openFlash(items, label) {
     if (!items.length) return false;
+    window.PratamaSound?.play('quizStart');
     session = items; idx = 0; flipped = false;
     $('quizPanel').hidden = true; $('flashPanel').hidden = false; $('flashCatLabel').textContent = label.toUpperCase(); $('flashMessage').textContent = '';
     drawFlash(); $('flashPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
@@ -99,14 +100,16 @@
     $('flashBack').hidden = !flipped; $('flashKana').textContent = w.kana + ' · ' + w.romaji; $('flashMeaning').textContent = w.w;
     $('flashHint').textContent = flipped ? 'Ketuk kartu untuk kembali' : 'Ketuk kartu untuk melihat bacaan dan arti';
   }
-  const moveFlash = s => { if (!session.length) return; idx = (idx + s + session.length) % session.length; flipped = false; drawFlash(); };
+  const moveFlash = s => { if (!session.length) return; window.PratamaSound?.play(s > 0 ? 'next' : 'previous'); idx = (idx + s + session.length) % session.length; flipped = false; drawFlash(); };
   function markFlash(ok) {
+    window.PratamaSound?.play(ok ? 'correct' : 'wrong');
     const w = session[idx]; grade(progress[w.id], ok); refresh();
     if (idx < session.length - 1) moveFlash(1); else $('flashMessage').textContent = 'Sesi selesai. Status hafalan sudah disimpan.';
   }
 
   /* ---- quiz ---- */
   function buildQuiz() {
+    window.PratamaSound?.play('quizStart');
     const size = Math.min(Number($('quizSize').value) || 10, Math.max(4, pool().length));
     const source = shuffle(pool()).slice(0, size);
     quiz = source.map(w => {
@@ -131,13 +134,15 @@
     const q = quiz[qi], ok = button.dataset.choice === q.w.meaning;
     $('quizChoices').querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.choice === q.w.meaning) b.classList.add('is-correct'); else if (b === button) b.classList.add('is-wrong'); });
     grade(progress[q.w.id], ok);
-    if (ok) { qCorrect++; score.points = (Number(score.points) || 0) + 10; saveJSON(SCORE_KEY, score); }
+    if (ok) { window.PratamaSound?.play(qCorrect > 0 && (qCorrect + 1) % 5 === 0 ? 'streak' : 'correct'); qCorrect++; score.points = (Number(score.points) || 0) + 10; saveJSON(SCORE_KEY, score); }
+    if (!ok) window.PratamaSound?.play('wrong');
     $('quizFeedback').textContent = ok ? 'Benar! +10 XP' : 'Belum tepat. Jawaban: ' + q.w.meaning;
     $('quizFeedback').className = 'quiz-feedback ' + (ok ? 'is-good' : 'is-bad');
     $('quizNext').disabled = false; refresh();
   }
   function nextQuiz() {
     if (qi < quiz.length - 1) { qi++; drawQuiz(); return; }
+    window.PratamaSound?.play(qCorrect === quiz.length ? 'perfect' : 'quizComplete');
     $('quizProgress').style.width = '100%'; $('quizNumber').textContent = 'SELESAI'; $('quizPrompt').textContent = 'Hasil latihan kosakata';
     $('quizWord').textContent = qCorrect + ' / ' + quiz.length; $('quizKanaHint').textContent = '';
     $('quizChoices').innerHTML = '<p class="quiz-result-copy">Progres dan XP sudah disimpan.</p>';
@@ -165,7 +170,7 @@
     $('flashPanel').hidden = true; $('quizPanel').hidden = true; $('reviewMessage').textContent = '';
     renderCats(); refresh();
   }
-  document.querySelectorAll('.level-opt').forEach(b => b.addEventListener('click', () => { if (b.dataset.level !== level) setLevel(b.dataset.level); }));
+  document.querySelectorAll('.level-opt').forEach(b => b.addEventListener('click', () => { if (b.dataset.level !== level) { window.PratamaSound?.play('navigation'); setLevel(b.dataset.level); } }));
   renderCats(); refresh();
   if (/kuis/.test(location.hash)) $('startQuiz').click();
   if (/belajar/.test(location.hash)) $('startFlash').click();
