@@ -77,11 +77,18 @@
     const pattern = patterns[name] || patterns.tap;
     const ctx = getContext();
     if (!ctx) return false;
-    // Klik pertama dapat terjadi sebelum AudioContext selesai resume dari pointerdown.
-    // Coba buka audio dari gesture klik itu sendiri, lalu putar setelah browser mengizinkan.
-    if (!unlocked || ctx.state !== 'running') {
-      unlock().then(() => { if (unlocked && ctx.state === 'running') play(name); });
-      return false;
+    // Resume dipanggil langsung dari event pengguna. Jangan menunggu Promise
+    // sebelum menjadwalkan oscillator: Safari iOS dapat kehilangan user activation
+    // setelah callback async, sehingga suara tidak pernah dimulai.
+    if (ctx.state !== 'running') {
+      try {
+        const resumeResult = ctx.resume();
+        if (resumeResult && typeof resumeResult.then === 'function') {
+          resumeResult.then(() => { unlocked = ctx.state === 'running'; }).catch(() => { unlocked = false; });
+        }
+      } catch (_) { unlocked = false; }
+    } else {
+      unlocked = true;
     }
     const volume = 1;
     if (!volume) return false;
