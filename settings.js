@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, dailyGoal:20, jlpt:'N5', language:'id' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, sound:false, soundVolume:35, dailyGoal:20, jlpt:'N5', language:'id' };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -10,6 +10,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { feedback('Penyimpanan perangkat tidak tersedia.'); return; }
     apply();
     window.dispatchEvent(new CustomEvent('pratama-language-change',{detail:{language:prefs.language}}));
+    window.dispatchEvent(new CustomEvent('pratama-settings-change',{detail:{...prefs}}));
     if (message) feedback(message);
   };
   const feedback = message => { const node=$('settingsFeedback'); if(node) node.textContent=message; };
@@ -43,7 +44,11 @@
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
-  const sound=$('settingSound');if(sound){sound.checked=!!prefs.sound;sound.addEventListener('change',()=>{prefs.sound=sound.checked;save('Preferensi suara disimpan untuk fitur yang mendukung.');});}
+  const sound=$('settingSound');if(sound){sound.checked=!!prefs.sound;sound.addEventListener('change',()=>{prefs.sound=sound.checked;save(prefs.sound?'Efek suara aktif. Coba tombol preview.':'Efek suara dinonaktifkan.');});}
+  const soundVolume=$('settingSoundVolume'),soundVolumeValue=$('settingSoundVolumeValue');
+  if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';soundVolume.addEventListener('input',()=>{prefs.soundVolume=Number(soundVolume.value);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';save('Volume efek suara diperbarui.');});}
+  $('settingSoundPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('tap'));});
+  $('settingSuccessPreview')?.addEventListener('click',()=>{if(!prefs.sound){feedback('Aktifkan Efek suara terlebih dahulu.');return;}window.PratamaSound?.unlock().then(()=>window.PratamaSound?.preview('achievement'));});
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
   const refreshNotification=()=>{
     if(!notifyStatus)return;
@@ -74,6 +79,7 @@
     [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
     if(sound)sound.checked=!!prefs.sound;
+    if(soundVolume){soundVolume.value=String(prefs.soundVolume);if(soundVolumeValue)soundVolumeValue.textContent=prefs.soundVolume+'%';}
   }
-  window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();bindValues();}});
+  window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();bindValues();window.dispatchEvent(new CustomEvent('pratama-settings-change',{detail:{...prefs}}));}});
 })();
