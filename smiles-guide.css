@@ -5,7 +5,7 @@
 .smiles-eyebrow{display:inline-flex;align-items:center;gap:7px;color:#75e6bb;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .smiles-guide h3{margin:8px 0 7px;color:#f3fbf8;font-size:clamp(1.25rem,4vw,1.75rem);line-height:1.2}
 .smiles-intro{max-width:650px;margin:0;color:#aebdc3;font-size:.88rem;line-height:1.7}
-.smiles-logo{flex:0 0 auto;display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(111,230,188,.28);border-radius:17px;background:rgba(87,220,174,.09);color:#75e6bb;font-size:1.55rem;font-weight:900}
+.smiles-logo{flex:0 0 auto;display:block;width:64px;height:64px;object-fit:contain;border:1px solid rgba(111,230,188,.28);border-radius:17px;background:rgba(255,255,255,.96);padding:5px}
 .smiles-referral{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 15px;margin:18px 0;border:1px solid rgba(111,230,188,.2);border-radius:15px;background:rgba(87,220,174,.07)}
 .smiles-referral small{display:block;color:#aab9bd;font-size:.72rem;margin-bottom:4px}
 .smiles-referral strong{color:#e8fff5;font-size:1.1rem;letter-spacing:.1em}
@@ -26,4 +26,4 @@
 .smiles-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
 .smiles-links a{color:#83e8c0;font-size:.8rem;font-weight:700;text-decoration:none}
 .smiles-links a:hover{text-decoration:underline}
-@media(max-width:560px){.smiles-methods{grid-template-columns:1fr}.smiles-hero{gap:10px}.smiles-logo{width:45px;height:45px;border-radius:14px}}
+@media(max-width:560px){.smiles-methods{grid-template-columns:1fr}.smiles-hero{gap:10px}.smiles-logo{width:52px;height:52px;border-radius:14px}}
