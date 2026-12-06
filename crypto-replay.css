@@ -51,3 +51,9 @@
 :root[data-app-theme="light"] .replay-heading p,:root[data-app-theme="light"] .replay-stats small{color:#53647d}
 @media(max-width:700px){.crypto-home-card{grid-template-columns:1fr;gap:15px}.crypto-home-art{min-height:130px}.crypto-mark{font-size:4rem}.replay-heading{align-items:flex-start;flex-direction:column}.replay-config{grid-template-columns:1fr 1fr}.replay-config label:nth-child(3){grid-column:1/-1}.replay-config button{grid-column:1/-1}.replay-chart{height:340px}.replay-stats{grid-template-columns:1fr}.speed-control{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.crypto-home-button{transition:none}}
+
+/* TradingView-style chart scale controls */
+.chart-toolbar{display:flex;align-items:center;gap:7px;margin:0 0 8px 2px}
+.chart-toolbar>span{margin-right:5px;color:#8196b5;font-size:.58rem;font-weight:800;letter-spacing:.12em}
+.chart-tool{padding:6px 11px;border:1px solid #9ccfff30;border-radius:8px;background:#ffffff08;color:#a9bdd8;font:inherit;font-size:.64rem;font-weight:750;cursor:pointer}
+.chart-tool:hover,.chart-tool.is-active{border-color:#65cfff99;background:#1b75ad35;color:#e6f7ff}
