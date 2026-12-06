@@ -41,6 +41,18 @@
     const isCurrencyField = (el) => /^(kode|currency|mata.?uang|singkatan|code)$/i.test(el.localName);
     const isRateField = (el) => /(kurs|rate|nilai)/i.test(el.localName);
     let match = null;
+    const parseNumber = (value) => {
+      let s = String(value || '').trim().replace(/[^0-9,.-]/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.')) {
+        s = s.lastIndexOf(',') > s.lastIndexOf('.')
+          ? s.replace(/\\./g, '').replace(',', '.')
+          : s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        s = /,\\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+      }
+      return Number(s);
+    };
 
     for (const field of all.filter(isCurrencyField)) {
       if ((field.textContent || '').trim().toUpperCase() !== 'JPY') continue;
