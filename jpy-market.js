@@ -14,7 +14,7 @@
   const refreshEl = $('jpyRefreshRate');
   if (!rateEl || !amountEl || !directionEl || !resultEl) return;
 
-  const BI_ENDPOINT = 'https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursNonUSD_IDR1';
+  const RATE_ENDPOINT = 'https://api.frankfurter.dev/v1/latest?base=JPY&symbols=IDR';
   let jpyToIdr = null;
   const number = (value, digits = 4) => new Intl.NumberFormat('id-ID', {
     maximumFractionDigits: digits, minimumFractionDigits: 0
@@ -92,38 +92,34 @@
     return { rate: match.per100 / 100, date: match.date };
   }
 
-  async function fetchBI() {
-    try {
-      const direct = await fetch(BI_ENDPOINT, {
-        headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
-      });
-      if (direct.ok) return await direct.text();
-    } catch (_) {
-      // The legacy BI SOAP endpoint may not expose browser CORS headers.
-    }
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(BI_ENDPOINT);
-    const proxy = await fetch(proxyUrl, { cache: 'no-store' });
-    if (!proxy.ok) throw new Error('Data BI HTTP ' + proxy.status);
-    return await proxy.text();
+  async function fetchRate() {
+    const response = await fetch(RATE_ENDPOINT, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('Rate API HTTP ' + response.status);
+    const data = await response.json();
+    const rate = Number(data && data.rates && data.rates.IDR);
+    if (!Number.isFinite(rate) || rate <= 0) throw new Error('Nilai JPY/IDR tidak tersedia');
+    return { rate, date: data.date || '' };
   }
 
   async function loadRate() {
     if (refreshEl) refreshEl.disabled = true;
     if (statusEl) {
       statusEl.classList.remove('is-error');
-      statusEl.lastChild.textContent = ' MEMUAT BI';
+      statusEl.lastChild.textContent = ' MEMUAT KURS';
     }
     try {
-      const xml = await fetchBI();
-      const data = parseBI(xml);
+      const data = await fetchRate();
       jpyToIdr = data.rate;
       rateEl.textContent = 'Rp ' + number(jpyToIdr, 4);
       if (statusEl) {
         statusEl.classList.remove('is-error');
-        statusEl.lastChild.textContent = ' ACUAN BI';
+        statusEl.lastChild.textContent = ' REFERENSI';
       }
       const date = data.date ? new Date(data.date) : null;
-      if (updatedEl) updatedEl.textContent = 'Sumber: Bank Indonesia · ' +
+      if (updatedEl) updatedEl.textContent = 'Sumber: Frankfurter · ' +
         (date && !Number.isNaN(date.getTime())
           ? date.toLocaleDateString('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' })
           : 'data acuan terbaru') + ' · JPY per 1 yen';
@@ -133,9 +129,9 @@
       rateEl.textContent = '—';
       if (statusEl) {
         statusEl.classList.add('is-error');
-        statusEl.lastChild.textContent = ' DATA BI GAGAL';
+        statusEl.lastChild.textContent = ' KURS GAGAL';
       }
-      if (updatedEl) updatedEl.textContent = 'Data BI belum dapat dimuat. Coba perbarui; tidak menggunakan angka perkiraan.';
+      if (updatedEl) updatedEl.textContent = 'Data kurs referensi belum dapat dimuat. Periksa koneksi lalu coba perbarui.';
       calculate();
     } finally {
       if (refreshEl) refreshEl.disabled = false;
@@ -146,6 +142,6 @@
   directionEl.addEventListener('change', calculate);
   refreshEl && refreshEl.addEventListener('click', loadRate);
   loadRate();
-  // BI reference rate is published on Indonesian business days, not tick-by-tick.
+  // Frankfurter returns the latest published working-day reference rate.
   window.setInterval(loadRate, 30 * 60 * 1000);
 })();
