@@ -18,6 +18,8 @@
   const TABS = [
     { id: 'home', href: 'index.html', label: 'Beranda',
       icon: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>' },
+    { id: 'financial', href: 'financial.html', label: 'Financial',
+      icon: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/>' },
     { id: 'learn', href: 'belajar.html', label: 'Belajar',
       icon: '<path d="M12 7v14m0-14C8 3 3 4 3 4v14s5-1 9 3m0-14c4-4 9-3 9-3v14s-5-1-9 3"/>' },
     { id: 'work', href: 'workspace.html', label: 'Workspace',
@@ -29,6 +31,8 @@
   ];
   const TAB_OF = {
     'index.html': 'home',
+    'financial.html': 'financial',
+    'replay.html': 'financial',
     'belajar.html': 'learn',
     'flashcards.html': 'learn',
     'kosakata.html': 'learn',
