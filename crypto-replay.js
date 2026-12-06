@@ -1,9 +1,9 @@
-/* Market Bar Replay — Binance Spot + OANDA historical candles. No live orders. */
+/* Market Bar Replay — unified instrument selector. Binance Spot + OANDA. */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const els = {
-    market: $('marketSelect'), symbol: $('symbolSelect'), interval: $('intervalSelect'), date: $('startDate'),
+    symbol: $('symbolSelect'), interval: $('intervalSelect'), date: $('startDate'),
     load: $('loadData'), play: $('playPause'), back: $('stepBack'), next: $('stepForward'),
     speed: $('speedSelect'), range: $('replayRange'), chart: $('replayChart'),
     status: $('dataStatus'), message: $('replayMessage'), symbolLabel: $('chartSymbol'),
@@ -11,21 +11,17 @@
     time: $('candleTime'), statPrice: $('statPrice'), progress: $('progressLabel'),
     provider: $('dataProvider'), providerNote: $('dataProviderNote')
   };
-  if (!els.chart || !window.LightweightCharts) {
+  if (!els.chart || !window.LightweightCharts || !els.symbol) {
     if (els.message) els.message.textContent = 'Chart tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';
     return;
   }
 
-  const markets = {
-    crypto: [
-      {value:'BTCUSDT',label:'BTC/USDT'},
-      {value:'ETHUSDT',label:'ETH/USDT'}
-    ],
-    forex: [
-      {value:'XAU_USD',label:'XAU/USD · Gold'},
-      {value:'USD_IDR',label:'USD/IDR'},
-      {value:'JPY_IDR',label:'JPY/IDR'}
-    ]
+  const instruments = {
+    BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot'},
+    ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot'},
+    USD_IDR: {label:'USD/IDR',market:'idr',provider:'API resmi USD/IDR',reference:'FX_IDC'},
+    JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'API resmi JPY/IDR',reference:'FX_IDC'},
+    XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA'}
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
   const oandaGranularity = {'1m':'M1','5m':'M5','15m':'M15','30m':'M30','1h':'H1','4h':'H4','1d':'D'};
@@ -35,27 +31,25 @@
 
   let candles = [], cursor = -1, timer = null, chart, series;
   const fmt = (n) => Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
-  const activeMarket = () => els.market.value;
-  const activeSymbol = () => markets[activeMarket()].find(x=>x.value===els.symbol.value);
+  const activeInstrument = () => instruments[els.symbol.value];
   const setStatus = (text, ready=false) => {
-    const node=els.status.querySelector('.status-copy');
-    if(node) node.textContent=text; else els.status.lastChild.textContent=' '+text;
+    els.status.lastChild.textContent=' '+text;
     els.status.classList.toggle('is-ready',ready);
   };
   const stop = () => { if(timer){clearInterval(timer);timer=null;} els.play.textContent='▶ Putar'; };
-  const resetOptions = () => {
-    const list=markets[activeMarket()];
-    els.symbol.replaceChildren(...list.map(item=>{const o=document.createElement('option');o.value=item.value;o.textContent=item.label;return o;}));
-    els.provider.textContent=activeMarket()==='crypto'?'Binance Spot':'OANDA';
-    els.providerNote.textContent=activeMarket()==='crypto'?'Data publik · OHLCV':'Mid-price · OHLC';
-    const item=activeSymbol();
-    els.symbolLabel.textContent=item?item.label:'—';
-    els.message.textContent=activeMarket()==='crypto'
-      ? 'Pilih pair crypto dan tanggal, lalu muat candle.'
-      : 'Forex menggunakan OANDA. Proxy server dan token OANDA harus dikonfigurasi terlebih dahulu.';
-    if(activeMarket()==='forex' && !window.FOREX_API_BASE) {
-      els.message.textContent='Forex dipilih. Konfigurasikan URL OANDA proxy pada forex-api-config.js setelah Worker dipasang.';
-    }
+  const updateInstrumentInfo = () => {
+    const item=activeInstrument();
+    if(!item)return;
+    els.symbolLabel.textContent=item.label;
+    els.provider.textContent=item.provider;
+    els.providerNote.textContent=item.market==='crypto'?'Data publik · OHLCV'
+      :item.market==='oanda'?'Mid-price · OHLC · OANDA API'
+      :'Referensi '+item.reference+' · candle menunggu API resmi';
+    els.message.textContent=item.market==='idr'
+      ? item.label+' sudah masuk daftar. Candle Bar Replay akan aktif setelah API resmi untuk pasangan ini dikonfigurasi. Harga FX_IDC tidak digunakan sebagai pengganti candle.'
+      : item.market==='oanda'
+        ? 'XAU/USD menggunakan OANDA. Proxy server dan kredensial OANDA harus dikonfigurasi terlebih dahulu.'
+        : 'Pilih timeframe dan tanggal, lalu muat candle Binance Spot.';
   };
   const render = () => {
     const visible = candles.slice(0, cursor + 1);
@@ -107,16 +101,16 @@
     if(!Array.isArray(rows)||!rows.length) throw new Error('Tidak ada candle crypto pada tanggal tersebut.');
     return rows.map(r=>({time:Math.floor(r[0]/1000),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4])}));
   };
-  const loadForex = async (symbol,interval,start) => {
+  const loadOanda = async (symbol,interval,start) => {
     const base=String(window.FOREX_API_BASE||'').replace(/\/$/,'');
-    if(!base) throw new Error('OANDA belum terhubung. Isi FOREX_API_BASE pada forex-api-config.js setelah memasang OANDA Worker. Jangan masukkan token ke file JavaScript.');
+    if(!base) throw new Error('OANDA belum terhubung. Isi FOREX_API_BASE setelah memasang OANDA Worker. Jangan masukkan token ke file JavaScript.');
     const url=new URL(base+'/candles');
     url.search=new URLSearchParams({instrument:symbol,granularity:oandaGranularity[interval],from:new Date(start).toISOString(),count:'1000'}).toString();
     const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
     const payload=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(payload.error||'OANDA proxy merespons HTTP '+response.status+'.');
     const rows=payload.candles||[];
-    if(!Array.isArray(rows)||!rows.length) throw new Error('OANDA tidak mengembalikan candle. Periksa instrumen dan izin akun.');
+    if(!Array.isArray(rows)||!rows.length) throw new Error('OANDA tidak mengembalikan candle. Periksa ketersediaan XAU_USD dan izin akun.');
     return rows.filter(c=>c.complete!==false && c.mid).map(c=>({
       time:Math.floor(new Date(c.time).getTime()/1000),
       open:Number(c.mid.o),high:Number(c.mid.h),low:Number(c.mid.l),close:Number(c.mid.c)
@@ -124,27 +118,32 @@
   };
   const load = async () => {
     stop();candles=[];cursor=-1;series.setData([]);render();
-    const market=activeMarket(),symbol=els.symbol.value,interval=els.interval.value;
+    const symbol=els.symbol.value,item=activeInstrument(),interval=els.interval.value;
+    if(!item){els.message.textContent='Instrumen tidak dikenal.';return;}
     const start=new Date(els.date.value+'T00:00:00+09:00').getTime();
     if(!els.date.value||!Number.isFinite(start)){els.message.textContent='Pilih tanggal mulai yang valid.';return;}
     if(start>Date.now()){els.message.textContent='Tanggal mulai tidak boleh di masa depan.';return;}
-    els.load.disabled=true;setStatus('Mengambil data…');els.message.textContent='Mengambil candle historis dari '+(market==='crypto'?'Binance':'OANDA')+'…';
-    const item=activeSymbol();
-    els.symbolLabel.textContent=item?item.label:symbol;
+    if(item.market==='idr'){
+      setStatus('API belum dikonfigurasi');
+      els.message.textContent=item.label+': belum ada endpoint candle resmi yang dikonfigurasi. FX_IDC hanya referensi dan tidak dapat dipakai sebagai feed replay.';
+      return;
+    }
+    els.load.disabled=true;setStatus('Mengambil data…');
+    els.message.textContent='Mengambil candle historis dari '+item.provider+'…';
+    els.symbolLabel.textContent=item.label;
     els.intervalLabel.textContent=intervals[interval];
     try{
-      candles=market==='crypto'?await loadCrypto(symbol,interval,start):await loadForex(symbol,interval,start);
+      candles=item.market==='crypto'?await loadCrypto(symbol,interval,start):await loadOanda(symbol,interval,start);
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       candles.sort((a,b)=>a.time-b.time);
       cursor=0;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
       render();setStatus('Data siap',true);
-      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+(market==='crypto'?'Binance Spot':'OANDA')+'. Putar untuk mulai.';
+      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+'. Putar untuk mulai.';
     }catch(error){candles=[];cursor=-1;render();setStatus('Gagal memuat');els.message.textContent=error.message+' Periksa konfigurasi lalu coba lagi.';}
     finally{els.load.disabled=false;}
   };
   initChart();
-  els.market.addEventListener('change',resetOptions);
-  els.symbol.addEventListener('change',()=>{const item=activeSymbol();els.symbolLabel.textContent=item?item.label:'—';});
+  els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;series.setData([]);render();updateInstrumentInfo();setStatus('Menunggu data');});
   els.load.addEventListener('click',load);
   els.play.addEventListener('click',play);
   els.back.addEventListener('click',()=>{stop();if(cursor>0){cursor--;render();}});
@@ -152,6 +151,6 @@
   els.range.addEventListener('input',()=>{stop();cursor=Number(els.range.value);render();});
   els.speed.addEventListener('change',()=>{if(timer){stop();play();}});
   window.addEventListener('beforeunload',stop);
-  resetOptions();
+  updateInstrumentInfo();
   load();
 })();
