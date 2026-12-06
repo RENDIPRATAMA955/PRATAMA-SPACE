@@ -183,6 +183,14 @@
     document.body.append(nav);
     document.body.classList.add('as-app');
 
+    // Safari iOS: cegah menu long-press native pada tautan navigasi.
+    // Menu ini mengambil alih gesture drag dan menampilkan opsi Buka di Tab Baru.
+    nav.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    nav.addEventListener('dragstart', (event) => event.preventDefault());
+
     const bubble = nav.querySelector('.as-glass-bubble');
     let tabs = Array.from(nav.querySelectorAll('.as-tab'));
     let activeTab = nav.querySelector('.as-tab.is-active') || tabs[0];
