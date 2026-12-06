@@ -82,9 +82,17 @@
       statusEl.lastChild.textContent = ' MEMUAT BI';
     }
     try {
-      const response = await fetch(BI_ENDPOINT, {
-        headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
-      });
+      let response;
+      try {
+        response = await fetch(BI_ENDPOINT, {
+          headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
+        });
+      } catch (_) {
+        // BI's legacy SOAP service may not expose browser CORS headers.
+        // This public-data proxy is only a transport fallback; the source remains BI.
+        const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(BI_ENDPOINT);
+        response = await fetch(proxyUrl, { cache: 'no-store' });
+      }
       if (!response.ok) throw new Error('BI HTTP ' + response.status);
       const xml = await response.text();
       const data = parseBI(xml);
