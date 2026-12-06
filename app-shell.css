@@ -349,3 +349,85 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
   -webkit-user-select: none !important;
   user-select: none !important;
 }
+
+
+/* ===== Liquid Lens: pembesaran dan riak cair di tepi bubble ===== */
+.as-tabbar .as-glass-bubble {
+  overflow: visible;
+  isolation: isolate;
+  border-radius: 19px;
+  transition:
+    opacity .2s ease,
+    transform .48s cubic-bezier(.22,1.35,.36,1),
+    width .32s cubic-bezier(.22,1.2,.36,1),
+    border-radius .24s ease,
+    filter .24s ease;
+}
+.as-tabbar .as-glass-bubble::before,
+.as-tabbar .as-glass-bubble::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -3px;
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(.88);
+}
+.as-tabbar .as-glass-bubble::before {
+  border: 1px solid rgba(207,242,255,.7);
+  box-shadow:
+    0 0 7px rgba(134,218,255,.5),
+    inset 0 0 8px rgba(195,237,255,.28);
+}
+.as-tabbar .as-glass-bubble::after {
+  inset: -7px;
+  border: 1px solid rgba(151,218,255,.36);
+  filter: blur(1.5px);
+}
+.as-tabbar .as-glass-bubble.is-pressed {
+  border-radius: 25px 16px 24px 17px;
+  filter: brightness(1.2) saturate(1.35);
+}
+.as-tabbar .as-glass-bubble.is-pressed::before {
+  opacity: 1;
+  animation: as-liquid-lens .62s cubic-bezier(.2,.8,.25,1) both;
+}
+.as-tabbar .as-glass-bubble.is-pressed::after {
+  opacity: 1;
+  animation: as-liquid-ripple .72s ease-out both;
+}
+.as-tabbar.is-dragging .as-glass-bubble {
+  border-radius: 23px 16px 22px 17px;
+  filter: brightness(1.18) saturate(1.42);
+}
+.as-tabbar.is-dragging .as-glass-bubble::before {
+  opacity: .95;
+  transform: scale(1.035,.92);
+  animation: as-liquid-edge 1.15s ease-in-out infinite alternate;
+}
+.as-tabbar.is-dragging .as-glass-bubble::after {
+  opacity: .72;
+  transform: scale(1.08,.96);
+  animation: as-liquid-edge 1.15s ease-in-out infinite alternate-reverse;
+}
+.as-tabbar.is-dragging .as-tab.is-active svg {
+  filter: drop-shadow(0 0 7px rgba(150,224,255,.7));
+  transform: translateY(-2px) scale(1.18);
+}
+@keyframes as-liquid-lens {
+  0% { transform: scale(.86); border-radius: 30% 70% 65% 35% / 55% 35% 65% 45%; }
+  55% { transform: scale(1.12); border-radius: 48% 52% 42% 58% / 42% 58% 42% 58%; }
+  100% { transform: scale(1); border-radius: inherit; }
+}
+@keyframes as-liquid-ripple {
+  0% { transform: scale(.82); opacity: .8; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+@keyframes as-liquid-edge {
+  0% { border-radius: 28% 72% 60% 40% / 55% 38% 62% 45%; }
+  100% { border-radius: 62% 38% 35% 65% / 38% 60% 40% 62%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .as-tabbar .as-glass-bubble::before,
+  .as-tabbar .as-glass-bubble::after { animation: none !important; }
+}
