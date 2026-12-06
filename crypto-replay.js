@@ -49,7 +49,7 @@
       :item.market==='oanda'?'Mid-price · OHLC · OANDA API'
       :'Historical cross-rate OHLC · Twelve Data';
     els.message.textContent=item.market==='idr'
-      ? item.label+' sudah masuk daftar. Candle Bar Replay akan aktif setelah API resmi untuk pasangan ini dikonfigurasi. Harga FX_IDC tidak digunakan sebagai pengganti candle.'
+      ? item.label+' memakai historical cross-rate OHLC dari Twelve Data. Pastikan Worker dan API key sudah dikonfigurasi. FX_IDC hanya referensi dan tidak dipakai sebagai feed candle.'
       : item.market==='oanda'
         ? 'XAU/USD menggunakan OANDA. Proxy server dan kredensial OANDA harus dikonfigurasi terlebih dahulu.'
         : 'Pilih timeframe dan tanggal, lalu muat candle Binance Spot.';
