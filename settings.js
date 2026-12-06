@@ -102,6 +102,8 @@
   function bindValues(){
     [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
+    if(soundToggle)soundToggle.checked=prefs.sound!==false;
+    if(soundVolume){soundVolume.value=String(prefs.soundVolume);refreshSoundVolume();}
   }
   window.addEventListener('storage',event=>{if(event.key===KEY){prefs=read();apply();bindValues();window.dispatchEvent(new CustomEvent('pratama-settings-change',{detail:{...prefs}}));}});
 })();
