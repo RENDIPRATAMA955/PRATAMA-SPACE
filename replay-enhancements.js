@@ -8,6 +8,10 @@
   const currency = () => replay()?.symbol==='USD_IDR'?'IDR':'USD';
   const money = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:currency(),maximumFractionDigits:currency()==='IDR'?0:2}).format(Number(n)||0);
   const qtyFmt = n => new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(Number(n)||0);
+  const lotFmt = n => new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}).format(Number(n)||0);
+  const contractSpecs = {BTCUSDT:{size:1,label:'1 lot = 1 BTC'},ETHUSDT:{size:1,label:'1 lot = 1 ETH'},XAU_USD:{size:100,label:'1 lot = 100 troy oz'},USD_IDR:{size:100000,label:'1 lot = 100.000 USD'}};
+  const contractSpec = () => contractSpecs[replay()?.symbol] || contractSpecs.BTCUSDT;
+  const positionUnits = p => Number(p.units ?? p.quantity ?? ((Number(p.lots)||0)*(Number(p.contractSize)||contractSpec().size)));
   const read = (key,fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; } catch (_) { return fallback; } };
   const write = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch (_) {} };
   const makeId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -31,13 +35,14 @@
       </div>
       <div class="paper-order">
         <div class="paper-side-switch"><button type="button" data-paper-side="BUY" class="is-selected">BUY / LONG</button><button type="button" data-paper-side="SELL">SELL / SHORT</button></div>
-        <label>Jumlah unit<input id="paperQuantity" type="number" min="0.00000001" step="any" value="0.01" inputmode="decimal"></label>
+        <label>Ukuran lot<input id="paperQuantity" type="number" min="0.01" step="0.01" value="0.01" inputmode="decimal"></label>
         <button type="button" class="replay-primary paper-submit" id="paperOpen" disabled>BUY / LONG</button>
+        <small class="paper-lot-spec" id="paperLotSpec">1 lot = 1 BTC</small>
         <p id="paperMessage" role="status">Mulai Replay untuk mengaktifkan transaksi simulasi.</p>
       </div>
-      <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
+      <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div class="paper-bulk-actions"><button type="button" id="paperCloseAll" class="paper-close-all" disabled>Close All</button><button type="button" id="paperCloseLong" disabled>Close Long</button><button type="button" id="paperCloseShort" disabled>Close Short</button><button type="button" id="paperCloseProfit" disabled>Close Profit</button><button type="button" id="paperCloseLoss" disabled>Close Loss</button></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
-      <p class="paper-footnote">Modal awal 10.000 USDT untuk BTC/ETH/XAU dan Rp100.000.000 untuk USDT/IDR. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
+      <p class="paper-footnote">Modal awal 10.000 USDT/USD untuk BTC, ETH, dan XAU; Rp100.000.000 untuk USD/IDR. Simulasi tanpa leverage dengan jaminan sebesar nilai notional. Biaya 0,10% saat buka dan 0,10% saat tutup. Kontrak virtual: BTC/ETH 1 lot = 1 koin, XAU/USD 1 lot = 100 troy oz, USD/IDR 1 lot = 100.000 USD. Data akun disimpan lokal di browser ini.</p>
     </section>`;
   const drawMarkup = `
     <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawingObjects" class="chart-tool">Hapus semua</button></div>
@@ -54,18 +59,36 @@
   function loadAccount() {
     currentAccountKey=stateKey();const initialBalance=replay().symbol==='USD_IDR'?100000000:10000;account=read(currentAccountKey,{balance:initialBalance,positions:[],history:[]});
     if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:initialBalance,positions:[],history:[]};
-    account.balance=Number(account.balance);account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(p.quantity));account.history=account.history.slice(0,100);saveAccount();
+    const defaultSize=contractSpec().size;
+    account.balance=Number(account.balance);
+    account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(Number(p.quantity??p.units))).map(p=>{
+      const size=Number(p.contractSize)||defaultSize,units=Number(p.units??p.quantity)||0;
+      return {...p,contractSize:size,units,quantity:units,lots:Number.isFinite(Number(p.lots))?Number(p.lots):units/size};
+    });
+    account.history=account.history.slice(0,100).map(h=>{
+      const size=Number(h.contractSize)||defaultSize,units=Number(h.units??h.quantity)||0;
+      return {...h,contractSize:size,units,quantity:units,lots:Number.isFinite(Number(h.lots))?Number(h.lots):units/size};
+    });
+    saveAccount();updateLotSpec();
   }
   function saveAccount(){write(currentAccountKey||stateKey(),account);}
   function currentPrice(){const c=replay()?.current;return c&&Number.isFinite(Number(c.close))?Number(c.close):null;}
   function isReplay(){return !!replay()?.replayMode&&currentPrice()!==null;}
-  function pnlFor(p,price){return(p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)*p.quantity;}
+  function pnlFor(p,price){const units=positionUnits(p);return(p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)*units;}
+  function updateLotSpec(){const el=$('paperLotSpec');if(el)el.textContent=contractSpec().label;}
   function renderAccount(){
     const price=currentPrice(),positions=account.positions,floating=positions.reduce((sum,p)=>sum+(price===null?0:pnlFor(p,price)),0),locked=positions.reduce((sum,p)=>sum+p.margin,0);
     $('paperBalance').textContent=money(account.balance);$('paperEquity').textContent=money(account.balance+locked+floating);
     $('paperFloating').textContent=(floating>=0?'+':'')+money(floating);$('paperFloating').classList.toggle('is-negative',floating<0);$('paperFloating').classList.toggle('is-positive',floating>0);
+    $('paperTopPnl').textContent=(floating>=0?'+':'')+money(floating);$('paperTopPnl').classList.toggle('is-negative',floating<0);$('paperTopPnl').classList.toggle('is-positive',floating>0);$('paperTopPositions').textContent=positions.length+' posisi terbuka';
     $('paperPositionCount').textContent=String(positions.length);$('paperOpenMeta').textContent=positions.length+' posisi';
     const enabled=isReplay();$('paperMode').textContent=enabled?'REPLAY AKTIF':'MENUNGGU REPLAY';$('paperMode').classList.toggle('is-ready',enabled);$('paperOpen').disabled=!enabled;$('paperOpen').textContent=selectedSide==='BUY'?'BUY / LONG':'SELL / SHORT';
+    const mark=price??0;
+    $('paperCloseAll').disabled=!enabled||!positions.length;
+    $('paperCloseLong').disabled=!enabled||!positions.some(p=>p.side==='BUY');
+    $('paperCloseShort').disabled=!enabled||!positions.some(p=>p.side==='SELL');
+    $('paperCloseProfit').disabled=!enabled||!positions.some(p=>pnlFor(p,mark)-p.entryFee-mark*positionUnits(p)*feeRate>0);
+    $('paperCloseLoss').disabled=!enabled||!positions.some(p=>pnlFor(p,mark)-p.entryFee-mark*positionUnits(p)*feeRate<0);
     if(!enabled)$('paperMessage').textContent='Transaksi aktif hanya saat mode Replay berjalan atau dijeda pada candle tertentu.';
     if(!positions.length)$('paperPositions').textContent='Belum ada posisi.';
     else{
@@ -73,7 +96,7 @@
       positions.slice().reverse().forEach(p=>{
         const row=document.createElement('div');row.className='paper-position-row';const current=price??p.entryPrice,pl=pnlFor(p,current);
         row.innerHTML='<div class="paper-position-main"><b></b><small></small></div><div class="paper-position-price"><b></b><small></small></div><div class="paper-position-pl"></div><button type="button" class="paper-close">Tutup</button>';
-        row.querySelector('.paper-position-main b').textContent=(p.side==='BUY'?'LONG':'SHORT')+' · '+qtyFmt(p.quantity);
+        row.querySelector('.paper-position-main b').textContent=(p.side==='BUY'?'LONG':'SHORT')+' · '+lotFmt(p.lots)+' lot';
         row.querySelector('.paper-position-main small').textContent=new Date(p.entryTime*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
         row.querySelector('.paper-position-price b').textContent=money(p.entryPrice);row.querySelector('.paper-position-price small').textContent='Harga masuk';
         row.querySelector('.paper-position-pl').textContent=(pl>=0?'+':'')+money(pl);row.querySelector('.paper-position-pl').classList.add(pl<0?'is-negative':'is-positive');
@@ -82,23 +105,43 @@
     }
     const history=$('paperHistory');
     if(!account.history.length)history.textContent='Belum ada transaksi selesai.';
-    else{history.innerHTML='';account.history.slice(0,8).forEach(h=>{const row=document.createElement('div');row.className='paper-history-row';const label=document.createElement('span');label.textContent=(h.side==='BUY'?'LONG':'SHORT')+' · '+qtyFmt(h.quantity)+' · '+new Date(h.closedAt*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});const result=document.createElement('b');result.textContent=(h.netPnl>=0?'+':'')+money(h.netPnl);result.className=h.netPnl<0?'is-negative':'is-positive';row.append(label,result);history.appendChild(row);});}
+    else{history.innerHTML='';account.history.slice(0,8).forEach(h=>{const row=document.createElement('div');row.className='paper-history-row';const label=document.createElement('span');label.textContent=(h.side==='BUY'?'LONG':'SHORT')+' · '+lotFmt(h.lots)+' lot · '+new Date(h.closedAt*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});const result=document.createElement('b');result.textContent=(h.netPnl>=0?'+':'')+money(h.netPnl);result.className=h.netPnl<0?'is-negative':'is-positive';row.append(label,result);history.appendChild(row);});}
   }
   function openPosition(){
     if(!isReplay()){$('paperMessage').textContent='Aktifkan mode Replay terlebih dahulu.';return;}
-    const quantity=Number($('paperQuantity').value),price=currentPrice();if(!Number.isFinite(quantity)||quantity<=0){$('paperMessage').textContent='Masukkan jumlah unit yang valid.';return;}
-    const margin=price*quantity,entryFee=margin*feeRate;if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
-    const c=replay().current;account.balance-=margin+entryFee;account.positions.push({id:makeId(),side:selectedSide,quantity,entryPrice:price,margin,entryFee,entryTime:c.time});saveAccount();renderAccount();
-    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' dibuka pada '+money(price)+'. Biaya masuk '+money(entryFee)+'.';
+    const lots=Number($('paperQuantity').value),price=currentPrice(),spec=contractSpec();
+    if(!Number.isFinite(lots)||lots<0.01){$('paperMessage').textContent='Masukkan ukuran minimal 0,01 lot.';return;}
+    const units=lots*spec.size,margin=price*units,entryFee=margin*feeRate;
+    if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
+    const c=replay().current;account.balance-=margin+entryFee;
+    account.positions.push({id:makeId(),side:selectedSide,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,margin,entryFee,entryTime:c.time});
+    saveAccount();renderAccount();
+    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' '+lotFmt(lots)+' lot dibuka pada '+money(price)+'. Biaya masuk '+money(entryFee)+'.';
   }
-  function closePosition(id){
+  function closePosition(id,silent=false){
+    if(!isReplay()){if(!silent)$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return false;}
+    const index=account.positions.findIndex(p=>p.id===id);if(index<0)return false;
+    const p=account.positions[index],price=currentPrice(),units=positionUnits(p),gross=pnlFor(p,price),exitFee=price*units*feeRate,netPnl=gross-p.entryFee-exitFee;
+    account.balance+=p.margin+gross-exitFee;
+    account.history.unshift({side:p.side,lots:p.lots,contractSize:p.contractSize,units,quantity:units,entryPrice:p.entryPrice,exitPrice:price,grossPnl:gross,entryFee:p.entryFee,exitFee,netPnl,openedAt:p.entryTime,closedAt:replay().current.time});
+    account.history=account.history.slice(0,100);account.positions.splice(index,1);
+    if(!silent){saveAccount();renderAccount();$('paperMessage').textContent='Posisi ditutup pada '+money(price)+'. Realisasi P/L bersih '+(netPnl>=0?'+':'')+money(netPnl)+'.';}
+    return true;
+  }
+  function closeFilteredPositions(filter,label,confirmAction=false){
     if(!isReplay()){$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return;}
-    const index=account.positions.findIndex(p=>p.id===id);if(index<0)return;const p=account.positions[index],price=currentPrice(),gross=pnlFor(p,price),exitFee=price*p.quantity*feeRate;
-    account.balance+=p.margin+gross-exitFee;account.history.unshift({side:p.side,quantity:p.quantity,entryPrice:p.entryPrice,exitPrice:price,grossPnl:gross,entryFee:p.entryFee,exitFee,netPnl:gross-p.entryFee-exitFee,openedAt:p.entryTime,closedAt:replay().current.time});
-    account.history=account.history.slice(0,100);account.positions.splice(index,1);saveAccount();renderAccount();$('paperMessage').textContent='Posisi ditutup pada '+money(price)+'. Realisasi P/L bersih '+(gross-p.entryFee-exitFee>=0?'+':'')+money(gross-p.entryFee-exitFee)+'.';
+    const price=currentPrice(),ids=account.positions.filter(p=>filter(p,pnlFor(p,price)-p.entryFee-price*positionUnits(p)*feeRate)).map(p=>p.id);
+    if(!ids.length){$('paperMessage').textContent='Tidak ada posisi yang memenuhi kriteria '+label+'.';return;}
+    if(confirmAction&&!window.confirm('Tutup '+ids.length+' posisi sekaligus?'))return;
+    ids.forEach(id=>closePosition(id,true));saveAccount();renderAccount();$('paperMessage').textContent=ids.length+' posisi berhasil ditutup: '+label+'.';
   }
   document.querySelectorAll('[data-paper-side]').forEach(btn=>btn.addEventListener('click',()=>{selectedSide=btn.dataset.paperSide;document.querySelectorAll('[data-paper-side]').forEach(b=>b.classList.toggle('is-selected',b===btn));renderAccount();}));
   $('paperOpen').addEventListener('click',openPosition);
+  $('paperCloseAll').addEventListener('click',()=>closeFilteredPositions(()=>true,'Close All',true));
+  $('paperCloseLong').addEventListener('click',()=>closeFilteredPositions(p=>p.side==='BUY','Close Long'));
+  $('paperCloseShort').addEventListener('click',()=>closeFilteredPositions(p=>p.side==='SELL','Close Short'));
+  $('paperCloseProfit').addEventListener('click',()=>closeFilteredPositions((p,net)=>net>0,'Close Profit'));
+  $('paperCloseLoss').addEventListener('click',()=>closeFilteredPositions((p,net)=>net<0,'Close Loss'));
   $('symbolSelect').addEventListener('change',()=>{loadAccount();renderAccount();});
   $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:replay().symbol==='USD_IDR'?100000000:10000,positions:[],history:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke saldo awal instrumen ini.';});
 
