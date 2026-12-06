@@ -24,6 +24,7 @@
   const drawingKey = () => 'ps-replay-drawings-v1:'+replay().symbol+':'+replay().interval;
   const sessionKey = 'ps-replay-session-v1';
   const feeRate = 0.001;
+  const virtualLeverage = 2000; // Fixed simulated leverage: 1:2000
   let account = {balance:10000,positions:[],history:[]};
   let selectedSide = 'BUY', activeDrawTool = '', drawings = [], draft = null;
   let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
@@ -43,6 +44,7 @@
       <div class="paper-order">
         <div class="paper-side-switch"><button type="button" data-paper-side="BUY" class="is-selected">BUY / LONG</button><button type="button" data-paper-side="SELL">SELL / SHORT</button></div>
         <label>Ukuran lot<input id="paperQuantity" type="number" min="0.01" step="0.01" value="0.01" inputmode="decimal"></label>
+        <label>Leverage<input type="text" value="1:2000" readonly aria-label="Leverage simulasi 1 banding 2000"></label>
         <label>Stop Loss (pips)<input id="paperSL" type="number" min="0" step="1" placeholder="Kosong = tanpa SL" inputmode="numeric"></label>
         <label>Take Profit (pips)<input id="paperTP" type="number" min="0" step="1" placeholder="Kosong = tanpa TP" inputmode="numeric"></label>
         <button type="button" class="replay-primary paper-submit" id="paperOpen" disabled>BUY / LONG</button>
@@ -52,7 +54,7 @@
       </div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div class="paper-bulk-actions"><button type="button" id="paperCloseAll" class="paper-close-all" disabled>Close All</button><button type="button" id="paperCloseLong" disabled>Close Long</button><button type="button" id="paperCloseShort" disabled>Close Short</button><button type="button" id="paperCloseProfit" disabled>Close Profit</button><button type="button" id="paperCloseLoss" disabled>Close Loss</button></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
-      <p class="paper-footnote">Modal awal 10.000 USDT/USD untuk BTC, ETH, dan XAU; Rp100.000.000 untuk USD/IDR. Simulasi tanpa leverage dengan jaminan sebesar nilai notional. Biaya 0,10% saat buka dan 0,10% saat tutup. Kontrak virtual: BTC/ETH 1 lot = 1 koin, XAU/USD 1 lot = 100 troy oz, USD/IDR 1 lot = 100.000 USD. Data akun disimpan lokal di browser ini.</p>
+      <p class="paper-footnote">Modal awal 10.000 USDT/USD untuk BTC, ETH, dan XAU; Rp100.000.000 untuk USD/IDR. Leverage virtual tetap 1:2000; margin = nilai notional ÷ 2000. Biaya 0,10% saat buka dan 0,10% saat tutup, dihitung dari nilai notional. Kontrak virtual: BTC/ETH 1 lot = 1 koin, XAU/USD 1 lot = 100 troy oz, USD/IDR 1 lot = 100.000 USD. Data akun disimpan lokal di browser ini.</p>
     </section>`;
   const drawMarkup = `
     <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawingObjects" class="chart-tool">Hapus semua</button></div>
@@ -152,15 +154,15 @@
     if(!isReplay()){$('paperMessage').textContent='Aktifkan mode Replay terlebih dahulu.';return;}
     const lots=Number($('paperQuantity').value),price=currentPrice(),spec=contractSpec();
     if(!Number.isFinite(lots)||lots<0.01){$('paperMessage').textContent='Masukkan ukuran minimal 0,01 lot.';return;}
-    const units=lots*spec.size,margin=price*units,entryFee=margin*feeRate;
+    const units=lots*spec.size,notional=price*units,margin=notional/virtualLeverage,entryFee=notional*feeRate;
     const slPips=$('paperSL').value===''?null:Number($('paperSL').value),tpPips=$('paperTP').value===''?null:Number($('paperTP').value);
     if((slPips!==null&&(!Number.isFinite(slPips)||slPips<=0))||(tpPips!==null&&(!Number.isFinite(tpPips)||tpPips<=0))){$('paperMessage').textContent='SL dan TP harus positif atau dikosongkan.';return;}
     const direction=selectedSide==='BUY'?1:-1,step=pipSize(),slPrice=slPips===null?null:price-direction*slPips*step,tpPrice=tpPips===null?null:price+direction*tpPips*step;
     if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
     const c=replay().current;account.balance-=margin+entryFee;
-    account.positions.push({id:makeId(),side:selectedSide,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,margin,entryFee,entryTime:c.time,slPips,tpPips,slPrice,tpPrice});
+    account.positions.push({id:makeId(),side:selectedSide,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,notional,leverage:virtualLeverage,margin,entryFee,entryTime:c.time,slPips,tpPips,slPrice,tpPrice});
     saveAccount();renderAccount();
-    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' '+lotFmt(lots)+' lot dibuka pada '+money(price)+'. Biaya masuk '+money(entryFee)+'.';
+    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' '+lotFmt(lots)+' lot dibuka pada '+money(price)+'. Margin '+money(margin)+' (leverage 1:2000). Biaya masuk '+money(entryFee)+'.';
   }
   function closePosition(id,silent=false,executionPrice=null,reason='MANUAL'){
     if(!isReplay()){if(!silent)$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return false;}
