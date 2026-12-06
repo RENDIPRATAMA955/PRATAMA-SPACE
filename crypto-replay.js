@@ -22,14 +22,9 @@
       {value:'ETHUSDT',label:'ETH/USDT'}
     ],
     forex: [
-      {value:'USD_JPY',label:'USD/JPY'},
-      {value:'EUR_USD',label:'EUR/USD'},
-      {value:'GBP_USD',label:'GBP/USD'},
-      {value:'AUD_USD',label:'AUD/USD'},
-      {value:'USD_CAD',label:'USD/CAD'},
       {value:'XAU_USD',label:'XAU/USD · Gold'},
-      {value:'JPY_IDR',label:'JPY/IDR · jika tersedia di akun'},
-      {value:'USD_IDR',label:'USD/IDR · jika tersedia di akun'}
+      {value:'USD_IDR',label:'USD/IDR'},
+      {value:'JPY_IDR',label:'JPY/IDR'}
     ]
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
