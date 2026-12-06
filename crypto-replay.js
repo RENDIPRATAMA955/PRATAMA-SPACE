@@ -265,7 +265,20 @@
     render();chart.timeScale().setVisibleLogicalRange({from:Math.max(0,cursor-100),to:Math.min(candles.length-1,cursor+30)});
     els.message.textContent='Replay dimulai dari '+new Date(candles[cursor].time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST. '+replayStartIndex+' candle sebelumnya tersedia sebagai konteks analisis.';
   };
-  startMode?.addEventListener('change',()=>{if(startMode.value==='chart')els.message.textContent='Tekan “Pilih candle di chart”, lalu ketuk candle yang ingin dijadikan titik mulai.';});
+  const timeField=document.getElementById('replayTimeField');
+  const barsField=document.getElementById('replayBarsField');
+  const startSummary=document.getElementById('replayStartSummary');
+  const syncStartOptions=()=>{
+    const mode=startMode?.value||'date';
+    if(timeField)timeField.hidden=mode!=='datetime';
+    if(barsField)barsField.hidden=mode!=='bars';
+    if(pickStartButton)pickStartButton.hidden=mode!=='chart';
+    const labels={date:'Mengikuti tanggal yang dipilih',datetime:'Tanggal dan jam tertentu (JST)',chart:'Memilih candle langsung dari chart',bars:'Mundur dari candle terakhir',first:'Mulai dari candle pertama tersedia',last:'Mulai dari candle terakhir tersedia'};
+    if(startSummary)startSummary.textContent=labels[mode]||labels.date;
+    if(mode==='chart')els.message.textContent='Pilih candle di chart untuk menentukan titik mulai.';
+  };
+  startMode?.addEventListener('change',syncStartOptions);
+  syncStartOptions();
   pickStartButton?.addEventListener('click',()=>{
     if(!candles.length){els.message.textContent='Muat data candle terlebih dahulu.';return;}
     pickingReplayStart=true;startMode.value='chart';pickStartButton.classList.add('is-active');
