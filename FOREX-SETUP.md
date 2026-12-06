@@ -1,8 +1,18 @@
-# Mengaktifkan Forex OANDA di Market Bar Replay
+# Sumber data Market Bar Replay
 
-Website utama tetap statis di GitHub Pages. Karena token OANDA adalah rahasia, data forex diambil lewat Cloudflare Worker sebagai proxy.
+Daftar instrumen di halaman Replay disatukan dalam satu pilihan. Setiap instrumen harus memakai feed candle yang sesuai; harga referensi dari satu penyedia tidak boleh dicampur dengan OHLC dari penyedia lain.
 
-## 1. Buat Worker
+## Instrumen dan sumber
+
+| Instrumen | Sumber candle | Catatan |
+|---|---|---|
+| BTC/USDT | Binance Spot | Aktif tanpa konfigurasi tambahan |
+| ETH/USDT | Binance Spot | Aktif tanpa konfigurasi tambahan |
+| XAU/USD | OANDA | Memerlukan Cloudflare Worker dan akses API OANDA |
+| USD/IDR | API resmi terpisah | FX_IDC hanya referensi tampilan; endpoint candle belum dikonfigurasi |
+| JPY/IDR | API resmi terpisah | FX_IDC hanya referensi tampilan; endpoint candle belum dikonfigurasi |
+
+## Mengaktifkan OANDA untuk XAU/USD
 
 1. Buat Cloudflare Worker baru.
 2. Salin isi `oanda-worker.js` ke editor Worker dan deploy.
@@ -12,22 +22,26 @@ Website utama tetap statis di GitHub Pages. Karena token OANDA adalah rahasia, d
 
 Jangan pernah menaruh token atau account ID di `crypto-replay.js`, `forex-api-config.js`, HTML, atau repository publik.
 
-## 2. Sambungkan website
-
 Edit `forex-api-config.js` dan isi:
 
 ```js
 window.FOREX_API_BASE = 'https://NAMA-WORKER.NAMA-AKUN.workers.dev';
 ```
 
-Gunakan URL Worker tanpa akhiran slash. Commit perubahan tersebut ke GitHub.
+Gunakan URL Worker tanpa akhiran slash. Worker ini hanya mengizinkan instrumen `XAU_USD`; pasangan IDR sengaja tidak diteruskan ke OANDA.
 
-## 3. Instrumen dan timeframe
+## USD/IDR dan JPY/IDR
 
-UI hanya menyediakan tiga instrumen Forex: XAU/USD, USD/IDR, dan JPY/IDR. OANDA hanya akan mengembalikan data untuk instrumen yang tersedia pada akun/server yang digunakan. Pilihan timeframe: M1, M5, M15, M30, H1, H4, dan D.
+Kedua pasangan tetap tersedia di dropdown, tetapi pemuatan candle dinonaktifkan sampai penyedia API resmi dan hak penggunaan datanya untuk website publik dipastikan. FX_IDC adalah sumber referensi di TradingView, bukan endpoint candle yang digunakan aplikasi. Jangan melakukan scraping TradingView atau mengganti candle replay dengan harga referensi.
 
-## 4. Catatan OANDA Japan
+Sebelum mengaktifkan feed IDR, validasi simbol pasangan secara langsung di katalog penyedia, interval historis, batas request, dan lisensi display publik.
 
-OANDA Japan menyatakan REST API v20 memerlukan syarat akun tertentu, termasuk Gold status, Pro Course, dan saldo akun NY server minimal ¥250.000. Periksa kelayakan akun sebelum mengandalkan REST API. Untuk uji awal, gunakan akun demo dan token practice bila tersedia. Lihat [ketentuan resmi OANDA Japan](https://www.oanda.jp/platform/api).
+## Timeframe dan format
 
-Forex belum aktif sampai Worker dipasang dan URL Worker diisi. Crypto Binance tetap dapat digunakan tanpa konfigurasi tambahan.
+Pilihan timeframe UI: 1m, 5m, 15m, 30m, 1h, 4h, dan 1d. Data candle yang masuk ke chart harus dinormalisasi menjadi timestamp Unix UTC dalam detik serta nilai numerik OHLC.
+
+## Catatan OANDA Japan
+
+OANDA Japan menyatakan REST API v20 memerlukan syarat akun tertentu. Periksa kelayakan akun dan ketersediaan instrumen XAU/USD pada akun/server sebelum mengandalkan API. Lihat [ketentuan resmi OANDA Japan](https://www.oanda.jp/platform/api).
+
+Crypto Binance tetap dapat digunakan tanpa konfigurasi tambahan.
