@@ -47,3 +47,20 @@
 :root[data-app-theme="light"] .financial-replay-content .crypto-home-tags span{color:#36516e;background:#fff;border-color:#d4dfeb}
 @media(max-width:760px){.financial-replay-content{grid-template-columns:1fr;gap:18px;padding:15px}.financial-replay-card .terminal-preview{min-height:260px}.financial-replay-content .crypto-home-copy{padding:0 2px}.financial-replay-content .crypto-home-copy h3{font-size:1.35rem}.terminal-instrument strong{font-size:12px}.terminal-price strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.terminal-live i,.terminal-candles .candle{animation:none!important}.financial-replay-content .crypto-home-button{transition:none}}
+
+
+/* Let the Market Bar Replay hero span the laptop viewport, beyond the narrow page column. */
+@media(min-width:761px){
+ .financial-replay-card{
+  width:min(1360px,calc(100vw - 64px));
+  max-width:none;
+  margin-left:50%;
+  transform:translateX(-50%);
+ }
+ .financial-replay-content{
+  grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);
+  min-height:390px;
+  padding:clamp(26px,3vw,44px);
+ }
+ .financial-replay-card .terminal-preview{min-height:330px}
+}
