@@ -40,7 +40,7 @@
     }
   } catch (_) { savedReplaySession=null; }
 
-  let candles = [], cursor = -1, replayMode = false, liveQuote = null, timer = null, chart, series, scaleMode = 'normal';
+  let candles = [], cursor = -1, replayStartIndex = 0, replayMode = false, liveQuote = null, timer = null, chart, series, scaleMode = 'normal';
   const indicatorSeries = {};
   const drawings = [];
   let drawingMode = false, crosshairEnabled = true;
@@ -80,7 +80,7 @@
     els.time.textContent=new Date(c.time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST';
     els.progress.textContent=replayMode?'Candle '+(cursor+1)+' dari '+candles.length:'Tampilan market terbaru · bukan mode replay';
     if(replayMode) {
-      els.range.value=String(cursor);
+      els.range.value=String(cursor);els.back.disabled=cursor<=replayStartIndex;
       const logical=chart.timeScale().getVisibleLogicalRange();
       if(logical && cursor>logical.to-5) chart.timeScale().setVisibleLogicalRange({from:Math.max(0,cursor-75),to:cursor+10});
     }
@@ -94,7 +94,7 @@
     if(!candles.length){els.message.textContent='Muat data candle terlebih dahulu.';return;}
     if(!replayMode){els.message.textContent='Tekan Mulai Replay untuk masuk ke mode replay.';return;}
     if(timer){stop();return;}
-    if(cursor>=candles.length-1) cursor=-1;
+    if(cursor>=candles.length-1) cursor=replayStartIndex-1;
     els.play.textContent='Ⅱ Jeda';
     timer=setInterval(step,Number(els.speed.value));
   };
@@ -128,9 +128,11 @@
     document.querySelector('[data-indicator="'+key+'"]')?.classList.toggle('is-active',!!enabled);
   };
   const clearDrawings=()=>{while(drawings.length)series.removePriceLine(drawings.pop());};
-  const loadCrypto = async (item,interval,start) => {
+  const loadCrypto = async (item,interval,start,endTime,limit=1000) => {
     const url=new URL(item.api+'/klines');
-    url.search=new URLSearchParams({symbol:item.pair,interval,startTime:String(start),limit:'1000'}).toString();
+    const params={symbol:item.pair,interval,startTime:String(start),limit:String(limit)};
+    if(Number.isFinite(endTime))params.endTime=String(endTime);
+    url.search=new URLSearchParams(params).toString();
     const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
     if(!response.ok) throw new Error(response.status===400?item.label+' ('+item.pair+') tidak tersedia di '+item.provider+'.'
       :response.status===451?'Binance memblokir akses dari wilayah ini (HTTP 451).'
@@ -188,24 +190,36 @@
     if(!item){els.message.textContent='Instrumen tidak dikenal.';return;}
     const selectedStart=new Date(els.date.value+'T00:00:00+09:00').getTime();
     const intervalMs=({'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'4h':14400000,'1d':86400000})[interval];
-    const start=Math.max(selectedStart,Date.now()-intervalMs*999);
-    if(!els.date.value||!Number.isFinite(start)){els.message.textContent='Pilih tanggal mulai yang valid.';return;}
-    if(start>Date.now()){els.message.textContent='Tanggal mulai tidak boleh di masa depan.';return;}
+    const historyBars=200;
+    const historyStart=selectedStart-historyBars*intervalMs;
+    if(!els.date.value||!Number.isFinite(historyStart)){els.message.textContent='Pilih tanggal mulai yang valid.';return;}
+    if(selectedStart>Date.now()){els.message.textContent='Tanggal mulai tidak boleh di masa depan.';return;}
     els.load.disabled=true;setStatus('Mengambil data…');
     els.message.textContent='Mengambil candle historis dari '+item.provider+'…';
     els.symbolLabel.textContent=item.label;
     els.intervalLabel.textContent=intervals[interval];
     try{
-      candles=item.market==='crypto'?await loadCrypto(item,interval,start):item.market==='idr'?await loadIdr(symbol,interval,start):await loadOanda(symbol,interval,start);
+      if(item.market==='crypto'){
+        const [history,forward]=await Promise.all([
+          loadCrypto(item,interval,historyStart,selectedStart-1,historyBars),
+          loadCrypto(item,interval,selectedStart,undefined,1000)
+        ]);
+        candles=history.concat(forward);
+      }else{
+        candles=item.market==='idr'?await loadIdr(symbol,interval,historyStart):await loadOanda(symbol,interval,historyStart);
+      }
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
-      candles.sort((a,b)=>a.time-b.time);
+      const unique=new Map();candles.forEach(c=>unique.set(c.time,c));candles=Array.from(unique.values()).sort((a,b)=>a.time-b.time);
+      replayStartIndex=candles.findIndex(c=>c.time*1000>=selectedStart);
+      if(replayStartIndex<0)throw new Error('Tidak ada candle pada atau setelah tanggal replay yang dipilih.');
       liveQuote=null;
       if(item.market==='crypto') { try { liveQuote=await loadCryptoQuote(item); } catch (_) { liveQuote=null; } }
-      els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
+      els.range.min=String(replayStartIndex);els.range.max=String(candles.length-1);els.range.value=String(replayStartIndex);
       const resume = savedReplaySession && savedReplaySession.symbol===symbol && savedReplaySession.interval===interval && savedReplaySession.date===els.date.value && savedReplaySession.replayMode && Number.isInteger(savedReplaySession.cursor);
       replayMode=!!resume;cursor=resume?Math.max(0,Math.min(candles.length-1,savedReplaySession.cursor)):-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
-      els.enterReplay.disabled=!!resume;els.returnLive.disabled=!resume;els.play.disabled=!resume;els.back.disabled=!resume;els.next.disabled=!resume;els.range.disabled=!resume;
-      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+'. Chart menampilkan candle terbaru yang tersedia. Tekan Mulai Replay untuk memutar ulang dari candle pertama.';
+      els.enterReplay.disabled=!!resume;els.returnLive.disabled=!resume;els.play.disabled=!resume;els.back.disabled=!resume||cursor<=replayStartIndex;els.next.disabled=!resume;els.range.disabled=!resume;
+      const historyLoaded=replayStartIndex;
+      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+', termasuk '+historyLoaded+' candle historis sebelum tanggal replay. Chart menampilkan seluruh konteks historis. Tekan Mulai Replay untuk mulai tepat dari '+els.date.value+'.';
     }catch(error){candles=[];cursor=-1;replayMode=false;render();setStatus('Gagal memuat');els.message.textContent=error.message+' Periksa konfigurasi lalu coba lagi.';}
     finally{els.load.disabled=false;}
   };
@@ -222,7 +236,7 @@
   };
   els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;replayMode=false;series.setData([]);render();updateInstrumentInfo();setStatus('Memuat market…');load();});
   els.load.addEventListener('click',load);
-  const enterReplay=()=>{if(!candles.length)return;stop();replayMode=true;cursor=0;els.enterReplay.disabled=true;els.returnLive.disabled=false;els.play.disabled=false;els.back.disabled=false;els.next.disabled=false;els.range.disabled=false;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';render();chart.timeScale().fitContent();els.message.textContent='Mode Replay aktif. Gunakan Putar, +1/−1, atau slider untuk mengontrol candle.';};
+  const enterReplay=()=>{if(!candles.length)return;stop();replayMode=true;cursor=replayStartIndex;els.enterReplay.disabled=true;els.returnLive.disabled=false;els.play.disabled=false;els.back.disabled=cursor<=replayStartIndex;els.next.disabled=false;els.range.disabled=false;els.range.min=String(replayStartIndex);els.range.max=String(candles.length-1);els.range.value=String(cursor);render();chart.timeScale().fitContent();els.message.textContent='Mode Replay aktif dari tanggal yang dipilih. '+replayStartIndex+' candle sebelumnya tetap menjadi konteks analisis teknikal.';};
   els.enterReplay?.addEventListener('click',enterReplay);
   els.returnLive?.addEventListener('click',()=>{stop();replayMode=false;cursor=-1;render();els.enterReplay.disabled=false;els.returnLive.disabled=true;els.play.disabled=true;els.back.disabled=true;els.next.disabled=true;els.range.disabled=true;chart.timeScale().fitContent();els.message.textContent='Kembali ke tampilan market terbaru. Tekan Mulai Replay untuk memulai sesi replay.';});
   document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.addEventListener('click',()=>applyScale(btn.dataset.scaleMode)));
@@ -280,9 +294,9 @@
   const autoBtn=document.getElementById('autoScale');
   if(autoBtn) autoBtn.addEventListener('click',()=>{chart.priceScale('right').applyOptions({autoScale:true});});
   els.play.addEventListener('click',play);
-  els.back.addEventListener('click',()=>{if(!replayMode)return;stop();if(cursor>0){cursor--;render();}});
+  els.back.addEventListener('click',()=>{if(!replayMode)return;stop();if(cursor>replayStartIndex){cursor--;render();}});
   els.next.addEventListener('click',()=>{if(!replayMode)return;stop();step();});
-  els.range.addEventListener('input',()=>{if(!replayMode)return;stop();cursor=Number(els.range.value);render();});
+  els.range.addEventListener('input',()=>{if(!replayMode)return;stop();cursor=Math.max(replayStartIndex,Number(els.range.value));render();});
   els.speed.addEventListener('change',()=>{if(timer){stop();play();}});
   window.addEventListener('beforeunload',stop);
   updateInstrumentInfo();
