@@ -13,8 +13,9 @@
   const contractSpec = () => contractSpecs[replay()?.symbol] || contractSpecs.BTCUSDT;
   const pipSizes = {BTCUSDT:1,ETHUSDT:0.1,XAU_USD:0.01,USD_IDR:1};
   const pipSize = () => pipSizes[replay()?.symbol] || 0.0001;
+  const pipStep = () => pipSize()*10; // Correct the previous 10x pip overcount to HFM-style displayed pip distance.
   const pipValuePerLot = p => 10 * (replay()?.symbol==='USD_IDR' ? Number(p.entryPrice)||1 : 1);
-  const pipsFor = (p,price) => ((p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)/pipSize());
+  const pipsFor = (p,price) => ((p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)/pipStep());
   const pipMoney = (p,price) => pipsFor(p,price)*pipValuePerLot(p)*Number(p.lots||0);
   const positionUnits = p => Number(p.units ?? p.quantity ?? ((Number(p.lots)||0)*(Number(p.contractSize)||contractSpec().size)));
   const read = (key,fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; } catch (_) { return fallback; } };
@@ -79,7 +80,7 @@
     account.balance=Number(account.balance);
     account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(Number(p.quantity??p.units))).map(p=>{
       const size=Number(p.contractSize)||defaultSize,units=Number(p.units??p.quantity)||0;
-      return {...p,contractSize:size,units,quantity:units,lots:Number.isFinite(Number(p.lots))?Number(p.lots):units/size};
+      const direction=p.side==='BUY'?1:-1,entry=Number(p.entryPrice);return {...p,contractSize:size,units,quantity:units,lots:Number.isFinite(Number(p.lots))?Number(p.lots):units/size,slPrice:p.slPips==null?null:entry-direction*Number(p.slPips)*pipStep(),tpPrice:p.tpPips==null?null:entry+direction*Number(p.tpPips)*pipStep()};
     });
     account.history=account.history.slice(0,100).map(h=>{
       const size=Number(h.contractSize)||defaultSize,units=Number(h.units??h.quantity)||0;
@@ -119,7 +120,7 @@
     });
     account.pendingOrders.forEach(o=>{
       const direction=o.side==='BUY'?1:-1;
-      [[o.slPips===null?null:o.limitPrice-direction*Number(o.slPips)*pipSize(),stopPriceLines,'SL','#ef647d'],[o.tpPips===null?null:o.limitPrice+direction*Number(o.tpPips)*pipSize(),targetPriceLines,'TP','#26c99a']].forEach(item=>{
+      [[o.slPips===null?null:o.limitPrice-direction*Number(o.slPips)*pipStep(),stopPriceLines,'SL','#ef647d'],[o.tpPips===null?null:o.limitPrice+direction*Number(o.tpPips)*pipSize(),targetPriceLines,'TP','#26c99a']].forEach(item=>{
         const level=item[0],map=item[1],label=item[2],tint=item[3];
         if(!Number.isFinite(Number(level))||Number(level)<=0){const old=map.get(o.id);if(old){series.removePriceLine(old);map.delete(o.id);}return;}
         const opts={price:Number(level),color:tint,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:label+' · '+(o.side==='BUY'?'BUY LIMIT':'SELL LIMIT')};
@@ -190,7 +191,7 @@
   function executePosition(order,price,entryTime){
     const spec=contractSpec(),lots=Number(order.lots),units=lots*spec.size,notional=price*units,margin=notional/virtualLeverage,entryFee=notional*feeRate;
     if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee)return false;
-    const direction=order.side==='BUY'?1:-1,step=pipSize(),slPips=order.slPips??null,tpPips=order.tpPips??null;
+    const direction=order.side==='BUY'?1:-1,step=pipStep(),slPips=order.slPips??null,tpPips=order.tpPips??null;
     const slPrice=slPips===null?null:price-direction*slPips*step,tpPrice=tpPips===null?null:price+direction*tpPips*step;
     account.balance-=margin+entryFee;
     account.positions.push({id:makeId(),side:order.side,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,notional,leverage:virtualLeverage,margin,entryFee,entryTime,slPips,tpPips,slPrice,tpPrice});
