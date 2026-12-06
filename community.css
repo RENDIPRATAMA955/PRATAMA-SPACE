@@ -37,3 +37,14 @@
 .community-search-results{display:grid;gap:8px}.community-search-result{padding:9px;border:1px solid rgba(190,211,255,.14);border-radius:13px;text-decoration:none;color:inherit}
 .profile-editor{margin-top:18px}.profile-edit-form{display:grid;gap:4px}.profile-edit-form input[type=file]{color:#9ba9c4;font-size:.75rem}.profile-status{min-height:1.2em;color:#8fcfff;font-size:.75rem}
 @media(max-width:560px){.community-shell{padding-top:88px}.community-account{align-items:flex-start}.profile-stats{gap:6px}.profile-stat{padding:10px}.profile-hero{align-items:flex-start}.profile-photo{width:76px;height:76px}}
+
+/* Pratinjau tamu: komentar teratas jelas, sisanya blur + ajakan login (tanpa data asli di bawah blur) */
+.community-locked-feed{position:relative;margin-top:14px;min-height:200px}
+.community-locked-ghosts{display:grid;gap:12px;filter:blur(7px);opacity:.75;pointer-events:none;user-select:none}
+.community-ghost{display:grid;gap:10px;padding:16px}
+.ghost-line{display:block;height:10px;border-radius:6px;background:rgba(160,185,235,.35)}
+.ghost-line.w40{width:40%}.ghost-line.w70{width:70%}.ghost-line.w100{width:100%}
+.community-locked-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.community-locked-cta p{margin:0;max-width:300px;font-size:.92rem;line-height:1.5}
+.community-locked-login{padding:12px 20px;border:0;border-radius:14px;background:#fff;color:#1b2540;font:inherit;font-weight:700;cursor:pointer}
+:root[data-app-theme="light"] .community-locked-login{background:#17243a;color:#fff}

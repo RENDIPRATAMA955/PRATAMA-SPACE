@@ -13,17 +13,28 @@
     document.querySelectorAll('[data-community-status]').forEach(el => el.textContent = 'Supabase belum siap. Periksa konfigurasi koneksi.');
     return;
   }
-  const db = window.supabase.createClient(config.url, config.anonKey);
+  // Klien Supabase dipakai bersama dengan auth-gate.js (diisi di start()); cadangan: buat sendiri.
+  let db = null;
   let session = null, me = null;
   const pendingCommentKeys = new Set();
   let commentLoadVersion = 0;
 
   const signIn = async () => {
+    const shared = window.PratamaAuth;
+    if (shared && shared.signIn) {
+      const sharedError = await shared.signIn();
+      if (sharedError) alert('Login Google gagal: ' + sharedError.message);
+      return;
+    }
     const next = location.origin + location.pathname.replace(/[^/]*$/, 'index.html') + '?welcome=login';
     const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: next, queryParams: { prompt: 'select_account' } } });
     if (error) alert('Login Google gagal: ' + error.message);
   };
-  const signOut = async () => { const { error } = await db.auth.signOut(); if (error) alert(error.message); else location.href = 'index.html?welcome=logout'; };
+  const signOut = async () => {
+    const shared = window.PratamaAuth;
+    if (shared && shared.signOut) { const sharedError = await shared.signOut(); if (sharedError) alert(sharedError.message); return; }
+    const { error } = await db.auth.signOut(); if (error) alert(error.message); else location.href = 'index.html?welcome=logout';
+  };
   const profileLink = (p) => 'profil.html?u=' + encodeURIComponent(p.username);
   const avatar = (p, size = '') => {
     const wrap = document.createElement('span'); wrap.className = 'community-avatar ' + size;
@@ -40,15 +51,52 @@
     copy.append(name, username); a.append(copy); return a;
   };
 
+  // Tamu: hanya beberapa komentar teratas yang jelas; sisanya blur dengan ajakan login (tanpa data asli di bawah blur).
+  async function loadGuestPreview(feed, requestVersion) {
+    const { data, error } = await db.rpc('community_preview', { max_items: 3 });
+    if (requestVersion !== commentLoadVersion) return;
+    feed.replaceChildren();
+    if (!error) {
+      (data || []).forEach(row => {
+        const card = document.createElement('article'); card.className = 'community-comment';
+        const head = document.createElement('div'); head.className = 'community-comment-head';
+        const author = document.createElement('span'); author.className = 'community-author';
+        author.append(avatar(row));
+        const copy = document.createElement('span'); copy.className = 'community-author-copy';
+        const name = document.createElement('strong'); name.textContent = row.display_name || 'Pengguna';
+        const username = document.createElement('small'); username.textContent = '@' + (row.username || 'user');
+        copy.append(name, username); author.append(copy);
+        const time = document.createElement('time'); time.textContent = dateLabel(row.created_at);
+        head.append(author, time);
+        const body = document.createElement('p'); body.className = 'community-comment-body'; body.textContent = row.content;
+        card.append(head, body); feed.append(card);
+      });
+    }
+    const locked = document.createElement('div'); locked.className = 'community-locked-feed';
+    const ghosts = document.createElement('div'); ghosts.className = 'community-locked-ghosts'; ghosts.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 3; i++) {
+      const ghost = document.createElement('div'); ghost.className = 'community-comment community-ghost';
+      ghost.innerHTML = '<span class="ghost-line w40"></span><span class="ghost-line w100"></span><span class="ghost-line w70"></span>';
+      ghosts.append(ghost);
+    }
+    const cta = document.createElement('div'); cta.className = 'community-locked-cta';
+    const text = document.createElement('p'); text.textContent = 'Masuk dengan Google untuk membaca percakapan lengkap dan ikut berkomentar.';
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'community-locked-login'; button.textContent = 'Masuk dengan Google';
+    button.addEventListener('click', signIn);
+    cta.append(text, button); locked.append(ghosts, cta); feed.append(locked);
+  }
+
   async function loadComments() {
     const feed = $('communityFeed'); if (!feed) return;
     const requestVersion = ++commentLoadVersion;
+    if (!session) { await loadGuestPreview(feed, requestVersion); return; }
     const { data, error } = await db.from('community_comments')
       .select('id,author_id,parent_id,content,created_at,profiles(id,username,display_name,avatar_url)')
       .order('created_at', { ascending: true }).limit(300);
     // Abaikan hasil permintaan lama agar pemuatan yang tumpang tindih tidak menimpa tampilan terbaru.
     if (requestVersion !== commentLoadVersion) return;
     if (error) { feed.textContent = 'Komentar belum dapat dimuat. Jalankan SQL setup komunitas di Supabase.'; return; }
+    feed.replaceChildren(); // kosongkan dulu supaya muat ulang tidak menggandakan komentar
     const uniqueRows = Array.from(new Map((data || []).map(row => [row.id, row])).values());
     const rows = uniqueRows, roots = rows.filter(row => !row.parent_id), replies = new Map();
     rows.filter(row => row.parent_id).forEach(row => { if (!replies.has(row.parent_id)) replies.set(row.parent_id, []); replies.get(row.parent_id).push(row); });
@@ -260,6 +308,8 @@
   mountHomeAccountAction();
 
   async function start() {
+    db = window.PratamaAuth ? await window.PratamaAuth.ready : null;
+    if (!db) db = window.supabase.createClient(config.url, config.anonKey);
     const { data } = await db.auth.getSession(); session = data.session;
     me = await loadMyProfile();
     window.dispatchEvent(new CustomEvent('community-auth-ready', { detail: { profile: me, user: session && session.user ? session.user : null, authEvent: 'INITIAL_SESSION' } }));

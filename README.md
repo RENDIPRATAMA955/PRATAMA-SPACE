@@ -18,6 +18,8 @@ PRATAMA SPACE dibuat seperti aplikasi: ada **tab bawah** yang selalu tampil dan 
 | **Komunitas** | `guestbook.html` | Diskusi publik: komentar dan balasan. Pengunjung dapat membaca; login Google diperlukan untuk menulis. |
 | **Profil** | `profil.html` | Profil publik, ID permanen, username unik, edit nama/foto/bio, dan pencarian pengguna. |
 
+Belajar, Workspace, dan Profil memerlukan **login Google**; tanpa login tampil blur dengan ajakan masuk, dan data tersinkron ke akun setelah login (lihat `SUPABASE_SETUP.md`).
+
 Dashboard membaca data yang sama dengan Flashcards dan Workspace (disimpan di browser), jadi progres langsung terlihat di Beranda. Tanpa login: data tersimpan per perangkat.
 
 Jalan pintas yang tersedia: `flashcards.html#kuis`, `flashcards.html#belajar`, `workspace.html#timer`, `workspace.html#catatan`.
