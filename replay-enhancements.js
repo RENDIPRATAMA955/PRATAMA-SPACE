@@ -332,7 +332,11 @@
     },true);
     const finish=e=>{
       if(!dragState|| (e.pointerId!=null&&e.pointerId!==dragState.pointerId))return;
-      if(dragState.mode==='create'&&draft){drawings.push(draft);selectedDrawing=draft;draft=null;}
+      if(dragState.mode==='create'&&draft){
+        /* Satu gambar per pilihan alat: setelah selesai kembali ke mode pilih (kursor). Tap tanpa tarik dibatalkan dan alat tetap aktif. */
+        if(draft.a.time!==draft.b.time||draft.a.price!==draft.b.price){drawings.push(draft);selectedDrawing=draft;releaseDrawTool();}
+        draft=null;
+      }
       dragState=null;saveDrawings();syncDrawingToolbar();drawCanvas();
       if(e.cancelable)stopEvent(e);
     };
@@ -342,6 +346,11 @@
     setCanvasSize();
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(setCanvasSize).observe(chartEl);
     replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
+  }
+  function releaseDrawTool(){
+    activeDrawTool='select';
+    document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool==='select'));
+    if(overlay)overlay.classList.remove('is-drawing');
   }
   function chooseDrawTool(tool){
     activeDrawTool=tool;selectedDrawing=null;dragState=null;draft=null;
