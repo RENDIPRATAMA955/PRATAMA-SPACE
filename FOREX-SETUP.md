@@ -24,7 +24,7 @@ Gunakan URL Worker tanpa akhiran slash. Commit perubahan tersebut ke GitHub.
 
 ## 3. Instrumen dan timeframe
 
-UI menyediakan USD/JPY, EUR/USD, GBP/USD, AUD/USD, USD/CAD, XAU/USD, JPY/IDR, dan USD/IDR. OANDA hanya akan mengembalikan data untuk instrumen yang tersedia pada akun/server yang digunakan. Pilihan timeframe: M1, M5, M15, M30, H1, H4, dan D.
+UI hanya menyediakan tiga instrumen Forex: XAU/USD, USD/IDR, dan JPY/IDR. OANDA hanya akan mengembalikan data untuk instrumen yang tersedia pada akun/server yang digunakan. Pilihan timeframe: M1, M5, M15, M30, H1, H4, dan D.
 
 ## 4. Catatan OANDA Japan
 
