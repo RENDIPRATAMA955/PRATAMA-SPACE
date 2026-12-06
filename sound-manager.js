@@ -3,9 +3,31 @@
 (() => {
   'use strict';
   if (window.PratamaSound) return;
-  // Efek suara selalu aktif pada volume penuh; tingkat akhir tetap mengikuti volume perangkat/browser.
-  const readPrefs = () => ({ sound: true, soundVolume: 100 });
+  // Satu jalur audio untuk semua efek agar level suara konsisten di seluruh halaman.
+  const readPrefs = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pratama-settings-v1') || '{}');
+      return { sound: saved.sound !== false, soundVolume: Number.isFinite(Number(saved.soundVolume)) ? Math.max(0, Math.min(100, Number(saved.soundVolume))) : 100 };
+    } catch (_) { return { sound: true, soundVolume: 100 }; }
+  };
   let context = null;
+  let masterGain = null;
+  let compressor = null;
+  function getMaster(ctx) {
+    if (!masterGain) {
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -19;
+      compressor.knee.value = 16;
+      compressor.ratio.value = 5;
+      compressor.attack.value = .004;
+      compressor.release.value = .18;
+      masterGain = ctx.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(compressor);
+      compressor.connect(ctx.destination);
+    }
+    return masterGain;
+  }
   let unlocked = false;
   let lastGenericAt = 0;
   let ambientNodes = [];
@@ -90,8 +112,9 @@
     } else {
       unlocked = true;
     }
-    const volume = 1;
-    if (!volume) return false;
+    if (!prefs.sound || prefs.soundVolume <= 0) return false;
+    const volume = Math.min(1.8, (prefs.soundVolume / 100) * 1.75);
+    const output = getMaster(ctx);
     const now = ctx.currentTime;
     pattern.forEach(note => {
       const start = now + (note.at || 0);
@@ -101,10 +124,10 @@
       osc.frequency.setValueAtTime(note.f, start);
       if (note.end) osc.frequency.exponentialRampToValueAtTime(Math.max(1, note.end), start + note.d);
       gain.gain.setValueAtTime(.0001, start);
-      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, note.g * volume), start + .012);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, Math.min(.22, note.g * volume)), start + .012);
       gain.gain.exponentialRampToValueAtTime(.0001, start + note.d);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output);
       osc.start(start);
       osc.stop(start + note.d + .015);
     });
@@ -122,8 +145,10 @@
     if (!name || name === 'off' || volume <= 0) return true;
     ambientName = name;
     ambientGain = ctx.createGain();
-    ambientGain.gain.value = Math.max(0, Math.min(1, Number(volume) / 100)) * 0.12;
-    ambientGain.connect(ctx.destination);
+    const prefs = readPrefs();
+    if (!prefs.sound || prefs.soundVolume <= 0) return true;
+    ambientGain.gain.value = Math.max(0, Math.min(1, Number(volume) / 100)) * (prefs.soundVolume / 100) * 0.2;
+    ambientGain.connect(getMaster(ctx));
     const makeTone = (frequency, type, gainValue, detune = 0) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = type; osc.frequency.value = frequency; osc.detune.value = detune;
@@ -151,7 +176,7 @@
     return true;
   }
   const api = {
-    play, unlock, preview: play, isEnabled: () => !!readPrefs().sound,
+    play, unlock, preview: play, isEnabled: () => { const p = readPrefs(); return !!p.sound && p.soundVolume > 0; },
     patterns: Object.keys(patterns), setAmbient, stopAmbient,
     getAmbient: () => ambientName
   };
