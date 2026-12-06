@@ -319,3 +319,33 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 @media(prefers-reduced-motion:reduce){
   .as-glass-bubble{transition:none!important}
 }
+
+
+/* ===== Drag navigation: cegah teks terseleksi saat gelembung ditarik ===== */
+.as-tabbar,
+.as-tabbar *,
+.as-tabbar::before,
+.as-tabbar::after {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none;
+}
+.as-tabbar {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.as-tabbar.is-dragging {
+  cursor: grabbing;
+}
+.as-tabbar .as-tab {
+  -webkit-user-drag: none;
+  user-select: none !important;
+  touch-action: pan-y;
+}
+.as-tabbar .as-tab svg,
+.as-tabbar .as-tab span {
+  pointer-events: none;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
