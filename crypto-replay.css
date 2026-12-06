@@ -93,3 +93,15 @@ body.chart-fullscreen-open{overflow:hidden!important}
 /* Initial state is latest market data; replay controls unlock only after entering replay. */
 .replay-controls button:disabled,.replay-progress input:disabled{opacity:.42;cursor:not-allowed}
 #enterReplay{min-width:142px}
+
+/* Replay start-point selector */
+.replay-start-options{margin-top:10px;padding:15px 17px}
+.replay-start-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.replay-start-heading strong{font-size:.68rem;letter-spacing:.08em;color:#dceaff}
+.replay-start-heading span,.replay-start-hint{font-size:.61rem;color:#8fa4c1}
+.replay-start-grid{display:grid;grid-template-columns:1.2fr .8fr 1fr auto;gap:9px;align-items:end}
+.replay-start-grid label{display:grid;gap:6px;color:#9fb2ce;font-size:.62rem;font-weight:700}
+.replay-start-grid select,.replay-start-grid input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #9ccfff30;border-radius:8px;background:#071225;color:#eaf5ff;font:inherit;font-size:.68rem}
+.replay-start-hint{margin:10px 0 0;line-height:1.6}
+#pickReplayStart.is-active{border-color:#65d9c0;background:#1bbf8a22;color:#72e7c0}
+@media(max-width:700px){.replay-start-heading{align-items:flex-start;flex-direction:column}.replay-start-grid{grid-template-columns:1fr 1fr}.replay-start-grid label:first-child{grid-column:1/-1}.replay-start-grid button{grid-column:1/-1}}
