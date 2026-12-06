@@ -5,7 +5,8 @@
   const replay = () => window.PSReplay;
   const chartEl = $('replayChart');
   if (!chartEl) return;
-  const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0);
+  const currency = () => replay()?.symbol==='USD_IDR'?'IDR':'USD';
+  const money = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:currency(),maximumFractionDigits:currency()==='IDR'?0:2}).format(Number(n)||0);
   const qtyFmt = n => new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(Number(n)||0);
   const read = (key,fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; } catch (_) { return fallback; } };
   const write = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch (_) {} };
@@ -36,7 +37,7 @@
       </div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
-      <p class="paper-footnote">Modal awal 10.000 USDT per instrumen. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
+      <p class="paper-footnote">Modal awal 10.000 USDT untuk BTC/ETH/XAU dan Rp100.000.000 untuk USDT/IDR. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
     </section>\`;
   const drawMarkup = \`
     <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawings" class="chart-tool">Hapus semua</button></div>
@@ -51,8 +52,8 @@
   }
 
   function loadAccount() {
-    currentAccountKey=stateKey();account=read(currentAccountKey,{balance:10000,positions:[],history:[]});
-    if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:10000,positions:[],history:[]};
+    currentAccountKey=stateKey();const initialBalance=replay().symbol==='USD_IDR'?100000000:10000;account=read(currentAccountKey,{balance:initialBalance,positions:[],history:[]});
+    if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:initialBalance,positions:[],history:[]};
     account.balance=Number(account.balance);account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(p.quantity));account.history=account.history.slice(0,100);saveAccount();
   }
   function saveAccount(){write(currentAccountKey||stateKey(),account);}
@@ -98,7 +99,7 @@
   }
   document.querySelectorAll('[data-paper-side]').forEach(btn=>btn.addEventListener('click',()=>{selectedSide=btn.dataset.paperSide;document.querySelectorAll('[data-paper-side]').forEach(b=>b.classList.toggle('is-selected',b===btn));renderAccount();}));
   $('paperOpen').addEventListener('click',openPosition);
-  $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:10000,positions:[],history:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke 10.000 USDT.';});
+  $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:replay().symbol==='USD_IDR'?100000000:10000,positions:[],history:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke saldo awal instrumen ini.';});
 
   function toTime(value){if(replay().interval==='1d'){const d=new Date(value*1000);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()};}return value;}
   function timeToSeconds(value){if(typeof value==='number')return value;if(value&&typeof value==='object'&&'year'in value)return Math.floor(Date.UTC(value.year,value.month-1,value.day)/1000);return Math.floor(new Date(value).getTime()/1000);}
