@@ -29,7 +29,7 @@
   let selectedSide = 'BUY', activeDrawTool = '', drawings = [], draft = null;
   let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
   let oscillatorVisible = {rsi:false,macd:false}, currentDrawKey = '', currentAccountKey = '';
-  const entryPriceLines = new Map(), stopPriceLines = new Map(), targetPriceLines = new Map();
+  const entryPriceLines = new Map(), stopPriceLines = new Map(), targetPriceLines = new Map(), limitPriceLines = new Map();
   let runningPnlLine = null;
 
   const accountMarkup = `
@@ -43,6 +43,8 @@
       </div>
       <div class="paper-order">
         <div class="paper-side-switch"><button type="button" data-paper-side="BUY" class="is-selected">BUY / LONG</button><button type="button" data-paper-side="SELL">SELL / SHORT</button></div>
+        <label>Jenis order<select id="paperOrderType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
+        <label id="paperLimitField" hidden>Harga Limit<input id="paperLimitPrice" type="number" min="0" step="any" placeholder="Masukkan harga limit" inputmode="decimal"></label>
         <label>Ukuran lot<input id="paperQuantity" type="number" min="0.01" step="0.01" value="0.01" inputmode="decimal"></label>
         <label>Leverage<input type="text" value="1:2000" readonly aria-label="Leverage simulasi 1 banding 2000"></label>
         <label>Stop Loss (pips)<input id="paperSL" type="number" min="0" step="1" placeholder="Kosong = tanpa SL" inputmode="numeric"></label>
@@ -52,6 +54,7 @@
         <small class="paper-pip-note">Patokan simulasi: 0,01 lot = $0,10/pip · 10 pips = $1,00 (sebelum biaya).</small>
         <p id="paperMessage" role="status">Mulai Replay untuk mengaktifkan transaksi simulasi.</p>
       </div>
+      <div class="paper-table-wrap"><div class="paper-section-title"><strong>Pending orders</strong><span id="paperPendingMeta">0 order</span></div><div id="paperPendingOrders" class="paper-empty">Belum ada pending order.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div class="paper-bulk-actions"><button type="button" id="paperCloseAll" class="paper-close-all" disabled>Close All</button><button type="button" id="paperCloseLong" disabled>Close Long</button><button type="button" id="paperCloseShort" disabled>Close Short</button><button type="button" id="paperCloseProfit" disabled>Close Profit</button><button type="button" id="paperCloseLoss" disabled>Close Loss</button></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
       <p class="paper-footnote">Modal awal 10.000 USDT/USD untuk BTC, ETH, dan XAU; Rp100.000.000 untuk USD/IDR. Leverage virtual tetap 1:2000; margin = nilai notional ÷ 2000. Biaya 0,10% saat buka dan 0,10% saat tutup, dihitung dari nilai notional. Kontrak virtual: BTC/ETH 1 lot = 1 koin, XAU/USD 1 lot = 100 troy oz, USD/IDR 1 lot = 100.000 USD. Data akun disimpan lokal di browser ini.</p>
@@ -70,7 +73,8 @@
 
   function loadAccount() {
     currentAccountKey=stateKey();const initialBalance=replay().symbol==='USD_IDR'?100000000:10000;account=read(currentAccountKey,{balance:initialBalance,positions:[],history:[]});
-    if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:initialBalance,positions:[],history:[]};
+    if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:initialBalance,positions:[],history:[],pendingOrders:[]};
+    if(!Array.isArray(account.pendingOrders))account.pendingOrders=[];
     const defaultSize=contractSpec().size;
     account.balance=Number(account.balance);
     account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(Number(p.quantity??p.units))).map(p=>{
@@ -97,7 +101,14 @@
     const series=replay()?.series;
     if(!series)return;
     const activeIds=new Set(account.positions.map(p=>p.id));
+    const pendingIds=new Set(account.pendingOrders.map(o=>o.id));
     [entryPriceLines,stopPriceLines,targetPriceLines].forEach(map=>map.forEach((line,id)=>{if(!activeIds.has(id)){series.removePriceLine(line);map.delete(id);}}));
+    limitPriceLines.forEach((line,id)=>{if(!pendingIds.has(id)){series.removePriceLine(line);limitPriceLines.delete(id);}});
+    account.pendingOrders.forEach(o=>{
+      const options={price:o.limitPrice,color:'#f4c15d',lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:(o.side==='BUY'?'BUY LIMIT':'SELL LIMIT')+' · '+lotFmt(o.lots)+' lot'};
+      const line=limitPriceLines.get(o.id);
+      if(line)line.applyOptions(options);else limitPriceLines.set(o.id,series.createPriceLine(options));
+    });
     account.positions.forEach(p=>{
       const color=p.side==='BUY'?'#26c99a':'#ef647d';
       const title=(p.side==='BUY'?'LONG':'SHORT')+' '+lotFmt(p.lots)+' lot · ENTRY';
@@ -123,7 +134,9 @@
     $('paperTopPnl').textContent=(floating>=0?'+':'')+money(floating);$('paperTopPnl').classList.toggle('is-negative',floating<0);$('paperTopPnl').classList.toggle('is-positive',floating>0);$('paperTopPositions').textContent=positions.length+' posisi terbuka';
     updateChartTradeLines(price);
     $('paperPositionCount').textContent=String(positions.length);$('paperOpenMeta').textContent=positions.length+' posisi';
-    const enabled=isReplay();$('paperMode').textContent=enabled?'REPLAY AKTIF':'MENUNGGU REPLAY';$('paperMode').classList.toggle('is-ready',enabled);$('paperOpen').disabled=!enabled;$('paperOpen').textContent=selectedSide==='BUY'?'BUY / LONG':'SELL / SHORT';
+    const enabled=isReplay();$('paperMode').textContent=enabled?'REPLAY AKTIF':'MENUNGGU REPLAY';$('paperMode').classList.toggle('is-ready',enabled);$('paperOpen').disabled=!enabled;$('paperOpen').textContent=(selectedSide==='BUY'?'BUY / LONG':'SELL / SHORT')+($('paperOrderType').value==='LIMIT'?' · LIMIT':' · MARKET');
+    $('paperLimitField').hidden=$('paperOrderType').value!=='LIMIT';
+    $('paperPendingMeta').textContent=account.pendingOrders.length+' order';
     const mark=price??0;
     $('paperCloseAll').disabled=!enabled||!positions.length;
     $('paperCloseLong').disabled=!enabled||!positions.some(p=>p.side==='BUY');
@@ -146,23 +159,72 @@
         const close=row.querySelector('.paper-close');close.disabled=!enabled;close.addEventListener('click',()=>closePosition(p.id));$('paperPositions').appendChild(row);
       });
     }
+    const pendingHost=$('paperPendingOrders');
+    if(!account.pendingOrders.length)pendingHost.textContent='Belum ada pending order.';
+    else{
+      pendingHost.innerHTML='';
+      account.pendingOrders.slice().reverse().forEach(o=>{
+        const row=document.createElement('div');row.className='paper-pending-row';
+        const main=document.createElement('div');main.className='paper-position-main';
+        const title=document.createElement('b');title.textContent=(o.side==='BUY'?'BUY LIMIT':'SELL LIMIT')+' · '+lotFmt(o.lots)+' lot';
+        const detail=document.createElement('small');detail.textContent='Limit '+money(o.limitPrice)+' · SL '+(o.slPips??'—')+' pip · TP '+(o.tpPips??'—')+' pip';
+        main.append(title,detail);
+        const cancel=document.createElement('button');cancel.type='button';cancel.className='paper-cancel-order';cancel.textContent='Batalkan';cancel.disabled=!enabled;
+        cancel.addEventListener('click',()=>{account.pendingOrders=account.pendingOrders.filter(x=>x.id!==o.id);saveAccount();renderAccount();$('paperMessage').textContent='Pending order dibatalkan.';});
+        row.append(main,cancel);pendingHost.appendChild(row);
+      });
+    }
     const history=$('paperHistory');
     if(!account.history.length)history.textContent='Belum ada transaksi selesai.';
     else{history.innerHTML='';account.history.slice(0,8).forEach(h=>{const row=document.createElement('div');row.className='paper-history-row';const label=document.createElement('span');label.textContent=(h.side==='BUY'?'LONG':'SHORT')+' · '+lotFmt(h.lots)+' lot · '+new Date(h.closedAt*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});const result=document.createElement('b');result.textContent=(h.netPnl>=0?'+':'')+money(h.netPnl);result.className=h.netPnl<0?'is-negative':'is-positive';row.append(label,result);history.appendChild(row);});}
   }
+  function executePosition(order,price,entryTime){
+    const spec=contractSpec(),lots=Number(order.lots),units=lots*spec.size,notional=price*units,margin=notional/virtualLeverage,entryFee=notional*feeRate;
+    if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee)return false;
+    const direction=order.side==='BUY'?1:-1,step=pipSize(),slPips=order.slPips??null,tpPips=order.tpPips??null;
+    const slPrice=slPips===null?null:price-direction*slPips*step,tpPrice=tpPips===null?null:price+direction*tpPips*step;
+    account.balance-=margin+entryFee;
+    account.positions.push({id:makeId(),side:order.side,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,notional,leverage:virtualLeverage,margin,entryFee,entryTime,slPips,tpPips,slPrice,tpPrice});
+    return true;
+  }
   function openPosition(){
     if(!isReplay()){$('paperMessage').textContent='Aktifkan mode Replay terlebih dahulu.';return;}
-    const lots=Number($('paperQuantity').value),price=currentPrice(),spec=contractSpec();
+    const lots=Number($('paperQuantity').value),price=currentPrice(),orderType=$('paperOrderType').value;
     if(!Number.isFinite(lots)||lots<0.01){$('paperMessage').textContent='Masukkan ukuran minimal 0,01 lot.';return;}
-    const units=lots*spec.size,notional=price*units,margin=notional/virtualLeverage,entryFee=notional*feeRate;
     const slPips=$('paperSL').value===''?null:Number($('paperSL').value),tpPips=$('paperTP').value===''?null:Number($('paperTP').value);
     if((slPips!==null&&(!Number.isFinite(slPips)||slPips<=0))||(tpPips!==null&&(!Number.isFinite(tpPips)||tpPips<=0))){$('paperMessage').textContent='SL dan TP harus positif atau dikosongkan.';return;}
-    const direction=selectedSide==='BUY'?1:-1,step=pipSize(),slPrice=slPips===null?null:price-direction*slPips*step,tpPrice=tpPips===null?null:price+direction*tpPips*step;
-    if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
-    const c=replay().current;account.balance-=margin+entryFee;
-    account.positions.push({id:makeId(),side:selectedSide,lots,contractSize:spec.size,units,quantity:units,entryPrice:price,notional,leverage:virtualLeverage,margin,entryFee,entryTime:c.time,slPips,tpPips,slPrice,tpPrice});
+    const order={side:selectedSide,lots,slPips,tpPips};
+    if(orderType==='LIMIT'){
+      const limitPrice=Number($('paperLimitPrice').value);
+      if(!Number.isFinite(limitPrice)||limitPrice<=0){$('paperMessage').textContent='Masukkan harga limit yang valid.';return;}
+      if(selectedSide==='BUY'&&limitPrice>=price){$('paperMessage').textContent='Buy Limit harus di bawah harga berjalan.';return;}
+      if(selectedSide==='SELL'&&limitPrice<=price){$('paperMessage').textContent='Sell Limit harus di atas harga berjalan.';return;}
+      account.pendingOrders.push({id:makeId(),...order,limitPrice,createdAt:replay().current.time});
+      saveAccount();renderAccount();
+      $('paperMessage').textContent=(selectedSide==='BUY'?'Buy Limit':'Sell Limit')+' dipasang di '+money(limitPrice)+'. Order menunggu candle menyentuh garis limit.';
+      return;
+    }
+    if(!executePosition(order,price,replay().current.time)){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
     saveAccount();renderAccount();
-    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' '+lotFmt(lots)+' lot dibuka pada '+money(price)+'. Margin '+money(margin)+' (leverage 1:2000). Biaya masuk '+money(entryFee)+'.';
+    const opened=account.positions[account.positions.length-1];
+    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' '+lotFmt(lots)+' lot dibuka pada '+money(price)+'. Margin '+money(opened.margin)+' (leverage 1:2000). Biaya masuk '+money(opened.entryFee)+'.';
+  }
+  function checkPendingOrders(candle){
+    if(!isReplay()||!candle||!account.pendingOrders.length)return;
+    let changed=false;
+    account.pendingOrders.slice().forEach(o=>{
+      if(candle.time<=o.createdAt)return;
+      const touched=o.side==='BUY'?candle.low<=o.limitPrice:candle.high>=o.limitPrice;
+      if(!touched)return;
+      account.pendingOrders=account.pendingOrders.filter(x=>x.id!==o.id);
+      if(executePosition(o,o.limitPrice,candle.time)){
+        $('paperMessage').textContent=(o.side==='BUY'?'Buy Limit':'Sell Limit')+' terisi pada '+money(o.limitPrice)+'. Posisi aktif.';
+      }else{
+        $('paperMessage').textContent='Order limit tersentuh tetapi dibatalkan: saldo tidak cukup untuk margin dan biaya.';
+      }
+      changed=true;
+    });
+    if(changed){saveAccount();renderAccount();}
   }
   function closePosition(id,silent=false,executionPrice=null,reason='MANUAL'){
     if(!isReplay()){if(!silent)$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return false;}
@@ -174,7 +236,7 @@
     if(!silent){saveAccount();renderAccount();$('paperMessage').textContent=(reason==='SL'?'Stop Loss tersentuh. ':reason==='TP'?'Take Profit tercapai. ':'Posisi ditutup pada ')+money(price)+'. Realisasi P/L bersih '+(netPnl>=0?'+':'')+money(netPnl)+'.';}
     return true;
   }
-  function checkStops(candle){if(!isReplay()||!candle)return;let changed=false;account.positions.slice().forEach(p=>{const hitSL=p.slPrice!=null&&(p.side==='BUY'?candle.low<=p.slPrice:candle.high>=p.slPrice),hitTP=p.tpPrice!=null&&(p.side==='BUY'?candle.high>=p.tpPrice:candle.low<=p.tpPrice);if(hitSL)changed=closePosition(p.id,true,p.slPrice,'SL')||changed;else if(hitTP)changed=closePosition(p.id,true,p.tpPrice,'TP')||changed;});if(changed){saveAccount();renderAccount();$('paperMessage').textContent='SL/TP terpicu otomatis pada candle replay.';}}
+  function checkStops(candle){if(!isReplay()||!candle)return;let changed=false;account.positions.slice().forEach(p=>{if(candle.time<=p.entryTime)return;const hitSL=p.slPrice!=null&&(p.side==='BUY'?candle.low<=p.slPrice:candle.high>=p.slPrice),hitTP=p.tpPrice!=null&&(p.side==='BUY'?candle.high>=p.tpPrice:candle.low<=p.tpPrice);if(hitSL)changed=closePosition(p.id,true,p.slPrice,'SL')||changed;else if(hitTP)changed=closePosition(p.id,true,p.tpPrice,'TP')||changed;});if(changed){saveAccount();renderAccount();$('paperMessage').textContent='SL/TP terpicu otomatis pada candle replay.';}}
   function closeFilteredPositions(filter,label,confirmAction=false){
     if(!isReplay()){$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return;}
     const price=currentPrice(),ids=account.positions.filter(p=>filter(p,netPnlFor(p,price))).map(p=>p.id);
@@ -184,6 +246,7 @@
   }
   document.querySelectorAll('[data-paper-side]').forEach(btn=>btn.addEventListener('click',()=>{selectedSide=btn.dataset.paperSide;document.querySelectorAll('[data-paper-side]').forEach(b=>b.classList.toggle('is-selected',b===btn));renderAccount();}));
   $('paperOpen').addEventListener('click',openPosition);
+  $('paperOrderType').addEventListener('change',()=>{renderAccount();$('paperMessage').textContent=$('paperOrderType').value==='LIMIT'?'Tentukan harga limit. Garis limit akan muncul di chart setelah order dipasang.':'Market akan membuka posisi pada harga candle replay aktif.';});
   $('paperCloseAll').addEventListener('click',()=>closeFilteredPositions(()=>true,'Close All',true));
   $('paperCloseLong').addEventListener('click',()=>closeFilteredPositions(p=>p.side==='BUY','Close Long'));
   $('paperCloseShort').addEventListener('click',()=>closeFilteredPositions(p=>p.side==='SELL','Close Short'));
@@ -249,7 +312,8 @@
     const d=event.detail;if(!d)return;
     if(d.symbol!==replay().symbol)return;
     if(currentAccountKey!==stateKey()){loadAccount();renderAccount();}
-    checkStops(d.current);
+    checkPendingOrders(d.current);
+     checkStops(d.current);
     loadDrawings();const visible=replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length);
     updateIndicators(visible);updateOscillators(visible);drawCanvas();renderAccount();saveSession(d);
   });
