@@ -101,7 +101,7 @@
   const initChart = () => {
     chart=LightweightCharts.createChart(els.chart,{
       width:els.chart.clientWidth,height:els.chart.clientHeight,
-      layout:{background:{type:'solid',color:'#0b1426'},textColor:'#9fb2ce'},
+      layout:{background:{type:'solid',color:'#0b1426'},textColor:'#9fb2ce',fontSize:10,fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'},
       grid:{vertLines:{color:'rgba(150,180,220,.07)'},horzLines:{color:'rgba(150,180,220,.07)'}},
       rightPriceScale:{borderColor:'rgba(150,180,220,.2)',autoScale:true,mode:LightweightCharts.PriceScaleMode.Normal},
       timeScale:{borderColor:'rgba(150,180,220,.2)',timeVisible:true,secondsVisible:false},
