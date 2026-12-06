@@ -112,8 +112,7 @@
     });
     account.positions.forEach(p=>{
       const color=p.side==='BUY'?'#26c99a':'#ef647d';
-      const title=(p.side==='BUY'?'LONG':'SHORT')+' '+lotFmt(p.lots)+' lot · ENTRY';
-      const options={price:p.entryPrice,color,lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title};
+      const options={price:p.entryPrice,color,lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:false,title:''};
       const line=entryPriceLines.get(p.id);
       if(line)line.applyOptions(options);else entryPriceLines.set(p.id,series.createPriceLine(options));
       [[p.slPrice,stopPriceLines,'SL','#ef647d'],[p.tpPrice,targetPriceLines,'TP','#26c99a']].forEach(item=>{const level=item[0],map=item[1],label=item[2],tint=item[3];if(!Number.isFinite(Number(level))||Number(level)<=0){const old=map.get(p.id);if(old){series.removePriceLine(old);map.delete(p.id);}return;}const opts={price:Number(level),color:tint,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:label+' · '+lotFmt(p.lots)+' lot'};const existing=map.get(p.id);if(existing)existing.applyOptions(opts);else map.set(p.id,series.createPriceLine(opts));});
