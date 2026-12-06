@@ -177,6 +177,50 @@
     document.body.classList.add('as-app');
   }
 
+  /* ---------- Navigasi bawah: sembunyi saat turun, muncul saat naik ---------- */
+  function mountTabbarAutoHide() {
+    const nav = document.querySelector('.as-tabbar');
+    if (!nav) return;
+
+    let lastY = Math.max(0, window.scrollY || 0);
+    let accumulatedDown = 0;
+    const reveal = () => {
+      nav.classList.remove('is-hidden');
+      nav.setAttribute('aria-hidden', 'false');
+      nav.querySelectorAll('a').forEach((link) => link.removeAttribute('tabindex'));
+    };
+    const conceal = () => {
+      // Jangan sembunyikan navigasi ketika salah satu tautannya sedang menerima fokus keyboard.
+      if (nav.contains(document.activeElement)) return;
+      nav.classList.add('is-hidden');
+      nav.setAttribute('aria-hidden', 'true');
+      nav.querySelectorAll('a').forEach((link) => link.setAttribute('tabindex', '-1'));
+    };
+
+    window.addEventListener('scroll', () => {
+      const currentY = Math.max(0, window.scrollY || 0);
+      const delta = currentY - lastY;
+
+      if (currentY <= 24) {
+        accumulatedDown = 0;
+        reveal();
+      } else if (delta > 0) {
+        accumulatedDown += delta;
+        if (accumulatedDown >= 10) conceal();
+      } else if (delta < 0) {
+        accumulatedDown = 0;
+        reveal();
+      }
+      lastY = currentY;
+    }, { passive: true });
+
+    nav.addEventListener('focusin', reveal);
+    window.addEventListener('pageshow', () => {
+      lastY = Math.max(0, window.scrollY || 0);
+      reveal();
+    });
+  }
+
   /* ---------- Tombol kembali di sub-halaman Profil ---------- */
   function mountBackLink() {
     if (!SUBPAGES.includes(file)) return;
@@ -377,6 +421,7 @@
 
   mountFirstVisitWelcome();
   mountTabbar();
+  mountTabbarAutoHide();
   mountBackLink();
   mountDashboard();
   mountNews();
