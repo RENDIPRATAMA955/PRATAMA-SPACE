@@ -91,6 +91,22 @@ def main() -> int:
         )
     source_updated = updated_match.group(1) if updated_match else "Waktu pembaruan tidak tercantum"
 
+    previous = {}
+    if OUTPUT.exists():
+        try:
+            previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
+
+    rate_changed = (
+        previous.get("rate") != rate
+        or previous.get("source_updated") != source_updated
+    )
+    fetched_at = (
+        datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if rate_changed or not previous.get("fetched_at_utc")
+        else previous["fetched_at_utc"]
+    )
     payload = {
         "rate": rate,
         "base": "JPY",
@@ -98,7 +114,7 @@ def main() -> int:
         "source": "Smiles Japan",
         "source_url": URL,
         "source_updated": source_updated,
-        "fetched_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "fetched_at_utc": fetched_at,
         "note": "Kurs publik Smiles; kurs transaksi final dapat berubah saat konfirmasi transfer di aplikasi.",
     }
 
