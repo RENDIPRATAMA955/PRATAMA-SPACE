@@ -29,7 +29,7 @@
   now.setDate(now.getDate() - 7);
   els.date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
 
-  let candles = [], cursor = -1, replayMode = false, timer = null, chart, series, scaleMode = 'normal';
+  let candles = [], cursor = -1, replayMode = false, liveQuote = null, timer = null, chart, series, scaleMode = 'normal';
   const indicatorSeries = {};
   const drawings = [];
   let drawingMode = false, crosshairEnabled = true;
@@ -63,11 +63,16 @@
       els.price.textContent='—'; els.statPrice.textContent='—'; els.count.textContent='0 / '+candles.length;
       els.time.textContent='—'; els.progress.textContent='Belum ada candle'; return;
     }
-    els.price.textContent=fmt(c.close); els.statPrice.textContent=fmt(c.close);
+    const shownPrice=replayMode?c.close:(liveQuote??c.close);
+    els.price.textContent=fmt(shownPrice); els.statPrice.textContent=fmt(shownPrice);
     els.count.textContent=replayMode?(cursor+1)+' / '+candles.length:candles.length+' candle · LIVE';
     els.time.textContent=new Date(c.time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST';
     els.progress.textContent=replayMode?'Candle '+(cursor+1)+' dari '+candles.length:'Tampilan market terbaru · bukan mode replay';
-    if(replayMode) els.range.value=String(cursor);
+    if(replayMode) {
+      els.range.value=String(cursor);
+      const logical=chart.timeScale().getVisibleLogicalRange();
+      if(logical && cursor>logical.to-5) chart.timeScale().setVisibleLogicalRange({from:Math.max(0,cursor-75),to:cursor+10});
+    }
   };
   const step = () => {
     if(replayMode && cursor < candles.length-1){cursor++;render();}
@@ -120,6 +125,14 @@
     if(!Array.isArray(rows)||!rows.length) throw new Error('Tidak ada candle crypto pada tanggal tersebut.');
     return rows.map(r=>({time:Math.floor(r[0]/1000),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4])}));
   };
+  const loadCryptoQuote = async symbol => {
+    const response=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+encodeURIComponent(symbol),{headers:{'Accept':'application/json'}});
+    if(!response.ok) throw new Error('Ticker HTTP '+response.status);
+    const data=await response.json();
+    const price=Number(data.price);
+    if(!Number.isFinite(price)) throw new Error('Harga ticker tidak valid.');
+    return price;
+  };
   const loadOanda = async (symbol,interval,start) => {
     const base=String(window.FOREX_API_BASE||'').replace(/\/$/,'');
     if(!base) throw new Error('OANDA belum terhubung. Isi FOREX_API_BASE setelah memasang OANDA Worker. Jangan masukkan token ke file JavaScript.');
@@ -163,7 +176,9 @@
       candles=item.market==='crypto'?await loadCrypto(symbol,interval,start):await loadOanda(symbol,interval,start);
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       candles.sort((a,b)=>a.time-b.time);
-      cursor=0;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
+      liveQuote=null;
+      if(item.market==='crypto') { try { liveQuote=await loadCryptoQuote(symbol); } catch (_) { liveQuote=null; } }
+      cursor=-1;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
       replayMode=false;cursor=-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
       els.enterReplay.disabled=false;els.returnLive.disabled=true;els.play.disabled=true;els.back.disabled=true;els.next.disabled=true;els.range.disabled=true;
       els.message.textContent='Berhasil memuat '+candles.length+' candle terbaru dari '+item.provider+'. Chart menampilkan kondisi market terbaru. Tekan Mulai Replay jika ingin memutar ulang dari candle pertama.';
