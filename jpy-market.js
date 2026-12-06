@@ -20,7 +20,7 @@
     maximumFractionDigits: digits, minimumFractionDigits: 0
   }).format(value);
   const money = (value, currency) => new Intl.NumberFormat('id-ID', {
-    style: 'currency', currency, maximumFractionDigits: currency === 'IDR' ? 2 : 2
+    style: 'currency', currency, maximumFractionDigits: 2
   }).format(value);
 
   function calculate() {
@@ -34,6 +34,19 @@
       ? money(converted, 'IDR') : money(converted, 'JPY');
   }
 
+  function parseLocalizedNumber(value) {
+    let s = String(value || '').trim().replace(/[^0-9,.-]/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && s.includes('.')) {
+      s = s.lastIndexOf(',') > s.lastIndexOf('.')
+        ? s.replace(/\./g, '').replace(',', '.')
+        : s.replace(/,/g, '');
+    } else if (s.includes(',')) {
+      s = /,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+    }
+    return Number(s);
+  }
+
   function parseBI(xmlText) {
     const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
     if (doc.querySelector('parsererror')) throw new Error('Format data BI tidak terbaca');
@@ -41,18 +54,6 @@
     const isCurrencyField = (el) => /^(kode|currency|mata.?uang|singkatan|code)$/i.test(el.localName);
     const isRateField = (el) => /(kurs|rate|nilai)/i.test(el.localName);
     let match = null;
-    const parseNumber = (value) => {
-      let s = String(value || '').trim().replace(/[^0-9,.-]/g, '');
-      if (!s) return NaN;
-      if (s.includes(',') && s.includes('.')) {
-        s = s.lastIndexOf(',') > s.lastIndexOf('.')
-          ? s.replace(/\\./g, '').replace(',', '.')
-          : s.replace(/,/g, '');
-      } else if (s.includes(',')) {
-        s = /,\\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
-      }
-      return Number(s);
-    };
 
     for (const field of all.filter(isCurrencyField)) {
       if ((field.textContent || '').trim().toUpperCase() !== 'JPY') continue;
@@ -60,7 +61,7 @@
       for (let depth = 0; row && depth < 4 && !match; depth++, row = row.parentElement) {
         const fields = Array.from(row.children).flatMap(child => [child, ...Array.from(child.getElementsByTagName('*'))]);
         const rateField = fields.find(el => isRateField(el) && el !== field);
-        const raw = rateField && Number(String(rateField.textContent).trim().replace(/\./g, '').replace(',', '.'));
+        const raw = rateField && parseLocalizedNumber(rateField.textContent);
         if (Number.isFinite(raw) && raw > 1000 && raw < 1000000) {
           const dateField = fields.find(el => /tanggal|date|update/i.test(el.localName));
           match = { per100: raw, date: dateField ? dateField.textContent.trim() : '' };
@@ -68,15 +69,15 @@
       }
       if (match) break;
     }
+
     if (!match) {
-      // Some BI service responses use a DataSet with a flattened row layout.
-      const rows = Array.from(doc.getElementsByTagName('*')).filter(el =>
+      const rows = all.filter(el =>
         el.children.length > 1 && /\bJPY\b/i.test(el.textContent || '') && el.textContent.length < 1000
       );
       for (const row of rows) {
         const fields = Array.from(row.getElementsByTagName('*'));
         const rateField = fields.find(el => isRateField(el));
-        const raw = rateField && Number(String(rateField.textContent).trim().replace(/\./g, '').replace(',', '.'));
+        const raw = rateField && parseLocalizedNumber(rateField.textContent);
         if (Number.isFinite(raw) && raw > 1000 && raw < 1000000) {
           match = { per100: raw, date: '' };
           break;
@@ -87,6 +88,21 @@
     return { rate: match.per100 / 100, date: match.date };
   }
 
+  async function fetchBI() {
+    try {
+      const direct = await fetch(BI_ENDPOINT, {
+        headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
+      });
+      if (direct.ok) return await direct.text();
+    } catch (_) {
+      // The legacy BI SOAP endpoint may not expose browser CORS headers.
+    }
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(BI_ENDPOINT);
+    const proxy = await fetch(proxyUrl, { cache: 'no-store' });
+    if (!proxy.ok) throw new Error('Data BI HTTP ' + proxy.status);
+    return await proxy.text();
+  }
+
   async function loadRate() {
     if (refreshEl) refreshEl.disabled = true;
     if (statusEl) {
@@ -94,19 +110,7 @@
       statusEl.lastChild.textContent = ' MEMUAT BI';
     }
     try {
-      let response;
-      try {
-        response = await fetch(BI_ENDPOINT, {
-          headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
-        });
-      } catch (_) {
-        // BI's legacy SOAP service may not expose browser CORS headers.
-        // This public-data proxy is only a transport fallback; the source remains BI.
-        const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(BI_ENDPOINT);
-        response = await fetch(proxyUrl, { cache: 'no-store' });
-      }
-      if (!response.ok) throw new Error('BI HTTP ' + response.status);
-      const xml = await response.text();
+      const xml = await fetchBI();
       const data = parseBI(xml);
       jpyToIdr = data.rate;
       rateEl.textContent = 'Rp ' + number(jpyToIdr, 4);
@@ -120,14 +124,14 @@
           ? date.toLocaleDateString('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' })
           : 'data acuan terbaru') + ' · JPY per 1 yen';
       calculate();
-    } catch (error) {
+    } catch (_) {
       jpyToIdr = null;
       rateEl.textContent = '—';
       if (statusEl) {
         statusEl.classList.add('is-error');
         statusEl.lastChild.textContent = ' DATA BI GAGAL';
       }
-      if (updatedEl) updatedEl.textContent = 'Data BI belum dapat dimuat dari browser. Coba perbarui; tidak menggunakan angka perkiraan.';
+      if (updatedEl) updatedEl.textContent = 'Data BI belum dapat dimuat. Coba perbarui; tidak menggunakan angka perkiraan.';
       calculate();
     } finally {
       if (refreshEl) refreshEl.disabled = false;
