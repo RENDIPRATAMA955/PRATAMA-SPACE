@@ -1,9 +1,8 @@
-/* Twelve Data cross-rate candle proxy for USD/IDR and JPY/IDR.
+/* Twelve Data cross-rate candle proxy for USD/IDR.
    Cloudflare Worker secret required: TWELVE_DATA_API_KEY.
    Never put the API key in frontend files or this repository. */
 const PAIRS = {
-  USD_IDR: { base: 'USD', quote: 'IDR', label: 'USD/IDR' },
-  JPY_IDR: { base: 'JPY', quote: 'IDR', label: 'JPY/IDR' }
+  USD_IDR: { base: 'USD', quote: 'IDR', label: 'USD/IDR' }
 };
 const INTERVALS = new Set(['1min','5min','15min','30min','1h','4h','1day']);
 const cors = {
@@ -22,7 +21,7 @@ export default {
     if (request.method !== 'GET' || url.pathname !== '/candles') return json({ error: 'Not found' }, 404);
     if (!env.TWELVE_DATA_API_KEY) return json({ error: 'Worker belum memiliki Secret TWELVE_DATA_API_KEY.' }, 503);
     const pair = PAIRS[url.searchParams.get('instrument') || ''];
-    if (!pair) return json({ error: 'Instrumen tidak diizinkan. Gunakan USD_IDR atau JPY_IDR.' }, 400);
+    if (!pair) return json({ error: 'Instrumen tidak diizinkan. Gunakan USD_IDR.' }, 400);
     const interval = url.searchParams.get('interval') || '1min';
     if (!INTERVALS.has(interval)) return json({ error: 'Timeframe tidak didukung.' }, 400);
     const start = new Date(url.searchParams.get('start') || '');

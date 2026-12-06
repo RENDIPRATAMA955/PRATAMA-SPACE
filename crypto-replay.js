@@ -20,7 +20,6 @@
     BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot'},
     ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot'},
     USD_IDR: {label:'USD/IDR',market:'idr',provider:'Twelve Data Cross Rate',reference:'FX_IDC'},
-    JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'Twelve Data Cross Rate',reference:'FX_IDC'},
     XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA'}
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};

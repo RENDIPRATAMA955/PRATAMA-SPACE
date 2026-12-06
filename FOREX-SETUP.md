@@ -8,9 +8,8 @@ Setiap instrumen memakai feed candle terpisah. Harga referensi FX_IDC tidak digu
 | ETH/USDT | Binance Spot | Aktif tanpa konfigurasi |
 | XAU/USD | OANDA | Memerlukan OANDA Worker dan kredensial akun |
 | USD/IDR | Twelve Data `time_series/cross` | Memerlukan Cloudflare Worker dan API key |
-| JPY/IDR | Twelve Data `time_series/cross` | Memerlukan Cloudflare Worker dan API key |
 
-## Mengaktifkan USD/IDR dan JPY/IDR
+## Mengaktifkan USD/IDR
 
 1. Buat akun Twelve Data dan ambil API key dari dashboard.
 2. Buat Cloudflare Worker baru, salin isi `twelvedata-worker.js`, lalu deploy.
@@ -24,7 +23,7 @@ window.IDR_API_BASE = 'https://NAMA-WORKER.NAMA-AKUN.workers.dev';
 
 API key hanya disimpan sebagai Secret di Cloudflare. Jangan memasukkannya ke JavaScript frontend, HTML, atau GitHub.
 
-Worker hanya mengizinkan `USD_IDR` dan `JPY_IDR`, lalu meminta OHLC historis melalui endpoint `time_series/cross`. Endpoint cross menghitung cross-rate untuk pasangan mata uang yang tidak umum; hasilnya bukan bukti bahwa pasangan tersebut diperdagangkan langsung sebagai satu instrumen. Akses endpoint, batas kredit, interval, dan kedalaman historis mengikuti paket akun Twelve Data. Jika penyedia menolak pasangan atau timeframe, aplikasi menampilkan error dan tidak membuat candle palsu.
+Worker hanya mengizinkan `USD_IDR`, lalu meminta OHLC historis melalui endpoint `time_series/cross`. Endpoint cross menghitung cross-rate untuk pasangan mata uang yang tidak umum; hasilnya bukan bukti bahwa pasangan tersebut diperdagangkan langsung sebagai satu instrumen. Akses endpoint, batas kredit, interval, dan kedalaman historis mengikuti paket akun Twelve Data. Jika penyedia menolak pasangan atau timeframe, aplikasi menampilkan error dan tidak membuat candle palsu.
 
 Timeframe UI dipetakan: 1m → 1min, 5m → 5min, 15m → 15min, 30m → 30min, 1h → 1h, 4h → 4h, 1d → 1day.
 
