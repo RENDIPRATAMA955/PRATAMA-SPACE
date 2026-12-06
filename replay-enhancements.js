@@ -253,7 +253,7 @@
   $('paperCloseProfit').addEventListener('click',()=>closeFilteredPositions((p,net)=>net>0,'Close Profit'));
   $('paperCloseLoss').addEventListener('click',()=>closeFilteredPositions((p,net)=>net<0,'Close Loss'));
   $('symbolSelect').addEventListener('change',()=>{loadAccount();renderAccount();});
-  $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:replay().symbol==='USD_IDR'?100000000:10000,positions:[],history:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke saldo awal instrumen ini.';});
+  $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:replay().symbol==='USD_IDR'?100000000:10000,positions:[],history:[],pendingOrders:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke saldo awal instrumen ini.';});
 
   function toTime(value){if(replay().interval==='1d'){const d=new Date(value*1000);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()};}return value;}
   function timeToSeconds(value){if(typeof value==='number')return value;if(value&&typeof value==='object'&&'year'in value)return Math.floor(Date.UTC(value.year,value.month-1,value.day)/1000);return Math.floor(new Date(value).getTime()/1000);}
