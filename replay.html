@@ -22,7 +22,9 @@
  <script src="idr-api-config.js" defer></script>
  <script src="crypto-replay.js" defer></script>
  <link rel="stylesheet" href="replay-enhancements.css">
+ <link rel="stylesheet" href="replay-terminal.css">
  <script src="replay-enhancements.js" defer></script>
+ <script src="replay-terminal.js" defer></script>
 </head>
 <body>
  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="stars" aria-hidden="true"></div>
@@ -30,6 +32,8 @@
  <main class="replay-page">
   <a class="replay-back" href="index.html">← Kembali ke Beranda</a>
   <div class="replay-heading"><div><span class="crypto-eyebrow">BINANCE SPOT + FUTURES</span><h1>Market Bar Replay</h1><p>Satu daftar instrumen untuk Crypto, Forex, dan Gold. Sumber candle mengikuti penyedia masing-masing; tidak ada order sungguhan yang dikirim.</p></div><span class="replay-status" id="dataStatus"><i></i> Menunggu data</span></div>
+  <div class="terminal-layout">
+   <div class="terminal-main">
   <section class="replay-panel replay-config" aria-label="Pengaturan market">
    <label>Instrumen<select id="symbolSelect">
     <optgroup label="Crypto · Binance Spot"><option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option></optgroup>
@@ -63,6 +67,22 @@
   </section>
   <p class="replay-note" id="replayMessage" role="status">Pilih instrumen, timeframe, dan tanggal, lalu muat candle untuk memulai.</p>
   <p class="replay-disclaimer">Mode latihan. BTC/USDT dan ETH/USDT menggunakan Binance Spot. USD/IDR memakai pasangan USDT/IDR Binance Spot, yaitu kurs stablecoin ke rupiah, bukan kurs bank. XAU/USD memakai kontrak perpetual XAUUSDT Binance Futures yang mengikuti harga emas, bukan harga spot murni, dan bisa menyimpang saat pasar emas tutup.</p>
+   </div>
+   <aside class="terminal-watchlist" aria-label="Daftar instrumen">
+    <div class="terminal-side-head"><div><span class="terminal-kicker">MARKET WATCH</span><strong>Instrumen</strong></div><span class="terminal-live-dot">● DATA</span></div>
+    <div class="terminal-watch-group"><span>CRYPTO · SPOT</span>
+     <button class="terminal-symbol is-active" type="button" data-terminal-symbol="BTCUSDT"><span><b>BTC</b><small>Bitcoin / USDT</small></span><em>BTC/USDT</em></button>
+     <button class="terminal-symbol" type="button" data-terminal-symbol="ETHUSDT"><span><b>ETH</b><small>Ethereum / USDT</small></span><em>ETH/USDT</em></button>
+    </div>
+    <div class="terminal-watch-group"><span>FOREX · REFERENCE</span>
+     <button class="terminal-symbol" type="button" data-terminal-symbol="USD_IDR"><span><b>USD</b><small>US Dollar / Rupiah</small></span><em>USD/IDR</em></button>
+    </div>
+    <div class="terminal-watch-group"><span>METAL · FUTURES</span>
+     <button class="terminal-symbol" type="button" data-terminal-symbol="XAU_USD"><span><b>XAU</b><small>Gold / US Dollar</small></span><em>XAU/USD</em></button>
+    </div>
+    <div class="terminal-side-note"><strong>Workspace</strong><p>Ganti instrumen dari daftar ini. Chart dan data akan mengikuti sumber market yang tersedia.</p></div>
+   </aside>
+  </div>
  </main>
  <footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer>
 </body>
