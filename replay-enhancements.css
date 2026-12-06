@@ -87,7 +87,7 @@
 .chart-drawing-toolbar .draw-icon.is-active{border-color:#63d9ff;background:rgba(98,217,255,.14);color:#8ce5ff}
 .chart-drawing-toolbar .draw-icon:disabled{opacity:.35;cursor:not-allowed}
 .draw-tool-status{margin-left:auto;color:#8198b7;font-size:9px;white-space:normal}
-.replay-drawing-overlay{pointer-events:none!important;z-index:1}
+.replay-drawing-overlay{position:absolute!important;inset:0!important;display:block!important;width:100%;height:100%;pointer-events:none!important;z-index:1}
 @media(max-width:700px){.chart-drawing-toolbar{gap:5px}.chart-drawing-toolbar .draw-icon{width:32px;height:32px;min-width:32px}.draw-tool-status{flex-basis:100%;margin:2px 0 0}}
 
 .chart-main-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
