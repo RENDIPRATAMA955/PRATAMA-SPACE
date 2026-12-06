@@ -21,8 +21,9 @@
   const instruments = {
     BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot',api:BINANCE_SPOT,pair:'BTCUSDT'},
     ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot',api:BINANCE_SPOT,pair:'ETHUSDT'},
-    USD_IDR: {label:'USD/IDR',market:'crypto',provider:'Binance Spot · USDT/IDR',api:BINANCE_SPOT,pair:'USDTIDR',note:'Kurs USDT ke rupiah di Binance, bukan kurs bank'},
-    XAU_USD: {label:'XAU/USD',market:'crypto',provider:'Binance Futures · XAUUSDT',api:BINANCE_FUT,pair:'XAUUSDT',note:'Perpetual emas dalam USDT, bukan harga spot murni'}
+    USD_IDR: {label:'USD/IDR',market:'idr',provider:'Twelve Data · Historical Cross Rate',pair:'USD_IDR'},
+    JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'Twelve Data · Historical Cross Rate',pair:'JPY_IDR'},
+    XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA · XAU/USD',pair:'XAU_USD'}
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
   const oandaGranularity = {'1m':'M1','5m':'M5','15m':'M15','30m':'M30','1h':'H1','4h':'H4','1d':'D'};
