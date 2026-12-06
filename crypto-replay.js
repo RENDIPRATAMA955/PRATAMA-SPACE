@@ -29,7 +29,7 @@
   now.setDate(now.getDate() - 7);
   els.date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
 
-  let candles = [], cursor = -1, timer = null, chart, series;
+  let candles = [], cursor = -1, timer = null, chart, series, scaleMode = 'normal';
   const fmt = (n) => Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
   const activeInstrument = () => instruments[els.symbol.value];
   const setStatus = (text, ready=false) => {
@@ -64,7 +64,6 @@
     els.time.textContent=new Date(c.time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST';
     els.progress.textContent='Candle '+(cursor+1)+' dari '+candles.length;
     els.range.value=String(cursor);
-    chart.timeScale().fitContent();
   };
   const step = () => {
     if(cursor < candles.length-1){cursor++;render();}
@@ -82,7 +81,7 @@
       width:els.chart.clientWidth,height:els.chart.clientHeight,
       layout:{background:{type:'solid',color:'#0b1426'},textColor:'#9fb2ce'},
       grid:{vertLines:{color:'rgba(150,180,220,.07)'},horzLines:{color:'rgba(150,180,220,.07)'}},
-      rightPriceScale:{borderColor:'rgba(150,180,220,.2)'},
+      rightPriceScale:{borderColor:'rgba(150,180,220,.2)',autoScale:true,mode:LightweightCharts.PriceScaleMode.Normal},
       timeScale:{borderColor:'rgba(150,180,220,.2)',timeVisible:true,secondsVisible:false},
       crosshair:{mode:LightweightCharts.CrosshairMode.Normal}
     });
@@ -116,6 +115,12 @@
       open:Number(c.mid.o),high:Number(c.mid.h),low:Number(c.mid.l),close:Number(c.mid.c)
     })).filter(c=>Number.isFinite(c.time)&&Number.isFinite(c.open)&&Number.isFinite(c.high)&&Number.isFinite(c.low)&&Number.isFinite(c.close));
   };
+  const applyScale = (mode) => {
+    scaleMode=mode;
+    chart.priceScale('right').applyOptions({autoScale:true,mode:mode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});
+    document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.scaleMode===mode));
+    if(candles.length) chart.timeScale().fitContent();
+  };
   const load = async () => {
     stop();candles=[];cursor=-1;series.setData([]);render();
     const symbol=els.symbol.value,item=activeInstrument(),interval=els.interval.value;
@@ -125,7 +130,7 @@
     if(start>Date.now()){els.message.textContent='Tanggal mulai tidak boleh di masa depan.';return;}
     if(item.market==='idr'){
       setStatus('API belum dikonfigurasi');
-      els.message.textContent=item.label+': belum ada endpoint candle resmi yang dikonfigurasi. FX_IDC hanya referensi dan tidak dapat dipakai sebagai feed replay.';
+      els.message.textContent=item.label+': belum ada endpoint candle resmi yang dikonfigurasi. FX_IDC hanya referensi dan tidak dapat dipakai sebagai feed replay. Grafik dikosongkan dengan sengaja agar tidak menampilkan harga instrumen sebelumnya.';
       return;
     }
     els.load.disabled=true;setStatus('Mengambil data…');
@@ -137,14 +142,17 @@
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       candles.sort((a,b)=>a.time-b.time);
       cursor=0;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
-      render();setStatus('Data siap',true);
+      render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Data siap',true);
       els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+'. Putar untuk mulai.';
     }catch(error){candles=[];cursor=-1;render();setStatus('Gagal memuat');els.message.textContent=error.message+' Periksa konfigurasi lalu coba lagi.';}
     finally{els.load.disabled=false;}
   };
   initChart();
-  els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;series.setData([]);render();updateInstrumentInfo();setStatus('Menunggu data');});
+  els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;series.setData([]);chart.timeScale().fitContent();render();updateInstrumentInfo();setStatus('Memuat market…');load();});
   els.load.addEventListener('click',load);
+  document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.addEventListener('click',()=>applyScale(btn.dataset.scaleMode)));
+  const autoBtn=document.getElementById('autoScale');
+  if(autoBtn) autoBtn.addEventListener('click',()=>{chart.priceScale('right').applyOptions({autoScale:true});if(candles.length)chart.timeScale().fitContent();});
   els.play.addEventListener('click',play);
   els.back.addEventListener('click',()=>{stop();if(cursor>0){cursor--;render();}});
   els.next.addEventListener('click',()=>{stop();step();});
