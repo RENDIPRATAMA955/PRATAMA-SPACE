@@ -23,6 +23,8 @@
   let selectedSide = 'BUY', activeDrawTool = '', drawings = [], draft = null;
   let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
   let oscillatorVisible = {rsi:false,macd:false}, currentDrawKey = '', currentAccountKey = '';
+  const entryPriceLines = new Map();
+  let runningPnlLine = null;
 
   const accountMarkup = `
     <section class="replay-panel paper-panel" id="paperTrading">
@@ -76,19 +78,50 @@
   function isReplay(){return !!replay()?.replayMode&&currentPrice()!==null;}
   function pnlFor(p,price){const units=positionUnits(p);return(p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)*units;}
   function updateLotSpec(){const el=$('paperLotSpec');if(el)el.textContent=contractSpec().label;}
+  function netPnlFor(p,price){
+    if(!Number.isFinite(price))return 0;
+    const units=positionUnits(p),exitFee=price*units*feeRate;
+    return pnlFor(p,price)-Number(p.entryFee||0)-exitFee;
+  }
+  function updateChartTradeLines(price){
+    const series=replay()?.series;
+    if(!series)return;
+    const activeIds=new Set(account.positions.map(p=>p.id));
+    entryPriceLines.forEach((line,id)=>{
+      if(!activeIds.has(id)){series.removePriceLine(line);entryPriceLines.delete(id);}
+    });
+    account.positions.forEach(p=>{
+      const color=p.side==='BUY'?'#26c99a':'#ef647d';
+      const title=(p.side==='BUY'?'LONG':'SHORT')+' '+lotFmt(p.lots)+' lot · ENTRY';
+      const options={price:p.entryPrice,color,lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title};
+      const line=entryPriceLines.get(p.id);
+      if(line)line.applyOptions(options);
+      else entryPriceLines.set(p.id,series.createPriceLine(options));
+    });
+    if(!Number.isFinite(price)||!account.positions.length){
+      if(runningPnlLine){series.removePriceLine(runningPnlLine);runningPnlLine=null;}
+      return;
+    }
+    const running=account.positions.reduce((sum,p)=>sum+netPnlFor(p,price),0);
+    const positive=running>=0;
+    const options={price,color:positive?'#26c99a':'#ef647d',lineWidth:2,lineStyle:LightweightCharts.LineStyle.Solid,axisLabelVisible:true,title:'RUNNING P/L '+(positive?'+':'')+money(running)};
+    if(runningPnlLine)runningPnlLine.applyOptions(options);
+    else runningPnlLine=series.createPriceLine(options);
+  }
   function renderAccount(){
-    const price=currentPrice(),positions=account.positions,floating=positions.reduce((sum,p)=>sum+(price===null?0:pnlFor(p,price)),0),locked=positions.reduce((sum,p)=>sum+p.margin,0);
-    $('paperBalance').textContent=money(account.balance);$('paperEquity').textContent=money(account.balance+locked+floating);
+    const price=currentPrice(),positions=account.positions,grossFloating=positions.reduce((sum,p)=>sum+(price===null?0:pnlFor(p,price)),0),floating=positions.reduce((sum,p)=>sum+(price===null?0:netPnlFor(p,price)),0),locked=positions.reduce((sum,p)=>sum+p.margin,0),estimatedExitFees=positions.reduce((sum,p)=>sum+(price===null?0:price*positionUnits(p)*feeRate),0);
+    $('paperBalance').textContent=money(account.balance);$('paperEquity').textContent=money(account.balance+locked+grossFloating-estimatedExitFees);
     $('paperFloating').textContent=(floating>=0?'+':'')+money(floating);$('paperFloating').classList.toggle('is-negative',floating<0);$('paperFloating').classList.toggle('is-positive',floating>0);
     $('paperTopPnl').textContent=(floating>=0?'+':'')+money(floating);$('paperTopPnl').classList.toggle('is-negative',floating<0);$('paperTopPnl').classList.toggle('is-positive',floating>0);$('paperTopPositions').textContent=positions.length+' posisi terbuka';
+    updateChartTradeLines(price);
     $('paperPositionCount').textContent=String(positions.length);$('paperOpenMeta').textContent=positions.length+' posisi';
     const enabled=isReplay();$('paperMode').textContent=enabled?'REPLAY AKTIF':'MENUNGGU REPLAY';$('paperMode').classList.toggle('is-ready',enabled);$('paperOpen').disabled=!enabled;$('paperOpen').textContent=selectedSide==='BUY'?'BUY / LONG':'SELL / SHORT';
     const mark=price??0;
     $('paperCloseAll').disabled=!enabled||!positions.length;
     $('paperCloseLong').disabled=!enabled||!positions.some(p=>p.side==='BUY');
     $('paperCloseShort').disabled=!enabled||!positions.some(p=>p.side==='SELL');
-    $('paperCloseProfit').disabled=!enabled||!positions.some(p=>pnlFor(p,mark)-p.entryFee-mark*positionUnits(p)*feeRate>0);
-    $('paperCloseLoss').disabled=!enabled||!positions.some(p=>pnlFor(p,mark)-p.entryFee-mark*positionUnits(p)*feeRate<0);
+    $('paperCloseProfit').disabled=!enabled||!positions.some(p=>netPnlFor(p,mark)>0);
+    $('paperCloseLoss').disabled=!enabled||!positions.some(p=>netPnlFor(p,mark)<0);
     if(!enabled)$('paperMessage').textContent='Transaksi aktif hanya saat mode Replay berjalan atau dijeda pada candle tertentu.';
     if(!positions.length)$('paperPositions').textContent='Belum ada posisi.';
     else{
@@ -99,7 +132,7 @@
         row.querySelector('.paper-position-main b').textContent=(p.side==='BUY'?'LONG':'SHORT')+' · '+lotFmt(p.lots)+' lot';
         row.querySelector('.paper-position-main small').textContent=new Date(p.entryTime*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
         row.querySelector('.paper-position-price b').textContent=money(p.entryPrice);row.querySelector('.paper-position-price small').textContent='Harga masuk';
-        row.querySelector('.paper-position-pl').textContent=(pl>=0?'+':'')+money(pl);row.querySelector('.paper-position-pl').classList.add(pl<0?'is-negative':'is-positive');
+        const net=netPnlFor(p,current);row.querySelector('.paper-position-pl').textContent=(net>=0?'+':'')+money(net);row.querySelector('.paper-position-pl').classList.add(net<0?'is-negative':'is-positive');
         const close=row.querySelector('button');close.disabled=!enabled;close.addEventListener('click',()=>closePosition(p.id));$('paperPositions').appendChild(row);
       });
     }
@@ -130,7 +163,7 @@
   }
   function closeFilteredPositions(filter,label,confirmAction=false){
     if(!isReplay()){$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return;}
-    const price=currentPrice(),ids=account.positions.filter(p=>filter(p,pnlFor(p,price)-p.entryFee-price*positionUnits(p)*feeRate)).map(p=>p.id);
+    const price=currentPrice(),ids=account.positions.filter(p=>filter(p,netPnlFor(p,price))).map(p=>p.id);
     if(!ids.length){$('paperMessage').textContent='Tidak ada posisi yang memenuhi kriteria '+label+'.';return;}
     if(confirmAction&&!window.confirm('Tutup '+ids.length+' posisi sekaligus?'))return;
     ids.forEach(id=>closePosition(id,true));saveAccount();renderAccount();$('paperMessage').textContent=ids.length+' posisi berhasil ditutup: '+label+'.';
