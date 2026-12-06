@@ -120,7 +120,7 @@
     });
     account.pendingOrders.forEach(o=>{
       const direction=o.side==='BUY'?1:-1;
-      [[o.slPips===null?null:o.limitPrice-direction*Number(o.slPips)*pipStep(),stopPriceLines,'SL','#ef647d'],[o.tpPips===null?null:o.limitPrice+direction*Number(o.tpPips)*pipSize(),targetPriceLines,'TP','#26c99a']].forEach(item=>{
+      [[o.slPips===null?null:o.limitPrice-direction*Number(o.slPips)*pipStep(),stopPriceLines,'SL','#ef647d'],[o.tpPips===null?null:o.limitPrice+direction*Number(o.tpPips)*pipStep(),targetPriceLines,'TP','#26c99a']].forEach(item=>{
         const level=item[0],map=item[1],label=item[2],tint=item[3];
         if(!Number.isFinite(Number(level))||Number(level)<=0){const old=map.get(o.id);if(old){series.removePriceLine(old);map.delete(o.id);}return;}
         const opts={price:Number(level),color:tint,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:label+' · '+(o.side==='BUY'?'BUY LIMIT':'SELL LIMIT')};
