@@ -295,25 +295,60 @@
   function drawingPoint(e){const rect=chartEl.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,time=replay().chart.timeScale().coordinateToTime(x),price=replay().series.coordinateToPrice(y);if(time==null||!Number.isFinite(price))return null;return{time:timeToSeconds(time),price,x,y};}
   const distanceToSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};
   function hitDrawing(p){for(let i=drawings.length-1;i>=0;i--){const d=drawings[i],a=pointFor(d.a),b=pointFor(d.b);if(!a||!b)continue;if(Math.hypot(p.x-a.x,p.y-a.y)<=11)return{drawing:d,handle:'a'};if(Math.hypot(p.x-b.x,p.y-b.y)<=11)return{drawing:d,handle:'b'};if(d.type==='trend'&&distanceToSegment(p,a,b)<=9)return{drawing:d,handle:'move'};if(d.type==='rect'&&p.x>=Math.min(a.x,b.x)-7&&p.x<=Math.max(a.x,b.x)+7&&p.y>=Math.min(a.y,b.y)-7&&p.y<=Math.max(a.y,b.y)+7)return{drawing:d,handle:'move'};if(d.type==='fib'&&p.x>=Math.min(a.x,b.x)-5&&p.x<=Math.max(a.x,b.x)+25){const hi=Math.max(d.a.price,d.b.price),lo=Math.min(d.a.price,d.b.price),levels=[0,.236,.382,.5,.618,.786,1];if(levels.some(v=>Math.abs(p.y-replay().series.priceToCoordinate(hi-(hi-lo)*v))<7))return{drawing:d,handle:'move'};}}return null;}
-  function syncDrawingToolbar(){const lock=$('toggleDrawingLock'),del=$('deleteSelectedDrawing'),status=$('drawToolStatus');if(lock){lock.disabled=!selectedDrawing;lock.textContent=selectedDrawing?.locked?'♙':'♧';lock.title=selectedDrawing?.locked?'Buka kunci objek':'Kunci objek terpilih';lock.classList.toggle('is-active',!!selectedDrawing?.locked);}if(del)del.disabled=!selectedDrawing;if(status)status.textContent=activeDrawTool==='select'?(selectedDrawing?(selectedDrawing.locked?'Objek terkunci · harga/waktu':'Objek dipilih · drag untuk pindah'):'Pilih objek · terkunci pada harga/waktu'):({trend:'Tarik untuk membuat trendline',fib:'Tarik untuk membuat Fibonacci',rect:'Tarik untuk membuat kotak'}[activeDrawTool]||'Pilih objek · terkunci pada harga/waktu');}
+  function syncDrawingToolbar(){
+    const lock=$('toggleDrawingLock'),del=$('deleteSelectedDrawing'),status=$('drawToolStatus');
+    if(lock){lock.disabled=!selectedDrawing;lock.textContent=selectedDrawing?.locked?'🔒':'🔓';lock.title=selectedDrawing?.locked?'Buka kunci objek':'Kunci objek terpilih';lock.classList.toggle('is-active',!!selectedDrawing?.locked);}
+    if(del)del.disabled=!selectedDrawing;
+    if(status)status.textContent=activeDrawTool==='select'?(selectedDrawing?(selectedDrawing.locked?'Objek terkunci pada harga/waktu':'Objek dipilih · drag untuk pindah'):'Pilih objek · klik lalu drag'):({trend:'Tarik pada chart untuk membuat trendline',fib:'Tarik pada chart untuk membuat Fibonacci',rect:'Tarik pada chart untuk membuat kotak'}[activeDrawTool]||'Pilih objek');
+    chartEl.style.touchAction=(activeDrawTool!=='select'||(selectedDrawing&&!selectedDrawing.locked))?'none':'pan-x pan-y';
+  }
   function initDrawings(){
-    if(overlay)return;chartEl.style.position='relative';overlay=document.createElement('canvas');overlay.className='replay-drawing-overlay';overlay.setAttribute('aria-label','Lapisan alat gambar chart');chartEl.appendChild(overlay);ctx=overlay.getContext('2d');
-    chartEl.addEventListener('pointerdown',e=>{if(!replay().candles.length)return;const p=drawingPoint(e);if(!p)return;
-      if(activeDrawTool&&activeDrawTool!=='select'){draft={type:activeDrawTool,a:{time:p.time,price:p.price},b:{time:p.time,price:p.price}};dragState={mode:'create',pointerId:e.pointerId};e.target.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();return;}
+    if(overlay)return;
+    chartEl.style.position='relative';
+    overlay=document.createElement('canvas');overlay.className='replay-drawing-overlay';overlay.setAttribute('aria-label','Lapisan alat gambar chart');chartEl.appendChild(overlay);ctx=overlay.getContext('2d');
+    const stopEvent=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();};
+    chartEl.addEventListener('pointerdown',e=>{
+      if(!replay()?.candles?.length)return;
+      const p=drawingPoint(e);if(!p)return;
+      if(activeDrawTool!=='select'){
+        draft={type:activeDrawTool,a:{time:p.time,price:p.price},b:{time:p.time,price:p.price}};
+        dragState={mode:'create',pointerId:e.pointerId};try{chartEl.setPointerCapture(e.pointerId);}catch(_){}
+        stopEvent(e);drawCanvas();return;
+      }
       const hit=hitDrawing(p);selectedDrawing=hit?.drawing||null;syncDrawingToolbar();drawCanvas();
-      if(hit&&!hit.drawing.locked){dragState={mode:hit.handle==='move'?'move':'handle',handle:hit.handle,drawing:hit.drawing,last:{time:p.time,price:p.price}};e.target.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();}
+      if(!hit)return;
+      stopEvent(e);
+      if(hit.drawing.locked)return;
+      dragState={mode:hit.handle==='move'?'move':'handle',handle:hit.handle,drawing:hit.drawing,last:{time:p.time,price:p.price},pointerId:e.pointerId};
+      try{chartEl.setPointerCapture(e.pointerId);}catch(_){}
     },true);
-    chartEl.addEventListener('pointermove',e=>{if(!dragState)return;const p=drawingPoint(e);if(!p)return;const d=dragState;
+    window.addEventListener('pointermove',e=>{
+      if(!dragState||e.pointerId!==dragState.pointerId)return;
+      const p=drawingPoint(e);if(!p)return;const d=dragState;
       if(d.mode==='create'){draft.b={time:p.time,price:p.price};drawCanvas();}
       else if(d.mode==='handle'){d.drawing[d.handle]={time:p.time,price:p.price};drawCanvas();}
       else if(d.mode==='move'){const dt=p.time-d.last.time,dp=p.price-d.last.price;d.drawing.a.time+=dt;d.drawing.b.time+=dt;d.drawing.a.price+=dp;d.drawing.b.price+=dp;d.last={time:p.time,price:p.price};drawCanvas();}
-      e.preventDefault();e.stopPropagation();
+      stopEvent(e);
     },true);
-    const finish=e=>{if(!dragState)return;if(dragState.mode==='create'&&draft){drawings.push(draft);selectedDrawing=draft;draft=null;}dragState=null;saveDrawings();syncDrawingToolbar();drawCanvas();if(e?.stopPropagation)e.stopPropagation();};
-    chartEl.addEventListener('pointerup',finish,true);chartEl.addEventListener('pointercancel',()=>{draft=null;dragState=null;drawCanvas();},true);
-    overlay.style.pointerEvents='none';setCanvasSize();new ResizeObserver(setCanvasSize).observe(chartEl);replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
+    const finish=e=>{
+      if(!dragState|| (e.pointerId!=null&&e.pointerId!==dragState.pointerId))return;
+      if(dragState.mode==='create'&&draft){drawings.push(draft);selectedDrawing=draft;draft=null;}
+      dragState=null;saveDrawings();syncDrawingToolbar();drawCanvas();
+      if(e.cancelable)stopEvent(e);
+    };
+    window.addEventListener('pointerup',finish,true);
+    window.addEventListener('pointercancel',e=>{if(!dragState||e.pointerId!==dragState.pointerId)return;draft=null;dragState=null;syncDrawingToolbar();drawCanvas();},true);
+    overlay.style.pointerEvents='none';
+    setCanvasSize();
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(setCanvasSize).observe(chartEl);
+    replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
   }
-  function chooseDrawTool(tool){activeDrawTool=tool;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));if(overlay)overlay.classList.toggle('is-drawing',!!activeDrawTool&&activeDrawTool!=='select');syncDrawingToolbar();}
+  function chooseDrawTool(tool){
+    activeDrawTool=tool;selectedDrawing=null;dragState=null;draft=null;
+    document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));
+    if(overlay)overlay.classList.toggle('is-drawing',activeDrawTool!=='select');
+    syncDrawingToolbar();drawCanvas();
+  }
   document.querySelectorAll('[data-draw-tool]').forEach(btn=>btn.addEventListener('click',()=>chooseDrawTool(btn.dataset.drawTool)));
   $('toggleDrawingLock').addEventListener('click',()=>{if(!selectedDrawing)return;selectedDrawing.locked=!selectedDrawing.locked;saveDrawings();syncDrawingToolbar();drawCanvas();});
   $('deleteSelectedDrawing').addEventListener('click',()=>{if(!selectedDrawing)return;drawings=drawings.filter(d=>d!==selectedDrawing);selectedDrawing=null;saveDrawings();syncDrawingToolbar();drawCanvas();});
