@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#050711">
- <meta name="description" content="Latihan trading crypto dan forex dengan candle historis Binance dan OANDA.">
+ <meta name="description" content="Latihan trading crypto, forex, dan gold dengan candle historis dari penyedia data resmi.">
  <title>Market Bar Replay — PRATAMA SPACE</title>
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,17 +26,20 @@
  <header class="topbar"><a class="wordmark" href="index.html">PRATAMA <span>SPACE</span><small>PERSONAL LEARNING SPACE</small></a><div class="orb-controls"><button class="orb-button music-button" id="musicButton" type="button" aria-label="Buka pemutar musik" aria-expanded="false" aria-controls="musicPanel"><span class="orb-icon music-glyph"><i></i><i></i><i></i><i></i></span></button></div><section class="music-panel" id="musicPanel" aria-label="Pemutar musik" hidden><div class="music-panel-top"><span class="music-eyebrow">PRATAMA SPACE AUDIO</span><span class="music-status" id="musicStatus"><i></i> READY</span></div><div class="music-track"><div class="music-cover" aria-hidden="true"><span>♪</span></div><div class="music-track-copy"><strong>NOW PLAYING</strong><span>PERSONAL AUDIO EXPERIENCE</span></div></div><div class="music-controls"><button class="music-play" id="musicPlay" type="button" aria-label="Putar musik"><span>▶</span></button><input class="music-progress" id="musicProgress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi musik"><span class="music-time" id="musicTime">--:--</span></div><audio id="siteMusic" preload="metadata" src="musik.mp3"></audio></section></header>
  <main class="replay-page">
   <a class="replay-back" href="index.html">← Kembali ke Beranda</a>
-  <div class="replay-heading"><div><span class="crypto-eyebrow">BINANCE SPOT + OANDA · HISTORICAL MARKET PRACTICE</span><h1>Market Bar Replay</h1><p>Pilih crypto atau salah satu dari tiga instrumen Forex: XAU/USD, USD/IDR, dan JPY/IDR. Latih strategi menggunakan candle historis. Tidak ada order sungguhan yang dikirim.</p></div><span class="replay-status" id="dataStatus"><i></i> Menunggu data</span></div>
+  <div class="replay-heading"><div><span class="crypto-eyebrow">BINANCE SPOT + OANDA + FX REFERENCES</span><h1>Market Bar Replay</h1><p>Satu daftar instrumen untuk Crypto, Forex, dan Gold. Sumber candle mengikuti penyedia masing-masing; tidak ada order sungguhan yang dikirim.</p></div><span class="replay-status" id="dataStatus"><i></i> Menunggu data</span></div>
   <section class="replay-panel replay-config" aria-label="Pengaturan market">
-   <label>Pasar<select id="marketSelect"><option value="crypto">Cryptocurrency · Binance</option><option value="forex">Forex · OANDA</option></select></label>
-   <label>Instrumen<select id="symbolSelect"><option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option></select></label>
+   <label>Instrumen<select id="symbolSelect">
+    <optgroup label="Crypto · Binance Spot"><option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option></optgroup>
+    <optgroup label="Forex · FX_IDC reference"><option value="USD_IDR">USD/IDR</option><option value="JPY_IDR">JPY/IDR</option></optgroup>
+    <optgroup label="Gold · OANDA"><option value="XAU_USD">XAU/USD</option></optgroup>
+   </select></label>
    <label>Timeframe<select id="intervalSelect"><option value="1m">1 menit</option><option value="5m">5 menit</option><option value="15m">15 menit</option><option value="30m">30 menit</option><option value="1h">1 jam</option><option value="4h">4 jam</option><option value="1d">1 hari</option></select></label>
    <label>Mulai dari tanggal<input id="startDate" type="date"></label>
    <button class="replay-primary" id="loadData" type="button">Muat candle</button>
   </section>
   <section class="replay-panel chart-panel">
    <div class="chart-topline"><div><strong id="chartSymbol">BTC/USDT</strong><span id="chartInterval">1 menit</span></div><span class="chart-price" id="currentPrice">—</span></div>
-   <div id="replayChart" class="replay-chart" role="img" aria-label="Grafik candlestick historis crypto"></div>
+   <div id="replayChart" class="replay-chart" role="img" aria-label="Grafik candlestick historis market"></div>
    <div class="replay-controls"><button id="stepBack" class="replay-control" type="button" aria-label="Satu candle sebelumnya">−1</button><button id="playPause" class="replay-primary" type="button">▶ Putar</button><button id="stepForward" class="replay-control" type="button" aria-label="Satu candle berikutnya">+1</button><label class="speed-control">Kecepatan<select id="speedSelect"><option value="1000">1×</option><option value="500">2×</option><option value="200">5×</option><option value="80">10×</option></select></label></div>
    <div class="replay-progress"><span id="progressLabel">Belum ada candle</span><input id="replayRange" type="range" min="0" max="0" value="0" step="1" aria-label="Posisi candle replay"></div>
   </section>
@@ -46,7 +49,7 @@
    <article class="replay-panel"><span class="replay-stat-label">Sumber data</span><strong id="dataProvider">Binance Spot</strong><small id="dataProviderNote">Data publik · OHLCV</small></article>
   </section>
   <p class="replay-note" id="replayMessage" role="status">Pilih instrumen, timeframe, dan tanggal, lalu muat candle untuk memulai.</p>
-  <p class="replay-disclaimer">Mode latihan. Data crypto berasal dari Binance Spot; data forex berasal dari OANDA melalui proxy server pribadi. Ketersediaan pasangan mengikuti akun dan penyedia data. Fitur ini bukan saran investasi.</p>
+  <p class="replay-disclaimer">Mode latihan. BTC/USDT dan ETH/USDT menggunakan Binance Spot; XAU/USD menggunakan OANDA. USD/IDR dan JPY/IDR memakai FX_IDC hanya sebagai referensi sampai API candle resmi dikonfigurasi. Sumber referensi tidak dicampur dengan candle replay.</p>
  </main>
  <footer><span>© <span id="year"></span> PRATAMA SPACE — Rendi Pratama</span><a href="index.html">Kembali ke beranda ↑</a></footer>
 </body>
