@@ -20,7 +20,7 @@
   let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
   let oscillatorVisible = {rsi:false,macd:false}, currentDrawKey = '', currentAccountKey = '';
 
-  const accountMarkup = \`
+  const accountMarkup = `
     <section class="replay-panel paper-panel" id="paperTrading">
       <div class="paper-heading"><div><span class="crypto-eyebrow">SIMULATED EXECUTION · NO REAL ORDERS</span><h2>Virtual Trading</h2><p>Transaksi memakai harga penutupan candle replay aktif. Buy membuka posisi long, Sell membuka posisi short.</p></div><span class="paper-mode" id="paperMode">MENUNGGU REPLAY</span></div>
       <div class="paper-account-grid">
@@ -38,11 +38,11 @@
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
       <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
       <p class="paper-footnote">Modal awal 10.000 USDT untuk BTC/ETH/XAU dan Rp100.000.000 untuk USDT/IDR. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
-    </section>\`;
-  const drawMarkup = \`
+    </section>`;
+  const drawMarkup = `
     <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawings" class="chart-tool">Hapus semua</button></div>
     <div class="chart-toolbar chart-advanced-indicators" aria-label="Indikator tambahan"><span>INDIKATOR</span><button type="button" class="chart-tool" data-advanced-indicator="sma20">SMA 20</button><button type="button" class="chart-tool" data-advanced-indicator="sma50">SMA 50</button><button type="button" class="chart-tool" data-advanced-indicator="sma200">SMA 200</button><button type="button" class="chart-tool" data-advanced-indicator="bb">Bollinger Bands</button><span class="chart-toolbar-spacer"></span><button type="button" class="chart-tool" data-oscillator="rsi">RSI</button><button type="button" class="chart-tool" data-oscillator="macd">MACD</button></div>
-    <div class="oscillator-stack" id="oscillatorStack"></div>\`;
+    <div class="oscillator-stack" id="oscillatorStack"></div>`;
   const chartPanel = document.querySelector('.chart-panel');
   if (chartPanel) {
     const oldToolbar = chartPanel.querySelector('.chart-toolbar.chart-indicators');
