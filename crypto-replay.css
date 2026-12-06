@@ -57,3 +57,11 @@
 .chart-toolbar>span{margin-right:5px;color:#8196b5;font-size:.58rem;font-weight:800;letter-spacing:.12em}
 .chart-tool{padding:6px 11px;border:1px solid #9ccfff30;border-radius:8px;background:#ffffff08;color:#a9bdd8;font:inherit;font-size:.64rem;font-weight:750;cursor:pointer}
 .chart-tool:hover,.chart-tool.is-active{border-color:#65cfff99;background:#1b75ad35;color:#e6f7ff}
+
+/* App-like chart interaction tools */
+.chart-toolbar{flex-wrap:wrap;row-gap:7px}
+.chart-toolbar-spacer{flex:1}
+.chart-tool{min-height:32px;touch-action:manipulation}
+.replay-chart{touch-action:pan-x pan-y}
+.chart-indicators{margin-top:0}
+@media(max-width:700px){.chart-toolbar{gap:6px;margin-left:0}.chart-toolbar>span{font-size:.55rem}.chart-tool{padding:7px 9px;font-size:.62rem}.replay-chart{height:min(58vh,430px);min-height:300px}}
