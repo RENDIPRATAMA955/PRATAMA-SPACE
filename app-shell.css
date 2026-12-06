@@ -486,13 +486,14 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 }
 
 
-/* ===== Topbar auto-hide: sejajar dengan perilaku tab bawah ===== */
+/* ===== Topbar auto-hide: use top offset for reliable iOS Safari movement ===== */
 header.topbar,.topbar{
-  transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .25s ease,filter .25s ease;
-  will-change:transform,opacity;
+  transition:top .34s cubic-bezier(.2,.75,.25,1),opacity .25s ease,filter .25s ease !important;
+  will-change:top,opacity;
 }
 header.topbar.is-hidden,.topbar.is-hidden{
-  transform:translate(-50%,calc(-100% - 28px)) !important;
+  top:-160px !important;
+  transform:translateX(-50%) !important;
   opacity:0;
   filter:blur(5px);
   pointer-events:none;
