@@ -2,7 +2,7 @@
    Halaman: jaringan dulu, cadangan dari cache (jadi pembaruan langsung terlihat).
    File statis: tampil dari cache lalu diperbarui di latar belakang.
    Naikkan CACHE_VERSION setiap kali ada rilis besar. */
-const CACHE_VERSION = 'v85-chart-tools-repair';
+const CACHE_VERSION = 'v86-chart-overlay-layout-fix';
 const CACHE = 'pratama-space-' + CACHE_VERSION;
 const CORE = [
   './', 'index.html', 'profil.html', 'tentang.html', 'keahlian.html', 'proyek.html', 'kontak.html',
