@@ -19,15 +19,21 @@ body.as-app{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 
 /* ===== Tab bawah ===== */
 .as-tabbar{
-  position:fixed;z-index:40;left:50%;transform:translateX(-50%);
+  position:fixed;z-index:40;left:50%;transform:translateX(-50%) translateY(0);
   bottom:calc(12px + env(safe-area-inset-bottom,0px));
   width:min(calc(100% - 24px),520px);
   display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px;
-  border:1px solid rgba(218,231,255,.26);border-radius:24px;
-  background:rgba(8,14,30,.92);
-  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.14),0 14px 40px rgba(0,0,0,.65),0 0 30px rgba(47,123,255,.12);
+  border:1px solid rgba(218,231,255,.28);border-radius:24px;
+  background:rgba(8,14,30,.72);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.17),0 16px 42px rgba(0,0,0,.42),0 0 32px rgba(47,123,255,.16);
+  transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .25s ease,filter .25s ease;
+  will-change:transform,opacity;
   view-transition-name:as-tabbar;
+}
+.as-tabbar.is-hidden{
+  transform:translateX(-50%) translateY(calc(100% + 26px));
+  opacity:0;filter:blur(5px);pointer-events:none;
 }
 .as-tab{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -38,9 +44,12 @@ body.as-app{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .as-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .as-tab:active svg{transform:scale(.88)}
 .as-tab.is-active{color:#e8f9ff;background:linear-gradient(180deg,rgba(58,141,255,.2),rgba(109,220,255,.07));box-shadow:inset 0 0 0 1px rgba(109,220,255,.28)}
+.as-tab::before{content:"";position:absolute;top:3px;left:50%;width:18px;height:3px;border-radius:99px;background:var(--as-cyan);box-shadow:0 0 10px rgba(109,220,255,.75);opacity:0;transform:translateX(-50%) scaleX(.35);transition:opacity .22s ease,transform .28s cubic-bezier(.2,.75,.25,1)}
+.as-tab.is-active::before{opacity:1;transform:translateX(-50%) scaleX(1)}
 .as-tab.is-active svg{color:var(--as-cyan);filter:drop-shadow(0 0 6px rgba(109,220,255,.65))}
 .as-tab:focus-visible{outline:2px solid var(--as-cyan);outline-offset:1px}
 @media(max-width:360px){.as-tab{font-size:.56rem}}
+@media(prefers-reduced-motion:reduce){.as-tabbar,.as-tab,.as-tab svg,.as-tab::before{transition:none!important}.as-tabbar.is-hidden{filter:none}}
 /* Sembunyikan tab saat jendela (modal) flashcard terbuka */
 body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
 
