@@ -200,13 +200,16 @@
    audioContext.resume().then(()=>{
     if(audioContext.state!=='running')return;
     const ctx=audioContext,now=performance.now(),elapsed=now-introStartedAt;
+    const introGain=ctx.createGain(),introCompressor=ctx.createDynamicsCompressor();
+    introGain.gain.value=1;introCompressor.threshold.value=-19;introCompressor.knee.value=16;introCompressor.ratio.value=5;introCompressor.attack.value=.004;introCompressor.release.value=.18;
+    introGain.connect(introCompressor);introCompressor.connect(ctx.destination);
     const tone=(freq,duration,volume=.045,type='sine',delay=0,endFreq=null)=>{
      const t=ctx.currentTime+delay/1000,o=ctx.createOscillator(),g=ctx.createGain();
      o.type=type;o.frequency.setValueAtTime(freq,t);
      if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t+duration);
-     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.025);
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.13,volume*1.65),t+.025);
      g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-     o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.03);
+     o.connect(g);g.connect(introGain);o.start(t);o.stop(t+duration+.03);
     };
     const sweep=(duration=.65,volume=.055,delay=0)=>{
      const t=ctx.currentTime+delay/1000,n=Math.max(1,Math.floor(ctx.sampleRate*duration));
@@ -215,9 +218,9 @@
      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
      source.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(180,t);
      filter.frequency.exponentialRampToValueAtTime(4200,t+duration*.72);
-     gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(volume,t+.12);
+     gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(Math.min(.14,volume*1.65),t+.12);
      gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-     source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+     source.connect(filter);filter.connect(gain);gain.connect(introGain);
      source.start(t);source.stop(t+duration);
     };
     const cues=[
