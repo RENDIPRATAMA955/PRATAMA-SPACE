@@ -236,7 +236,41 @@
   };
   els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;replayMode=false;series.setData([]);render();updateInstrumentInfo();setStatus('Memuat market…');load();});
   els.load.addEventListener('click',load);
-  const enterReplay=()=>{if(!candles.length)return;stop();replayMode=true;cursor=replayStartIndex;els.enterReplay.disabled=true;els.returnLive.disabled=false;els.play.disabled=false;els.back.disabled=cursor<=replayStartIndex;els.next.disabled=false;els.range.disabled=false;els.range.min=String(replayStartIndex);els.range.max=String(candles.length-1);els.range.value=String(cursor);render();chart.timeScale().fitContent();els.message.textContent='Mode Replay aktif dari tanggal yang dipilih. '+replayStartIndex+' candle sebelumnya tetap menjadi konteks analisis teknikal.';};
+  let pickedChartIndex=null, pickingReplayStart=false;
+  const startMode=document.getElementById('replayStartMode');
+  const startTime=document.getElementById('replayStartTime');
+  const barsBack=document.getElementById('replayBarsBack');
+  const pickStartButton=document.getElementById('pickReplayStart');
+  const chooseReplayStart=()=>{
+    if(!candles.length)return null;
+    const mode=startMode?.value||'date';
+    if(mode==='first')return 0;
+    if(mode==='last')return candles.length-1;
+    if(mode==='chart')return Number.isInteger(pickedChartIndex)?pickedChartIndex:null;
+    if(mode==='bars')return Math.max(0,candles.length-1-Number(barsBack?.value||100));
+    const stamp=new Date(els.date.value+'T'+((mode==='datetime'&&startTime?.value)?startTime.value:'00:00')+':00+09:00').getTime()/1000;
+    if(!Number.isFinite(stamp))return null;
+    return candles.findIndex(c=>c.time>=stamp);
+  };
+  const enterReplay=()=>{
+    if(!candles.length)return;
+    const chosen=chooseReplayStart();
+    if(!Number.isInteger(chosen)||chosen<0||chosen>=candles.length){
+      els.message.textContent= startMode?.value==='chart'?'Pilih candle pada chart terlebih dahulu.':'Titik mulai tidak tersedia dalam data yang dimuat. Ubah tanggal/jam atau muat data lagi.';
+      return;
+    }
+    replayStartIndex=chosen;stop();replayMode=true;cursor=replayStartIndex;
+    els.enterReplay.disabled=true;els.returnLive.disabled=false;els.play.disabled=false;els.back.disabled=true;els.next.disabled=false;els.range.disabled=false;
+    els.range.min=String(replayStartIndex);els.range.max=String(candles.length-1);els.range.value=String(cursor);
+    render();chart.timeScale().setVisibleLogicalRange({from:Math.max(0,cursor-100),to:Math.min(candles.length-1,cursor+30)});
+    els.message.textContent='Replay dimulai dari '+new Date(candles[cursor].time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST. '+replayStartIndex+' candle sebelumnya tersedia sebagai konteks analisis.';
+  };
+  startMode?.addEventListener('change',()=>{if(startMode.value==='chart')els.message.textContent='Tekan “Pilih candle di chart”, lalu ketuk candle yang ingin dijadikan titik mulai.';});
+  pickStartButton?.addEventListener('click',()=>{
+    if(!candles.length){els.message.textContent='Muat data candle terlebih dahulu.';return;}
+    pickingReplayStart=true;startMode.value='chart';pickStartButton.classList.add('is-active');
+    els.message.textContent='Mode pemilihan titik mulai aktif. Ketuk candle pada chart.';
+  });
   els.enterReplay?.addEventListener('click',enterReplay);
   els.returnLive?.addEventListener('click',()=>{stop();replayMode=false;cursor=-1;render();els.enterReplay.disabled=false;els.returnLive.disabled=true;els.play.disabled=true;els.back.disabled=true;els.next.disabled=true;els.range.disabled=true;chart.timeScale().fitContent();els.message.textContent='Kembali ke tampilan market terbaru. Tekan Mulai Replay untuk memulai sesi replay.';});
   document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.addEventListener('click',()=>applyScale(btn.dataset.scaleMode)));
@@ -285,6 +319,15 @@
   });
   document.getElementById('clearDrawings')?.addEventListener('click',clearDrawings);
   chart.subscribeClick(param=>{
+    if(pickingReplayStart&&param.time!=null){
+      const clicked=typeof param.time==='number'?param.time:Date.UTC(param.time.year,param.time.month-1,param.time.day)/1000;
+      let nearest=0,best=Infinity;
+      candles.forEach((c,i)=>{const d=Math.abs(c.time-clicked);if(d<best){best=d;nearest=i;}});
+      pickedChartIndex=nearest;pickingReplayStart=false;pickStartButton?.classList.remove('is-active');
+      if(startMode)startMode.value='chart';
+      els.message.textContent='Titik mulai dipilih: '+new Date(candles[nearest].time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST · candle ke-'+(nearest+1)+'. Tekan Mulai Replay.';
+      return;
+    }
     if(!drawingMode||!param.point||!param.seriesData)return;
     const price=series.coordinateToPrice(param.point.y);
     if(!Number.isFinite(price))return;
