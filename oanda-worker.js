@@ -2,7 +2,7 @@
    Set secrets: OANDA_ACCOUNT_ID, OANDA_API_TOKEN.
    Optional variable: OANDA_ENV=practice or live.
    Deploy this Worker separately; keep credentials in Worker secrets only. */
-const ALLOWED = new Set(['USD_JPY','EUR_USD','GBP_USD','AUD_USD','USD_CAD','XAU_USD','JPY_IDR','USD_IDR']);
+const ALLOWED = new Set(['XAU_USD','USD_IDR','JPY_IDR']);
 const GRANULARITIES = new Set(['M1','M5','M15','M30','H1','H4','D']);
 const cors = {
   'Access-Control-Allow-Origin': '*',
