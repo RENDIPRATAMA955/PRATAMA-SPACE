@@ -7,7 +7,7 @@ const PAIRS = {
 };
 const INTERVALS = new Set(['1min','5min','15min','30min','1h','4h','1day']);
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://rendipratama955.github.io',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400'
