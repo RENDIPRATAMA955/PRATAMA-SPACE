@@ -40,7 +40,7 @@
       <p class="paper-footnote">Modal awal 10.000 USDT untuk BTC/ETH/XAU dan Rp100.000.000 untuk USDT/IDR. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
     </section>`;
   const drawMarkup = `
-    <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawings" class="chart-tool">Hapus semua</button></div>
+    <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawingObjects" class="chart-tool">Hapus semua</button></div>
     <div class="chart-toolbar chart-advanced-indicators" aria-label="Indikator tambahan"><span>INDIKATOR</span><button type="button" class="chart-tool" data-advanced-indicator="sma20">SMA 20</button><button type="button" class="chart-tool" data-advanced-indicator="sma50">SMA 50</button><button type="button" class="chart-tool" data-advanced-indicator="sma200">SMA 200</button><button type="button" class="chart-tool" data-advanced-indicator="bb">Bollinger Bands</button><span class="chart-toolbar-spacer"></span><button type="button" class="chart-tool" data-oscillator="rsi">RSI</button><button type="button" class="chart-tool" data-oscillator="macd">MACD</button></div>
     <div class="oscillator-stack" id="oscillatorStack"></div>`;
   const chartPanel = document.querySelector('.chart-panel');
@@ -126,7 +126,7 @@
   function chooseDrawTool(tool){activeDrawTool=activeDrawTool===tool?'':tool;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));if(overlay)overlay.classList.toggle('is-drawing',!!activeDrawTool);$('paperMessage').textContent=activeDrawTool?'Mode gambar aktif: tarik pada chart untuk membuat '+({trend:'trend line',fib:'Fibonacci retracement',rect:'kotak area'}[activeDrawTool])+'.':'Mode gambar dimatikan.';}
   document.querySelectorAll('[data-draw-tool]').forEach(btn=>btn.addEventListener('click',()=>chooseDrawTool(btn.dataset.drawTool)));
   $('undoDrawing').addEventListener('click',()=>{drawings.pop();saveDrawings();drawCanvas();});
-  $('clearDrawings').addEventListener('click',()=>{drawings=[];draft=null;saveDrawings();drawCanvas();});
+  $('clearDrawingObjects').addEventListener('click',()=>{drawings=[];draft=null;saveDrawings();drawCanvas();});
   function loadDrawings(){const key=drawingKey();if(key===currentDrawKey)return;currentDrawKey=key;drawings=read(key,[]);if(!Array.isArray(drawings))drawings=[];drawCanvas();}
 
   const sma=(data,period)=>{let sum=0;return data.map((c,i)=>{sum+=c.close;if(i>=period)sum-=data[i-period].close;return i>=period-1?{time:c.time,value:sum/period}:null;}).filter(Boolean);};
@@ -134,7 +134,7 @@
   function addLine(key,color,title,width=2){if(indicatorLines[key])return indicatorLines[key];indicatorLines[key]=replay().chart.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:true,title});return indicatorLines[key];}
   function updateIndicators(data){Object.entries(indicatorLines).forEach(([key,line])=>{if(key.startsWith('sma'))line.setData(sma(data,Number(key.slice(3))));else if(key.startsWith('bb')){const b=bollinger(data);line.setData(key==='bbUpper'?b.upper:key==='bbLower'?b.lower:b.mid);}});}
   function setIndicator(key,enabled){
-    if(enabled){if(key.startsWith('sma'))addLine(key,key==='sma20'?'#f5c76b':key==='sma50'?'#63d5c4':'#bc91ff',key.toUpperCase()).setData(sma(replay().candles.slice(0,replay().cursor+1),Number(key.slice(3))));if(key==='bb'){addLine('bbUpper','#8aa8ff','BB Upper',1);addLine('bbMid','#8aa8ff','BB Mid',1);addLine('bbLower','#8aa8ff','BB Lower',1);}}
+    if(enabled){if(key.startsWith('sma'))addLine(key,key==='sma20'?'#f5c76b':key==='sma50'?'#63d5c4':'#bc91ff',key.toUpperCase()).setData(sma(replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length),Number(key.slice(3))));if(key==='bb'){addLine('bbUpper','#8aa8ff','BB Upper',1);addLine('bbMid','#8aa8ff','BB Mid',1);addLine('bbLower','#8aa8ff','BB Lower',1);}}
     else{(key==='bb'?['bbUpper','bbMid','bbLower']:[key]).forEach(k=>{if(indicatorLines[k]){replay().chart.removeSeries(indicatorLines[k]);delete indicatorLines[k];}});}
     document.querySelector('[data-advanced-indicator="'+key+'"]')?.classList.toggle('is-active',enabled);updateIndicators(replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length));
   }
