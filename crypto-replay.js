@@ -19,8 +19,8 @@
   const instruments = {
     BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot'},
     ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot'},
-    USD_IDR: {label:'USD/IDR',market:'idr',provider:'API resmi USD/IDR',reference:'FX_IDC'},
-    JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'API resmi JPY/IDR',reference:'FX_IDC'},
+    USD_IDR: {label:'USD/IDR',market:'idr',provider:'Twelve Data Cross Rate',reference:'FX_IDC'},
+    JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'Twelve Data Cross Rate',reference:'FX_IDC'},
     XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA'}
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
@@ -47,7 +47,7 @@
     els.provider.textContent=item.provider;
     els.providerNote.textContent=item.market==='crypto'?'Data publik · OHLCV'
       :item.market==='oanda'?'Mid-price · OHLC · OANDA API'
-      :'Referensi '+item.reference+' · candle menunggu API resmi';
+      :'Historical cross-rate OHLC · Twelve Data';
     els.message.textContent=item.market==='idr'
       ? item.label+' sudah masuk daftar. Candle Bar Replay akan aktif setelah API resmi untuk pasangan ini dikonfigurasi. Harga FX_IDC tidak digunakan sebagai pengganti candle.'
       : item.market==='oanda'
@@ -148,6 +148,20 @@
       open:Number(c.mid.o),high:Number(c.mid.h),low:Number(c.mid.l),close:Number(c.mid.c)
     })).filter(c=>Number.isFinite(c.time)&&Number.isFinite(c.open)&&Number.isFinite(c.high)&&Number.isFinite(c.low)&&Number.isFinite(c.close));
   };
+  const loadIdr = async (instrument,interval,start) => {
+    const base=String(window.IDR_API_BASE||'').replace(/\/$/,'');
+    if(!base) throw new Error('API IDR belum terhubung. Deploy twelvedata-worker.js, isi Secret TWELVE_DATA_API_KEY, lalu isi IDR_API_BASE.');
+    const map={'1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h','4h':'4h','1d':'1day'};
+    const url=new URL(base+'/candles');
+    url.search=new URLSearchParams({instrument,interval:map[interval],start:new Date(start).toISOString(),end:new Date().toISOString()}).toString();
+    const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(payload.error||'Twelve Data Worker merespons HTTP '+response.status+'.');
+    const rows=payload.candles||[];
+    if(!Array.isArray(rows)||!rows.length) throw new Error('Twelve Data tidak mengembalikan candle untuk '+instrument+'.');
+    return rows.map(c=>({time:Number(c.time),open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)}))
+      .filter(c=>Number.isFinite(c.time)&&[c.open,c.high,c.low,c.close].every(Number.isFinite));
+  };
   const applyScale = (mode) => {
     scaleMode=mode;
     chart.priceScale('right').applyOptions({autoScale:true,mode:mode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});
@@ -163,17 +177,12 @@
     const start=Math.max(selectedStart,Date.now()-intervalMs*999);
     if(!els.date.value||!Number.isFinite(start)){els.message.textContent='Pilih tanggal mulai yang valid.';return;}
     if(start>Date.now()){els.message.textContent='Tanggal mulai tidak boleh di masa depan.';return;}
-    if(item.market==='idr'){
-      setStatus('API belum dikonfigurasi');
-      els.message.textContent=item.label+': belum ada endpoint candle resmi yang dikonfigurasi. FX_IDC hanya referensi dan tidak dapat dipakai sebagai feed replay. Grafik dikosongkan dengan sengaja agar tidak menampilkan harga instrumen sebelumnya.';
-      return;
-    }
     els.load.disabled=true;setStatus('Mengambil data…');
     els.message.textContent='Mengambil candle historis dari '+item.provider+'…';
     els.symbolLabel.textContent=item.label;
     els.intervalLabel.textContent=intervals[interval];
     try{
-      candles=item.market==='crypto'?await loadCrypto(symbol,interval,start):await loadOanda(symbol,interval,start);
+      candles=item.market==='crypto'?await loadCrypto(symbol,interval,start):item.market==='idr'?await loadIdr(symbol,interval,start):await loadOanda(symbol,interval,start);
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       candles.sort((a,b)=>a.time-b.time);
       liveQuote=null;
@@ -181,7 +190,7 @@
       cursor=-1;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
       replayMode=false;cursor=-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
       els.enterReplay.disabled=false;els.returnLive.disabled=true;els.play.disabled=true;els.back.disabled=true;els.next.disabled=true;els.range.disabled=true;
-      els.message.textContent='Berhasil memuat '+candles.length+' candle terbaru dari '+item.provider+'. Chart menampilkan kondisi market terbaru. Tekan Mulai Replay jika ingin memutar ulang dari candle pertama.';
+      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+'. Chart menampilkan candle terbaru yang tersedia. Tekan Mulai Replay untuk memutar ulang dari candle pertama.';
     }catch(error){candles=[];cursor=-1;replayMode=false;render();setStatus('Gagal memuat');els.message.textContent=error.message+' Periksa konfigurasi lalu coba lagi.';}
     finally{els.load.disabled=false;}
   };
