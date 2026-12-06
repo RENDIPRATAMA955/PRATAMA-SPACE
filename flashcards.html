@@ -58,14 +58,7 @@
     <button class="learning-tab" type="button" data-learning-tab="progress" aria-selected="false">Statistik</button>
     <button class="learning-tab" type="button" data-learning-tab="corrections" aria-selected="false">Koreksi Jawaban</button>
   </nav>
-  <section class="library-section learning-tab-panel" data-learning-panel="collection">
-    <div class="section-heading"><div><span class="k-label">KANJI LIBRARY</span><h2 id="libraryTitle">Materi Kanji N5</h2><p id="libraryNote">Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.</p></div><span class="count-chip" id="libraryCount">0 Kanji</span></div>
-    <div class="library-tools"><label class="search-field"><span>⌕</span><input id="kanjiSearch" type="search" placeholder="Cari Kanji, arti, atau bacaan..." autocomplete="off"></label><select id="kanjiFilter" aria-label="Filter Kanji"><option value="all">Semua Kanji</option><option value="new">Belum dipelajari</option><option value="mastered">Sudah dikuasai</option><option value="review">Perlu review</option></select></div>
-    <div class="kanji-grid" id="kanjiGrid"></div>
-    <p class="empty-library" id="libraryEmpty" hidden>Tidak ada Kanji yang cocok dengan pencarian ini.</p>
-    <button class="library-expand" id="libraryExpand" type="button" hidden>Tampilkan semua Kanji ↓</button>
-    <p class="data-note" id="dataNote">Koleksi 103 Kanji N5 berdasarkan daftar pembelajaran yang umum digunakan. Daftar JLPT tidak resmi dan dapat berbeda antar sumber.</p>
-  </section>
+
 
   <section class="study-panel" id="flashcardPanel" hidden>
     <div class="section-heading"><div><span class="k-label">FOCUS MODE</span><h2>Sesi Flashcard</h2></div><button class="text-button" id="flashClose" type="button">Tutup ×</button></div>
@@ -102,6 +95,15 @@
       <article class="k-stat"><span>AKURASI</span><strong id="accuracyValue">0%</strong></article>
     </div>
     <div class="review-history"><h3>Kanji yang perlu diperhatikan</h3><div id="reviewList"><p class="muted">Belum ada catatan pengulangan.</p></div></div>
+  </section>
+
+  <section class="library-section learning-tab-panel" data-learning-panel="collection">
+    <div class="section-heading"><div><span class="k-label">KANJI LIBRARY</span><h2 id="libraryTitle">Materi Kanji N5</h2><p id="libraryNote">Pilih karakter untuk melihat Onyomi, Kunyomi, dan contoh kosakata.</p></div><span class="count-chip" id="libraryCount">0 Kanji</span></div>
+    <div class="library-tools"><label class="search-field"><span>⌕</span><input id="kanjiSearch" type="search" placeholder="Cari Kanji, arti, atau bacaan..." autocomplete="off"></label><select id="kanjiFilter" aria-label="Filter Kanji"><option value="all">Semua Kanji</option><option value="new">Belum dipelajari</option><option value="mastered">Sudah dikuasai</option><option value="review">Perlu review</option></select></div>
+    <div class="kanji-grid" id="kanjiGrid"></div>
+    <p class="empty-library" id="libraryEmpty" hidden>Tidak ada Kanji yang cocok dengan pencarian ini.</p>
+    <button class="library-expand" id="libraryExpand" type="button" hidden>Tampilkan semua Kanji ↓</button>
+    <p class="data-note" id="dataNote">Koleksi 103 Kanji N5 berdasarkan daftar pembelajaran yang umum digunakan. Daftar JLPT tidak resmi dan dapat berbeda antar sumber.</p>
   </section>
 </main>
 
