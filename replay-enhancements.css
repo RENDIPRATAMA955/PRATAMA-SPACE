@@ -72,3 +72,9 @@
 .paper-order [hidden]{display:none!important}
 @media(max-width:700px){.paper-pending-row{align-items:flex-start}.paper-cancel-order{align-self:center}}
 :root[data-app-theme="light"] .paper-order select{background:#f5f8fc;color:#17243a;border-color:#c7d5e6}
+
+/* Trading labels: lighter typography and less visual crowding */
+.paper-position-main b,.paper-position-price b{font-weight:500;letter-spacing:0;font-size:.64rem}
+.paper-position-main small,.paper-position-price small{font-weight:400}
+.paper-position-pl{font-weight:600}
+.paper-position-risk small{font-weight:400}
