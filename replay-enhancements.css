@@ -78,3 +78,14 @@
 .paper-position-main small,.paper-position-price small{font-weight:400}
 .paper-position-pl{font-weight:600}
 .paper-position-risk small{font-weight:400}
+
+
+/* Compact icon-first drawing toolbar */
+.chart-drawing-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;border:1px solid rgba(145,175,215,.16);border-radius:10px;background:rgba(7,18,37,.58)}
+.chart-drawing-toolbar>span{font-size:9px;font-weight:800;letter-spacing:.12em;color:#8fa7c6;margin-right:3px}
+.chart-drawing-toolbar .draw-icon{width:34px;height:32px;min-width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;border-radius:8px}
+.chart-drawing-toolbar .draw-icon.is-active{border-color:#63d9ff;background:rgba(98,217,255,.14);color:#8ce5ff}
+.chart-drawing-toolbar .draw-icon:disabled{opacity:.35;cursor:not-allowed}
+.draw-tool-status{margin-left:auto;color:#8198b7;font-size:9px;white-space:normal}
+.replay-drawing-overlay{pointer-events:none!important;z-index:1}
+@media(max-width:700px){.chart-drawing-toolbar{gap:5px}.chart-drawing-toolbar .draw-icon{width:32px;height:32px;min-width:32px}.draw-tool-status{flex-basis:100%;margin:2px 0 0}}
