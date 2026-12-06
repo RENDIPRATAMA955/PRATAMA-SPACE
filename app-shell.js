@@ -169,19 +169,132 @@
     });
   }
 
-  /* ---------- Tab bawah ---------- */
+  /* ---------- Tab bawah dengan Liquid Glass bubble yang dapat diseret ---------- */
   function mountTabbar() {
     const active = TAB_OF[file] || (file === 'index.html' ? 'home' : '');
     const nav = document.createElement('nav');
     nav.className = 'as-tabbar';
     nav.setAttribute('aria-label', 'Navigasi aplikasi');
-    nav.innerHTML = TABS.map((tab) =>
+    nav.innerHTML = '<span class="as-glass-bubble" aria-hidden="true"></span>' + TABS.map((tab) =>
       '<a class="as-tab' + (tab.id === active ? ' is-active' : '') + '" href="' + tab.href + '"' +
-      (tab.id === active ? ' aria-current="page"' : '') + '>' +
+      (tab.id === active ? ' aria-current="page"' : '') + ' data-tab-id="' + tab.id + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' + tab.icon + '</svg><span>' + tab.label + '</span></a>'
     ).join('');
     document.body.append(nav);
     document.body.classList.add('as-app');
+
+    const bubble = nav.querySelector('.as-glass-bubble');
+    let tabs = Array.from(nav.querySelectorAll('.as-tab'));
+    let activeTab = nav.querySelector('.as-tab.is-active') || tabs[0];
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let suppressClick = false;
+    let currentTab = activeTab;
+
+    const setActive = (tab) => {
+      if (!tab) return;
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.classList.toggle('is-active', selected);
+        if (selected) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+      currentTab = tab;
+    };
+
+    const moveBubbleTo = (tab, animate = true) => {
+      if (!tab || !bubble) return;
+      bubble.classList.toggle('is-dragging', dragging);
+      bubble.style.transition = animate
+        ? 'transform .48s cubic-bezier(.22,1.35,.36,1), width .32s cubic-bezier(.22,1.2,.36,1)'
+        : 'none';
+      bubble.style.width = tab.offsetWidth + 'px';
+      bubble.style.transform = 'translate3d(' + tab.offsetLeft + 'px,0,0)';
+    };
+
+    const nearestTab = (x) => {
+      let nearest = tabs[0];
+      let distance = Infinity;
+      tabs.forEach((tab) => {
+        const rect = tab.getBoundingClientRect();
+        const d = Math.abs(x - (rect.left + rect.width / 2));
+        if (d < distance) { distance = d; nearest = tab; }
+      });
+      return nearest;
+    };
+
+    const refresh = () => {
+      tabs = Array.from(nav.querySelectorAll('.as-tab'));
+      moveBubbleTo(currentTab, false);
+    };
+    requestAnimationFrame(refresh);
+    window.addEventListener('resize', refresh, { passive: true });
+
+    nav.addEventListener('pointerdown', (event) => {
+      const tab = event.target.closest('.as-tab');
+      if (!tab || event.button !== 0) return;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      dragging = false;
+      suppressClick = false;
+      currentTab = tab;
+      nav.setPointerCapture(pointerId);
+      bubble.classList.add('is-pressed');
+    });
+
+    nav.addEventListener('pointermove', (event) => {
+      if (pointerId !== event.pointerId) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!dragging && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        dragging = true;
+        suppressClick = true;
+        nav.classList.add('is-dragging');
+      }
+      if (!dragging) return;
+      const tab = nearestTab(event.clientX);
+      if (tab !== currentTab) {
+        setActive(tab);
+        moveBubbleTo(tab, true);
+      }
+    });
+
+    const finishPointer = (event) => {
+      if (pointerId !== event.pointerId) return;
+      const wasDragging = dragging;
+      const destination = wasDragging ? nearestTab(event.clientX) : currentTab;
+      pointerId = null;
+      dragging = false;
+      nav.classList.remove('is-dragging');
+      bubble.classList.remove('is-pressed', 'is-dragging');
+      setActive(destination);
+      moveBubbleTo(destination, true);
+      if (wasDragging && destination) {
+        suppressClick = true;
+        window.setTimeout(() => { window.location.href = destination.href; }, 170);
+      } else {
+        window.setTimeout(() => { suppressClick = false; }, 80);
+      }
+    };
+
+    nav.addEventListener('pointerup', finishPointer);
+    nav.addEventListener('pointercancel', finishPointer);
+    nav.addEventListener('lostpointercapture', (event) => {
+      if (pointerId === event.pointerId) finishPointer(event);
+    });
+    nav.addEventListener('click', (event) => {
+      if (suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+
+    // Sinkronkan posisi bubble setelah font/layout selesai dihitung.
+    window.addEventListener('load', refresh, { once: true });
   }
 
   /* ---------- Navigasi bawah: sembunyi saat turun, muncul saat naik ---------- */
