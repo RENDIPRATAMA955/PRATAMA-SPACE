@@ -318,7 +318,8 @@
     chartPanel.classList.toggle('is-chart-fullscreen',active);
     document.body.classList.toggle('chart-fullscreen-open',active);
     fullscreenButton.setAttribute('aria-pressed',String(active));
-    fullscreenButton.textContent=active?'✕ Tutup layar penuh':'⛶ Fullscreen';
+    fullscreenButton.textContent=active?'✕':'⛶';
+    fullscreenButton.title=active?'Tutup layar penuh':'Fullscreen';
     fullscreenButton.setAttribute('aria-label',active?'Tutup layar penuh':'Buka chart layar penuh');
     window.dispatchEvent(new Event('resize'));
     requestAnimationFrame(()=>chart.applyOptions({width:els.chart.clientWidth,height:els.chart.clientHeight}));
