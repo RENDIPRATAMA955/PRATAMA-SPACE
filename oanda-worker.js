@@ -1,8 +1,8 @@
 /* OANDA candle proxy for Cloudflare Workers.
    Set secrets: OANDA_ACCOUNT_ID, OANDA_API_TOKEN.
    Optional variable: OANDA_ENV=practice or live.
-   Deploy this Worker separately; keep credentials in Worker secrets only. */
-const ALLOWED = new Set(['XAU_USD','USD_IDR','JPY_IDR']);
+   This Worker serves XAU/USD only; IDR pairs use a separate official data feed. */
+const ALLOWED = new Set(['XAU_USD']);
 const GRANULARITIES = new Set(['M1','M5','M15','M30','H1','H4','D']);
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -20,7 +20,7 @@ export default {
     const granularity = url.searchParams.get('granularity') || 'M1';
     const from = url.searchParams.get('from') || '';
     const count = Math.min(1000,Math.max(1,Number(url.searchParams.get('count')||1000)));
-    if (!ALLOWED.has(instrument)) return Response.json({error:'Instrumen tidak diizinkan oleh proxy.'},{status:400,headers:cors});
+    if (!ALLOWED.has(instrument)) return Response.json({error:'Worker OANDA ini hanya melayani XAU_USD.'},{status:400,headers:cors});
     if (!GRANULARITIES.has(granularity)) return Response.json({error:'Timeframe tidak didukung.'},{status:400,headers:cors});
     const fromDate = new Date(from);
     if (!from || !Number.isFinite(fromDate.getTime()) || fromDate.getTime()>Date.now()) return Response.json({error:'Tanggal mulai tidak valid.'},{status:400,headers:cors});
