@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#050711"><meta name="description" content="Ruang belajar dan ruang personal Rendi Pratama."><title>PRATAMA SPACE — Beranda</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="crypto-replay.css"><script src="app-shell.js" defer></script><script src="i18n.js" defer></script><script src="sound-manager.js" defer></script><script src="auth-gate.js"></script></head><body><div class="site-intro" id="siteIntro" aria-label="Intro PRATAMA SPACE">
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#050711"><meta name="description" content="Ruang belajar dan ruang personal Rendi Pratama."><title>PRATAMA SPACE — Beranda</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chrome.css"><link rel="stylesheet" href="multipage.css"><script src="page-navigation.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PRATAMA SPACE"><link rel="stylesheet" href="app-shell.css"><link rel="stylesheet" href="crypto-replay.css"><link rel="stylesheet" href="jpy-market.css"><script src="app-shell.js" defer></script><script src="jpy-market.js" defer></script><script src="i18n.js" defer></script><script src="sound-manager.js" defer></script><script src="auth-gate.js"></script></head><body><div class="site-intro" id="siteIntro" aria-label="Intro PRATAMA SPACE">
  <div class="intro-grid"></div><div class="intro-orb intro-orb-a"></div><div class="intro-orb intro-orb-b"></div>
  <div class="intro-beam"></div>
  <div class="intro-content">
@@ -71,6 +71,37 @@
     <p>PRATAMA SPACE dirancang dan dikembangkan oleh Rendi Pratama sebagai ruang belajar personal untuk mempelajari hal baru, mengembangkan kemampuan, dan bertumbuh melalui teknologi.</p>
     <a class="as-link" href="tentang.html">Kenali saya lebih dekat ↗</a>
    </div>
+  </div>
+ </section>
+
+ <h2 class="as-heading">Kurs Yen Jepang</h2>
+ <section class="as-card jpy-market-card" id="jpyMarketCard" aria-labelledby="jpyMarketTitle">
+  <div class="jpy-market-top">
+   <div class="jpy-market-pair"><span class="jpy-market-flags" aria-hidden="true">🇯🇵 → 🇮🇩</span><span id="jpyMarketTitle">JPY / IDR</span></div>
+   <span class="jpy-market-live" id="jpyMarketStatus"><i></i> MEMUAT</span>
+  </div>
+  <div class="jpy-market-summary">
+   <p class="jpy-rate-label">Kurs referensi 1 JPY</p>
+   <p class="jpy-rate-value" id="jpyIdrRate" aria-live="polite">—</p>
+   <p class="jpy-rate-unit">Rupiah Indonesia (IDR)</p>
+   <p class="jpy-market-meta" id="jpyMarketUpdated">Mengambil data kurs terbaru…</p>
+  </div>
+  <div class="jpy-converter" aria-label="Kalkulator konversi yen dan rupiah">
+   <p class="jpy-converter-title">Kalkulator Kurs</p>
+   <label for="jpyConvertDirection">Arah konversi
+    <select id="jpyConvertDirection">
+     <option value="JPY_IDR">JPY → IDR (Yen ke Rupiah)</option>
+     <option value="IDR_JPY">IDR → JPY (Rupiah ke Yen)</option>
+    </select>
+   </label>
+   <label for="jpyConvertAmount">Jumlah
+    <input id="jpyConvertAmount" type="number" min="0" step="any" inputmode="decimal" value="10000" placeholder="Masukkan jumlah">
+   </label>
+   <div class="jpy-converter-result"><span>Hasil konversi</span><output id="jpyConvertResult" aria-live="polite">Menunggu data kurs…</output></div>
+  </div>
+  <div class="jpy-market-foot">
+   <p class="jpy-market-meta">Kurs referensi online, bukan kurs transaksi bank atau money changer.</p>
+   <button class="jpy-refresh" id="jpyRefreshRate" type="button">Perbarui kurs ↻</button>
   </div>
  </section>
 
