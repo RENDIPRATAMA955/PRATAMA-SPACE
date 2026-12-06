@@ -51,8 +51,8 @@
     const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
     if (doc.querySelector('parsererror')) throw new Error('Format data BI tidak terbaca');
     const all = Array.from(doc.getElementsByTagName('*'));
-    const isCurrencyField = (el) => /^(kode|currency|mata.?uang|singkatan|code)$/i.test(el.localName);
-    const isRateField = (el) => /(kurs|rate|nilai)/i.test(el.localName);
+    const isCurrencyField = (el) => /^(kode|currency|mata.?uang|singkatan|code|mts|currencycode)$/i.test(el.localName);
+    const isRateField = (el) => /(kurs|rate|nilai|idr|jual|beli)/i.test(el.localName);
     let match = null;
 
     for (const field of all.filter(isCurrencyField)) {
@@ -71,15 +71,19 @@
     }
 
     if (!match) {
+      // Fallback for BI DataSet variants: currency may be MTS and rate may be NILAI/KURS/IDR.
       const rows = all.filter(el =>
-        el.children.length > 1 && /\bJPY\b/i.test(el.textContent || '') && el.textContent.length < 1000
+        el.children.length > 1 && /\bJPY\b/i.test(el.textContent || '') && el.textContent.length < 1200
       );
       for (const row of rows) {
         const fields = Array.from(row.getElementsByTagName('*'));
-        const rateField = fields.find(el => isRateField(el));
-        const raw = rateField && parseLocalizedNumber(rateField.textContent);
-        if (Number.isFinite(raw) && raw > 1000 && raw < 1000000) {
-          match = { per100: raw, date: '' };
+        const currencyField = fields.find(el => (el.textContent || '').trim().toUpperCase() === 'JPY');
+        const candidates = fields.filter(el => el !== currencyField && isRateField(el));
+        const raw = candidates.map(el => parseLocalizedNumber(el.textContent))
+          .find(value => Number.isFinite(value) && value > 1000 && value < 1000000);
+        if (Number.isFinite(raw)) {
+          const dateField = fields.find(el => /tanggal|date|update/i.test(el.localName));
+          match = { per100: raw, date: dateField ? dateField.textContent.trim() : '' };
           break;
         }
       }
