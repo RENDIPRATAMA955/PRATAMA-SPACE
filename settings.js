@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, dailyGoal:20, jlpt:'N5', language:'id' };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, dailyGoal:20, jlpt:'N5', language:'id', sound:true, soundVolume:100 };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -44,6 +44,35 @@
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
+  const soundToggle=$('settingSound');
+  if(soundToggle){
+    soundToggle.checked=prefs.sound!==false;
+    soundToggle.addEventListener('change',()=>{
+      prefs.sound=soundToggle.checked;
+      save(prefs.sound?'Sound effect diaktifkan.':'Sound effect dimatikan.');
+      if(prefs.sound)window.PratamaSound?.play('toggle');
+    });
+  }
+  const soundVolume=$('settingSoundVolume'),soundVolumeValue=$('settingSoundVolumeValue');
+  const refreshSoundVolume=()=>{
+    if(soundVolumeValue&&soundVolume)soundVolumeValue.textContent=soundVolume.value+'%';
+  };
+  if(soundVolume){
+    soundVolume.value=String(prefs.soundVolume);
+    refreshSoundVolume();
+    soundVolume.addEventListener('input',refreshSoundVolume);
+    soundVolume.addEventListener('change',()=>{
+      prefs.soundVolume=Math.max(0,Math.min(100,Number(soundVolume.value)||0));
+      save('Volume sound effect disimpan.');
+    });
+  }
+  document.querySelectorAll('[data-sound-preview]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const name=button.dataset.soundPreview;
+      if(prefs.sound===false){feedback('Aktifkan sound effect terlebih dahulu.');return;}
+      window.PratamaSound?.preview(name);
+    });
+  });
   const notifyStatus=$('settingsNotificationStatus'), notifyButton=$('settingsEnableNotifications');
   const refreshNotification=()=>{
     if(!notifyStatus)return;
