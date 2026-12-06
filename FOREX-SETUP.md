@@ -1,47 +1,46 @@
 # Sumber data Market Bar Replay
 
-Daftar instrumen di halaman Replay disatukan dalam satu pilihan. Setiap instrumen harus memakai feed candle yang sesuai; harga referensi dari satu penyedia tidak boleh dicampur dengan OHLC dari penyedia lain.
+Setiap instrumen memakai feed candle terpisah. Harga referensi FX_IDC tidak digunakan sebagai pengganti OHLC.
 
-## Instrumen dan sumber
-
-| Instrumen | Sumber candle | Catatan |
+| Instrumen | Sumber candle | Status |
 |---|---|---|
-| BTC/USDT | Binance Spot | Aktif tanpa konfigurasi tambahan |
-| ETH/USDT | Binance Spot | Aktif tanpa konfigurasi tambahan |
-| XAU/USD | OANDA | Memerlukan Cloudflare Worker dan akses API OANDA |
-| USD/IDR | API resmi terpisah | FX_IDC hanya referensi tampilan; endpoint candle belum dikonfigurasi |
-| JPY/IDR | API resmi terpisah | FX_IDC hanya referensi tampilan; endpoint candle belum dikonfigurasi |
+| BTC/USDT | Binance Spot | Aktif tanpa konfigurasi |
+| ETH/USDT | Binance Spot | Aktif tanpa konfigurasi |
+| XAU/USD | OANDA | Memerlukan OANDA Worker dan kredensial akun |
+| USD/IDR | Twelve Data `time_series/cross` | Memerlukan Cloudflare Worker dan API key |
+| JPY/IDR | Twelve Data `time_series/cross` | Memerlukan Cloudflare Worker dan API key |
+
+## Mengaktifkan USD/IDR dan JPY/IDR
+
+1. Buat akun Twelve Data dan ambil API key dari dashboard.
+2. Buat Cloudflare Worker baru, salin isi `twelvedata-worker.js`, lalu deploy.
+3. Buka Worker > Settings > Variables and Secrets.
+4. Tambahkan **Secret** bernama `TWELVE_DATA_API_KEY` berisi API key Twelve Data.
+5. Isi `idr-api-config.js` dengan URL Worker tanpa slash di akhir:
+
+```js
+window.IDR_API_BASE = 'https://NAMA-WORKER.NAMA-AKUN.workers.dev';
+```
+
+API key hanya disimpan sebagai Secret di Cloudflare. Jangan memasukkannya ke JavaScript frontend, HTML, atau GitHub.
+
+Worker hanya mengizinkan `USD_IDR` dan `JPY_IDR`, lalu meminta OHLC historis melalui endpoint `time_series/cross`. Endpoint cross menghitung cross-rate untuk pasangan mata uang yang tidak umum; hasilnya bukan bukti bahwa pasangan tersebut diperdagangkan langsung sebagai satu instrumen. Akses endpoint, batas kredit, interval, dan kedalaman historis mengikuti paket akun Twelve Data. Jika penyedia menolak pasangan atau timeframe, aplikasi menampilkan error dan tidak membuat candle palsu.
+
+Timeframe UI dipetakan: 1m → 1min, 5m → 5min, 15m → 15min, 30m → 30min, 1h → 1h, 4h → 4h, 1d → 1day.
 
 ## Mengaktifkan OANDA untuk XAU/USD
 
 1. Buat Cloudflare Worker baru.
 2. Salin isi `oanda-worker.js` ke editor Worker dan deploy.
-3. Pada Worker > Settings > Variables and Secrets, tambahkan **Secret** `OANDA_ACCOUNT_ID` dan **Secret** `OANDA_API_TOKEN`.
-4. Tambahkan variable `OANDA_ENV` bernilai `practice` untuk akun demo atau `live` untuk akun live.
-5. Pastikan URL Worker memiliki endpoint `/candles`.
+3. Tambahkan **Secret** `OANDA_ACCOUNT_ID` dan `OANDA_API_TOKEN`.
+4. Tambahkan variable `OANDA_ENV` bernilai `practice` atau `live`.
+5. Isi `forex-api-config.js` dengan URL Worker.
 
-Jangan pernah menaruh token atau account ID di `crypto-replay.js`, `forex-api-config.js`, HTML, atau repository publik.
+Worker OANDA hanya mengizinkan `XAU_USD`. Pasangan IDR tidak pernah diteruskan ke OANDA.
 
-Edit `forex-api-config.js` dan isi:
+## Catatan sumber dan penggunaan
 
-```js
-window.FOREX_API_BASE = 'https://NAMA-WORKER.NAMA-AKUN.workers.dev';
-```
-
-Gunakan URL Worker tanpa akhiran slash. Worker ini hanya mengizinkan instrumen `XAU_USD`; pasangan IDR sengaja tidak diteruskan ke OANDA.
-
-## USD/IDR dan JPY/IDR
-
-Kedua pasangan tetap tersedia di dropdown, tetapi pemuatan candle dinonaktifkan sampai penyedia API resmi dan hak penggunaan datanya untuk website publik dipastikan. FX_IDC adalah sumber referensi di TradingView, bukan endpoint candle yang digunakan aplikasi. Jangan melakukan scraping TradingView atau mengganti candle replay dengan harga referensi.
-
-Sebelum mengaktifkan feed IDR, validasi simbol pasangan secara langsung di katalog penyedia, interval historis, batas request, dan lisensi display publik.
-
-## Timeframe dan format
-
-Pilihan timeframe UI: 1m, 5m, 15m, 30m, 1h, 4h, dan 1d. Data candle yang masuk ke chart harus dinormalisasi menjadi timestamp Unix UTC dalam detik serta nilai numerik OHLC.
-
-## Catatan OANDA Japan
-
-OANDA Japan menyatakan REST API v20 memerlukan syarat akun tertentu. Periksa kelayakan akun dan ketersediaan instrumen XAU/USD pada akun/server sebelum mengandalkan API. Lihat [ketentuan resmi OANDA Japan](https://www.oanda.jp/platform/api).
-
-Crypto Binance tetap dapat digunakan tanpa konfigurasi tambahan.
+- Twelve Data mendokumentasikan endpoint `time_series/cross` untuk perhitungan historical cross-rate dan endpoint `time_series` untuk OHLC. Lihat [dokumentasi Twelve Data](https://twelvedata.com/docs) dan [katalog pasangan Forex](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data).
+- Pastikan paket Twelve Data dan lisensi display mengizinkan penggunaan data pada website publik.
+- FX_IDC tetap hanya referensi. Jangan melakukan scraping TradingView.
+- Candle dinormalisasi ke timestamp Unix UTC dalam detik dan nilai OHLC numerik.
