@@ -27,7 +27,7 @@
   const feeRate = 0.001;
   const virtualLeverage = 2000; // Fixed simulated leverage: 1:2000
   let account = {balance:10000,positions:[],history:[]};
-  let selectedSide = 'BUY', activeDrawTool = '', drawings = [], draft = null;
+  let selectedSide = 'BUY', activeDrawTool = 'select', drawings = [], draft = null, selectedDrawing = null, dragState = null;
   let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
   let oscillatorVisible = {rsi:false,macd:false}, currentDrawKey = '', currentAccountKey = '';
   const entryPriceLines = new Map(), stopPriceLines = new Map(), targetPriceLines = new Map(), limitPriceLines = new Map();
@@ -61,7 +61,18 @@
       <p class="paper-footnote">Modal awal 10.000 USDT/USD untuk BTC, ETH, dan XAU; Rp100.000.000 untuk USD/IDR. Leverage virtual tetap 1:2000; margin = nilai notional ÷ 2000. Biaya 0,10% saat buka dan 0,10% saat tutup, dihitung dari nilai notional. Kontrak virtual: BTC/ETH 1 lot = 1 koin, XAU/USD 1 lot = 100 troy oz, USD/IDR 1 lot = 100.000 USD. Data akun disimpan lokal di browser ini.</p>
     </section>`;
   const drawMarkup = `
-    <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawingObjects" class="chart-tool">Hapus semua</button></div>
+    <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar">
+      <span>TOOLS</span>
+      <button type="button" class="chart-tool draw-icon is-active" data-draw-tool="select" title="Pilih dan pindahkan objek" aria-label="Pilih objek">↖</button>
+      <button type="button" class="chart-tool draw-icon" data-draw-tool="trend" title="Trend line" aria-label="Trend line">／</button>
+      <button type="button" class="chart-tool draw-icon" data-draw-tool="fib" title="Fibonacci retracement" aria-label="Fibonacci">ƒ</button>
+      <button type="button" class="chart-tool draw-icon" data-draw-tool="rect" title="Rectangle" aria-label="Kotak">□</button>
+      <button type="button" class="chart-tool draw-icon" id="toggleDrawingLock" title="Kunci objek terpilih" aria-label="Kunci objek">♙</button>
+      <button type="button" class="chart-tool draw-icon" id="deleteSelectedDrawing" title="Hapus objek terpilih" aria-label="Hapus objek">⌫</button>
+      <button type="button" class="chart-tool draw-icon" id="undoDrawing" title="Urungkan gambar" aria-label="Undo">↶</button>
+      <button type="button" class="chart-tool draw-icon" id="clearDrawingObjects" title="Hapus semua gambar" aria-label="Hapus semua">⌧</button>
+      <small class="draw-tool-status" id="drawToolStatus">Pilih objek · terkunci pada harga/waktu</small>
+    </div>
     <div class="chart-toolbar chart-advanced-indicators" aria-label="Indikator tambahan"><span>INDIKATOR</span><button type="button" class="chart-tool" data-advanced-indicator="sma20">SMA 20</button><button type="button" class="chart-tool" data-advanced-indicator="sma50">SMA 50</button><button type="button" class="chart-tool" data-advanced-indicator="sma200">SMA 200</button><button type="button" class="chart-tool" data-advanced-indicator="bb">Bollinger Bands</button><span class="chart-toolbar-spacer"></span><button type="button" class="chart-tool" data-oscillator="rsi">RSI</button><button type="button" class="chart-tool" data-oscillator="macd">MACD</button></div>
     <div class="oscillator-stack" id="oscillatorStack"></div>`;
   const chartPanel = document.querySelector('.chart-panel');
@@ -273,24 +284,42 @@
     if(!ctx||!overlay)return;const w=overlay.clientWidth,h=overlay.clientHeight;ctx.clearRect(0,0,w,h);
     drawings.concat(draft?[draft]:[]).forEach(d=>{
       const a=pointFor(d.a),b=pointFor(d.b);if(!a||!b)return;
-      if(d.type==='trend'){drawLine(a,b,'#62d9ff',2);return;}
-      if(d.type==='rect'){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),rw=Math.abs(b.x-a.x),rh=Math.abs(b.y-a.y);ctx.fillStyle='rgba(98,217,255,.10)';ctx.strokeStyle='#62d9ff';ctx.lineWidth=1.5;ctx.fillRect(x,y,rw,rh);ctx.strokeRect(x,y,rw,rh);return;}
-      if(d.type==='fib'){const levels=[0,.236,.382,.5,.618,.786,1],hi=Math.max(d.a.price,d.b.price),lo=Math.min(d.a.price,d.b.price),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x);levels.forEach((level,i)=>{const price=hi-(hi-lo)*level,y=replay().series.priceToCoordinate(price);if(!Number.isFinite(y))return;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(Math.max(left+20,right),y);ctx.strokeStyle=i===3?'#f3c96a':'rgba(173,196,224,.8)';ctx.lineWidth=i===3?1.8:1;ctx.stroke();ctx.font='10px Inter,sans-serif';ctx.fillStyle='#d9e7fa';ctx.fillText((level*100).toFixed(1)+'% · '+price.toPrecision(6),left+5,y-4);});}
+      const selected=d===selectedDrawing,stroke=d.locked?'#f3c96a':'#62d9ff';
+      if(d.type==='trend')drawLine(a,b,selected?'#ffffff':stroke,selected?3:2);
+      if(d.type==='rect'){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),rw=Math.abs(b.x-a.x),rh=Math.abs(b.y-a.y);ctx.fillStyle='rgba(98,217,255,.10)';ctx.strokeStyle=selected?'#ffffff':stroke;ctx.lineWidth=selected?2.5:1.5;ctx.fillRect(x,y,rw,rh);ctx.strokeRect(x,y,rw,rh);}
+      if(d.type==='fib'){const levels=[0,.236,.382,.5,.618,.786,1],hi=Math.max(d.a.price,d.b.price),lo=Math.min(d.a.price,d.b.price),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x);levels.forEach((level,i)=>{const price=hi-(hi-lo)*level,y=replay().series.priceToCoordinate(price);if(!Number.isFinite(y))return;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(Math.max(left+20,right),y);ctx.strokeStyle=selected?'#ffffff':i===3?'#f3c96a':'rgba(173,196,224,.8)';ctx.lineWidth=i===3?1.8:1;ctx.stroke();ctx.font='10px Inter,sans-serif';ctx.fillStyle='#d9e7fa';ctx.fillText((level*100).toFixed(1)+'% · '+price.toPrecision(6),left+5,y-4);});}
+      if(selected){[a,b].forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle=d.locked?'#f3c96a':'#ffffff';ctx.fill();ctx.strokeStyle='#102033';ctx.lineWidth=1.5;ctx.stroke();});}
     });
   }
   function setCanvasSize(){if(!overlay)return;const rect=chartEl.getBoundingClientRect(),dpr=window.devicePixelRatio||1;overlay.width=Math.max(1,Math.round(rect.width*dpr));overlay.height=Math.max(1,Math.round(rect.height*dpr));overlay.style.width=rect.width+'px';overlay.style.height=rect.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);drawCanvas();}
+  function drawingPoint(e){const rect=chartEl.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,time=replay().chart.timeScale().coordinateToTime(x),price=replay().series.coordinateToPrice(y);if(time==null||!Number.isFinite(price))return null;return{time:timeToSeconds(time),price,x,y};}
+  const distanceToSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};
+  function hitDrawing(p){for(let i=drawings.length-1;i>=0;i--){const d=drawings[i],a=pointFor(d.a),b=pointFor(d.b);if(!a||!b)continue;if(Math.hypot(p.x-a.x,p.y-a.y)<=11)return{drawing:d,handle:'a'};if(Math.hypot(p.x-b.x,p.y-b.y)<=11)return{drawing:d,handle:'b'};if(d.type==='trend'&&distanceToSegment(p,a,b)<=9)return{drawing:d,handle:'move'};if(d.type==='rect'&&p.x>=Math.min(a.x,b.x)-7&&p.x<=Math.max(a.x,b.x)+7&&p.y>=Math.min(a.y,b.y)-7&&p.y<=Math.max(a.y,b.y)+7)return{drawing:d,handle:'move'};if(d.type==='fib'&&p.x>=Math.min(a.x,b.x)-5&&p.x<=Math.max(a.x,b.x)+25){const hi=Math.max(d.a.price,d.b.price),lo=Math.min(d.a.price,d.b.price),levels=[0,.236,.382,.5,.618,.786,1];if(levels.some(v=>Math.abs(p.y-replay().series.priceToCoordinate(hi-(hi-lo)*v))<7))return{drawing:d,handle:'move'};}}return null;}
+  function syncDrawingToolbar(){const lock=$('toggleDrawingLock'),del=$('deleteSelectedDrawing'),status=$('drawToolStatus');if(lock){lock.disabled=!selectedDrawing;lock.textContent=selectedDrawing?.locked?'♙':'♧';lock.title=selectedDrawing?.locked?'Buka kunci objek':'Kunci objek terpilih';lock.classList.toggle('is-active',!!selectedDrawing?.locked);}if(del)del.disabled=!selectedDrawing;if(status)status.textContent=activeDrawTool==='select'?(selectedDrawing?(selectedDrawing.locked?'Objek terkunci · harga/waktu':'Objek dipilih · drag untuk pindah'):'Pilih objek · terkunci pada harga/waktu'):({trend:'Tarik untuk membuat trendline',fib:'Tarik untuk membuat Fibonacci',rect:'Tarik untuk membuat kotak'}[activeDrawTool]||'Pilih objek · terkunci pada harga/waktu');}
   function initDrawings(){
     if(overlay)return;chartEl.style.position='relative';overlay=document.createElement('canvas');overlay.className='replay-drawing-overlay';overlay.setAttribute('aria-label','Lapisan alat gambar chart');chartEl.appendChild(overlay);ctx=overlay.getContext('2d');
-    overlay.addEventListener('pointerdown',e=>{if(!activeDrawTool||!replay().candles.length)return;const rect=overlay.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,time=replay().chart.timeScale().coordinateToTime(x),price=replay().series.coordinateToPrice(y);if(time==null||!Number.isFinite(price))return;const anchor={time:timeToSeconds(time),price};draft={type:activeDrawTool,a:anchor,b:anchor};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
-    overlay.addEventListener('pointermove',e=>{if(!draft)return;const rect=overlay.getBoundingClientRect(),time=replay().chart.timeScale().coordinateToTime(e.clientX-rect.left),price=replay().series.coordinateToPrice(e.clientY-rect.top);if(time==null||!Number.isFinite(price))return;draft.b={time:timeToSeconds(time),price};drawCanvas();});
-    overlay.addEventListener('pointerup',()=>{if(!draft)return;drawings.push(draft);draft=null;saveDrawings();drawCanvas();});overlay.addEventListener('pointercancel',()=>{draft=null;drawCanvas();});
-    setCanvasSize();new ResizeObserver(setCanvasSize).observe(chartEl);replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
+    chartEl.addEventListener('pointerdown',e=>{if(!replay().candles.length)return;const p=drawingPoint(e);if(!p)return;
+      if(activeDrawTool&&activeDrawTool!=='select'){draft={type:activeDrawTool,a:{time:p.time,price:p.price},b:{time:p.time,price:p.price}};dragState={mode:'create',pointerId:e.pointerId};chartEl.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();return;}
+      const hit=hitDrawing(p);selectedDrawing=hit?.drawing||null;syncDrawingToolbar();drawCanvas();
+      if(hit&&!hit.drawing.locked){dragState={mode:hit.handle==='move'?'move':'handle',handle:hit.handle,drawing:hit.drawing,last:{time:p.time,price:p.price}};chartEl.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();}
+    },true);
+    chartEl.addEventListener('pointermove',e=>{if(!dragState)return;const p=drawingPoint(e);if(!p)return;const d=dragState;
+      if(d.mode==='create'){draft.b={time:p.time,price:p.price};drawCanvas();}
+      else if(d.mode==='handle'){d.drawing[d.handle]={time:p.time,price:p.price};drawCanvas();}
+      else if(d.mode==='move'){const dt=p.time-d.last.time,dp=p.price-d.last.price;d.drawing.a.time+=dt;d.drawing.b.time+=dt;d.drawing.a.price+=dp;d.drawing.b.price+=dp;d.last={time:p.time,price:p.price};drawCanvas();}
+      e.preventDefault();e.stopPropagation();
+    },true);
+    const finish=e=>{if(!dragState)return;if(dragState.mode==='create'&&draft){drawings.push(draft);selectedDrawing=draft;draft=null;}dragState=null;saveDrawings();syncDrawingToolbar();drawCanvas();if(e?.stopPropagation)e.stopPropagation();};
+    chartEl.addEventListener('pointerup',finish,true);chartEl.addEventListener('pointercancel',()=>{draft=null;dragState=null;drawCanvas();},true);
+    overlay.style.pointerEvents='none';setCanvasSize();new ResizeObserver(setCanvasSize).observe(chartEl);replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
   }
-  function chooseDrawTool(tool){activeDrawTool=activeDrawTool===tool?'':tool;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));if(overlay)overlay.classList.toggle('is-drawing',!!activeDrawTool);$('paperMessage').textContent=activeDrawTool?'Mode gambar aktif: tarik pada chart untuk membuat '+({trend:'trend line',fib:'Fibonacci retracement',rect:'kotak area'}[activeDrawTool])+'.':'Mode gambar dimatikan.';}
+  function chooseDrawTool(tool){activeDrawTool=tool;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));if(overlay)overlay.classList.toggle('is-drawing',!!activeDrawTool&&activeDrawTool!=='select');syncDrawingToolbar();}
   document.querySelectorAll('[data-draw-tool]').forEach(btn=>btn.addEventListener('click',()=>chooseDrawTool(btn.dataset.drawTool)));
-  $('undoDrawing').addEventListener('click',()=>{drawings.pop();saveDrawings();drawCanvas();});
-  $('clearDrawingObjects').addEventListener('click',()=>{drawings=[];draft=null;saveDrawings();drawCanvas();});
-  function loadDrawings(){const key=drawingKey();if(key===currentDrawKey)return;currentDrawKey=key;drawings=read(key,[]);if(!Array.isArray(drawings))drawings=[];drawCanvas();}
+  $('toggleDrawingLock').addEventListener('click',()=>{if(!selectedDrawing)return;selectedDrawing.locked=!selectedDrawing.locked;saveDrawings();syncDrawingToolbar();drawCanvas();});
+  $('deleteSelectedDrawing').addEventListener('click',()=>{if(!selectedDrawing)return;drawings=drawings.filter(d=>d!==selectedDrawing);selectedDrawing=null;saveDrawings();syncDrawingToolbar();drawCanvas();});
+  $('undoDrawing').addEventListener('click',()=>{const removed=drawings.pop();if(removed===selectedDrawing)selectedDrawing=null;saveDrawings();syncDrawingToolbar();drawCanvas();});
+  $('clearDrawingObjects').addEventListener('click',()=>{drawings=[];draft=null;selectedDrawing=null;saveDrawings();syncDrawingToolbar();drawCanvas();});
+  function loadDrawings(){const key=drawingKey();if(key===currentDrawKey)return;currentDrawKey=key;drawings=read(key,[]);if(!Array.isArray(drawings))drawings=[];selectedDrawing=null;drawCanvas();syncDrawingToolbar();}
 
   const sma=(data,period)=>{let sum=0;return data.map((c,i)=>{sum+=c.close;if(i>=period)sum-=data[i-period].close;return i>=period-1?{time:c.time,value:sum/period}:null;}).filter(Boolean);};
   const bollinger=data=>{const mid=sma(data,20),upper=[],lower=[];for(let i=19;i<data.length;i++){const slice=data.slice(i-19,i+1),mean=mid[i-19].value,variance=slice.reduce((s,c)=>s+Math.pow(c.close-mean,2),0)/20,dev=Math.sqrt(variance)*2;upper.push({time:data[i].time,value:mean+dev});lower.push({time:data[i].time,value:mean-dev});}return{mid,upper,lower};};
