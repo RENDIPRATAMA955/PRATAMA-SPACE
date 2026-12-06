@@ -62,7 +62,7 @@
 .chart-toolbar{flex-wrap:wrap;row-gap:7px}
 .chart-toolbar-spacer{flex:1}
 .chart-tool{min-height:32px;touch-action:manipulation}
-.replay-chart{touch-action:none;overscroll-behavior:contain}
+.replay-chart{touch-action:pan-y;overscroll-behavior:contain}
 .chart-indicators{margin-top:0}
 @media(max-width:700px){.chart-toolbar{gap:6px;margin-left:0}.chart-toolbar>span{font-size:.55rem}.chart-tool{padding:7px 9px;font-size:.62rem}.replay-chart{height:min(58vh,430px);min-height:300px}}
 
@@ -86,6 +86,10 @@ body.chart-fullscreen-open{overflow:hidden!important}
 }
 
 /* Touch gestures are handled by Lightweight Charts, not the browser page */
-.replay-chart{touch-action:none!important;overscroll-behavior:contain}
+.replay-chart{touch-action:pan-y!important;overscroll-behavior:contain}
 .chart-tool:active{transform:scale(.97)}
 .chart-panel.is-chart-fullscreen .chart-topline{padding-top:2px}
+
+/* Initial state is latest market data; replay controls unlock only after entering replay. */
+.replay-controls button:disabled,.replay-progress input:disabled{opacity:.42;cursor:not-allowed}
+#enterReplay{min-width:142px}
