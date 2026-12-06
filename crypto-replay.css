@@ -1,0 +1,53 @@
+
+/* CRYPTO BAR REPLAY */
+.crypto-home-card{display:grid;grid-template-columns:minmax(120px,.55fr) minmax(0,1.45fr);gap:22px;align-items:center;overflow:hidden}
+.crypto-home-art{min-height:180px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #60caff30;border-radius:16px;background:radial-gradient(circle at 50% 45%,#15549a88,#07142c 72%)}
+.crypto-orbit{position:absolute;width:145px;aspect-ratio:1;border:1px solid #70dfff77;border-radius:50%;box-shadow:0 0 0 17px #218bff12,0 0 0 34px #218bff0a}
+.crypto-mark{z-index:1;font-size:5rem;font-weight:900;color:#8ce8ff;text-shadow:0 0 28px #1a9dff88}
+.crypto-chart-line{position:absolute;inset:auto 0 25px;height:55px;background:linear-gradient(135deg,transparent 0 10%,#60dfff 10.5% 11%,transparent 11.5% 23%,#60dfff 23.5% 24%,transparent 24.5% 38%,#60dfff 38.5% 39%,transparent 39.5% 53%,#60dfff 53.5% 54%,transparent 54.5% 66%,#60dfff 66.5% 67%,transparent 67.5%);opacity:.5;transform:skewY(-8deg)}
+.crypto-home-copy{min-width:0}
+.crypto-eyebrow{display:block;color:#77dfff;font-size:.62rem;font-weight:850;letter-spacing:.16em}
+.crypto-home-copy h3{margin:7px 0;font-size:clamp(1.15rem,3vw,1.65rem);line-height:1.25;letter-spacing:-.035em}
+.crypto-home-copy p{margin:0;color:#aab9d1;font-size:.8rem;line-height:1.75}
+.crypto-home-tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.crypto-home-tags span{padding:5px 9px;border:1px solid #77cfff30;border-radius:999px;color:#b8dfff;font-size:.62rem;font-weight:700}
+.crypto-home-button{display:inline-flex;align-items:center;gap:14px;padding:10px 16px;border:1px solid #72dfff88;border-radius:999px;background:linear-gradient(110deg,#1c5bb2,#087b9e);color:#fff;font-size:.73rem;font-weight:800;box-shadow:0 5px 20px #087b9e33;transition:transform .2s,filter .2s}
+.crypto-home-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.replay-page{width:min(1100px,calc(100% - 32px));margin:35px auto 85px}
+.replay-back{display:inline-block;margin-bottom:20px;color:#8dcfff;font-size:.75rem;font-weight:700}
+.replay-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.replay-heading h1{margin:6px 0;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.06em}
+.replay-heading p{margin:0;color:#9eacc5;font-size:.82rem}
+.replay-status{display:flex;align-items:center;gap:7px;color:#8da4c2;font-size:.65rem;white-space:nowrap}
+.replay-status i{width:7px;height:7px;border-radius:50%;background:#8293aa}
+.replay-status.is-ready i{background:#66e0b4;box-shadow:0 0 10px #66e0b4}
+.replay-panel{border:1px solid #a5cfff20;border-radius:17px;background:linear-gradient(145deg,#101a30d9,#0a1224e8);box-shadow:inset 0 1px #ffffff09,0 15px 40px #0002}
+.replay-config{display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:12px;align-items:end;padding:16px;margin-bottom:14px}
+.replay-config label,.speed-control{display:grid;gap:6px;color:#9fb2ce;font-size:.64rem;font-weight:700}
+.replay-config select,.replay-config input,.speed-control select{width:100%;min-width:0;padding:10px 11px;border:1px solid #9ccfff30;border-radius:10px;background:#071225;color:#eaf5ff;font:inherit;font-size:.74rem;outline:none}
+.replay-primary,.replay-control{border:1px solid #70dfff88;border-radius:10px;padding:10px 16px;background:linear-gradient(110deg,#1c5bb2,#087b9e);color:#fff;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer}
+.replay-control{background:#ffffff08;border-color:#a5cfff35;color:#cde6ff}
+.replay-primary:disabled,.replay-control:disabled{opacity:.4;cursor:not-allowed}
+.chart-panel{padding:15px}
+.chart-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 12px}
+.chart-topline>div{display:flex;align-items:center;gap:10px}
+.chart-topline strong{font-size:.86rem}.chart-topline span{color:#91a6c5;font-size:.65rem}
+.chart-price{font-size:1rem!important;font-weight:800;color:#dff6ff!important;font-variant-numeric:tabular-nums}
+.replay-chart{width:100%;height:430px;min-height:300px}
+.replay-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.speed-control{display:flex;align-items:center;gap:8px;margin-left:auto}
+.speed-control select{width:auto;min-width:76px}
+.replay-progress{display:grid;gap:7px;margin-top:13px;color:#879bb8;font-size:.62rem}
+.replay-progress input{width:100%;accent-color:#62d9ff}
+.replay-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.replay-stats .replay-panel{padding:15px}
+.replay-stat-label{display:block;color:#8fa5c3;font-size:.62rem}
+.replay-stats strong{display:block;margin:5px 0;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.replay-stats small{color:#7f94b2;font-size:.62rem}
+.replay-note{min-height:20px;color:#8dbbdf;font-size:.7rem}
+.replay-disclaimer{color:#7286a4;font-size:.62rem;line-height:1.7}
+:root[data-app-theme="light"] .replay-panel{background:rgba(255,255,255,.9);border-color:#c7d5e6;color:#17243a}
+:root[data-app-theme="light"] .replay-config select,:root[data-app-theme="light"] .replay-config input,:root[data-app-theme="light"] .speed-control select{background:#f7faff;color:#17243a;border-color:#c6d2e2}
+:root[data-app-theme="light"] .replay-heading p,:root[data-app-theme="light"] .replay-stats small{color:#53647d}
+@media(max-width:700px){.crypto-home-card{grid-template-columns:1fr;gap:15px}.crypto-home-art{min-height:130px}.crypto-mark{font-size:4rem}.replay-heading{align-items:flex-start;flex-direction:column}.replay-config{grid-template-columns:1fr 1fr}.replay-config label:nth-child(3){grid-column:1/-1}.replay-config button{grid-column:1/-1}.replay-chart{height:340px}.replay-stats{grid-template-columns:1fr}.speed-control{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.crypto-home-button{transition:none}}
