@@ -21,13 +21,8 @@
     .quiz-choice:not(:disabled):hover { transform: translateY(-2px); border-color: #7dbbff66; background: #7dbbff0d; }
   }
 
-  /* Flashcard: tumpukan kartu mengintip di belakang */
-  .flashcard-face { position: relative; isolation: isolate; margin-bottom: 12px; will-change: transform; }
-  .flashcard-face::before, .flashcard-face::after {
-    content: ""; position: absolute; z-index: -1; left: 14px; right: 14px; bottom: -9px; height: 26px;
-    border: 1px solid #8fcaff22; border-radius: 0 0 20px 20px; background: #0d1730;
-  }
-  .flashcard-face::after { left: 28px; right: 28px; bottom: -17px; opacity: .55; }
+  /* Flashcard: kartu ditekan sedikit saat diketuk */
+  .flashcard-face { will-change: transform; }
   .flashcard-face:active { transform: scale(.985); }
 
   /* Quiz: pilihan benar membesar sebentar, salah bergetar */
