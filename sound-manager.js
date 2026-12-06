@@ -202,6 +202,10 @@
     if (!target || target.matches(ignored) || target.closest(ignored)) return;
     if (target.matches(customSound) || target.closest(customSound)) return;
     if (target.dataset.sound) { play(target.dataset.sound); return; }
+    const label = [target.getAttribute('aria-label'), target.getAttribute('title'), target.textContent].filter(Boolean).join(' ').toLowerCase();
+    if (/salin|copy|clipboard/.test(label)) { play('copy'); return; }
+    if (/hapus|delete|remove/.test(label)) { play('delete'); return; }
+    if (/tutup|close|batal|cancel/.test(label)) { play('close'); return; }
     if (target.matches('a')) {
       if (Date.now() - lastGenericAt > 70) { play('navigation'); lastGenericAt = Date.now(); }
     } else if (target.matches('button,summary,[role="button"]')) {
