@@ -349,6 +349,46 @@
     });
   }
 
+  /* ---------- Topbar: sembunyi saat scroll turun, muncul saat scroll naik ---------- */
+  function mountTopbarAutoHide() {
+    const topbar = document.querySelector('header.topbar, .topbar');
+    if (!topbar) return;
+
+    let lastY = Math.max(0, window.scrollY || 0);
+    let accumulatedDown = 0;
+    const reveal = () => topbar.classList.remove('is-hidden');
+    const conceal = () => {
+      // Jangan sembunyikan header ketika menu atau panel musik sedang terbuka.
+      const menuOpen = !!topbar.querySelector('#menu.open');
+      const musicPanel = topbar.querySelector('#musicPanel');
+      if (menuOpen || (musicPanel && !musicPanel.hidden)) return;
+      if (topbar.contains(document.activeElement)) return;
+      topbar.classList.add('is-hidden');
+    };
+
+    window.addEventListener('scroll', () => {
+      const currentY = Math.max(0, window.scrollY || 0);
+      const delta = currentY - lastY;
+      if (currentY <= 24) {
+        accumulatedDown = 0;
+        reveal();
+      } else if (delta > 0) {
+        accumulatedDown += delta;
+        if (accumulatedDown >= 12) conceal();
+      } else if (delta < 0) {
+        accumulatedDown = 0;
+        reveal();
+      }
+      lastY = currentY;
+    }, { passive: true });
+
+    topbar.addEventListener('focusin', reveal);
+    window.addEventListener('pageshow', () => {
+      lastY = Math.max(0, window.scrollY || 0);
+      reveal();
+    });
+  }
+
   /* ---------- Tombol kembali di sub-halaman Profil ---------- */
   function mountBackLink() {
     if (!SUBPAGES.includes(file)) return;
@@ -550,6 +590,7 @@
   mountFirstVisitWelcome();
   mountTabbar();
   mountTabbarAutoHide();
+  mountTopbarAutoHide();
   mountBackLink();
   mountDashboard();
   mountNews();
