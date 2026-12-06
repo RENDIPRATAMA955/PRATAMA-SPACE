@@ -33,3 +33,13 @@ Situs dibuat seperti aplikasi, bukan brosur portofolio. Fitur utamanya belajar (
 
 ## Catatan teknis
 - Bug halaman kosong: `style.css` menyembunyikan isi sampai section diberi class `visible`, tetapi tidak ada kode yang menambahkannya sejak situs dipecah per halaman. Diperbaiki di `multipage.css`.
+
+## Gerak ala Figma (Smart Animate)
+- `figma-motion.css` dan `figma-motion.js`: file tambahan, dimuat paling akhir di `<head>` semua halaman. Tidak mengubah kode lain.
+- Kartu dan panel (`.as-card`, `.as-tile`, `.glass-panel`, `.community-panel`, `.action-card`, `.study-panel`, `.section-heading`) muncul bertahap dengan spring saat masuk layar. Konten yang dibuat belakangan (dashboard, komentar) ikut dianimasikan. Menunggu intro selesai dulu.
+- Efek tekan: elemen mengecil lalu kembali dengan spring (daftar selektor `PRESS` di `figma-motion.js`).
+- Transisi antarhalaman memakai View Transitions: halaman lama mengecil dan pudar, halaman baru naik. Menggantikan fade 0,2 detik di `app-shell.css`.
+- Kurva spring (`--fm-spring`) memakai `linear()`; browser lama memakai cubic-bezier cadangan.
+- Tidak memakai filter/blur pada panel, karena akan menghilangkan `backdrop-filter` selama animasi.
+- Mati otomatis bila pengguna memilih "kurangi gerakan"; matikan manual dengan `<html data-fm-off>`.
+- Naikkan `?v=` pada tautan `figma-motion.*` dan `CACHE_VERSION` di `sw.js` setiap kali file ini diubah.
