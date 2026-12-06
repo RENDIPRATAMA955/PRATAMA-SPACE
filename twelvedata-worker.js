@@ -2,7 +2,8 @@
    Cloudflare Worker secret required: TWELVE_DATA_API_KEY.
    Never put the API key in frontend files or this repository. */
 const PAIRS = {
-  USD_IDR: { base: 'USD', quote: 'IDR', label: 'USD/IDR' }
+  USD_IDR: { base: 'USD', quote: 'IDR', label: 'USD/IDR' },
+  JPY_IDR: { base: 'JPY', quote: 'IDR', label: 'JPY/IDR' }
 };
 const INTERVALS = new Set(['1min','5min','15min','30min','1h','4h','1day']);
 const cors = {
@@ -37,7 +38,7 @@ export default {
       interval,
       start_date: start.toISOString().slice(0,19).replace('T',' '),
       end_date: end.toISOString().slice(0,19).replace('T',' '),
-      timezone: 'UTC', format: 'JSON', apikey: env.TWELVE_DATA_API_KEY
+      timezone: 'UTC', outputsize: '5000', format: 'JSON', apikey: env.TWELVE_DATA_API_KEY
     }).toString();
     try {
       const upstream = await fetch(apiUrl.toString(), { headers: { Accept: 'application/json' } });
