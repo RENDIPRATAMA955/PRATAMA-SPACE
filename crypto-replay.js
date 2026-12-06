@@ -138,7 +138,6 @@
     scaleMode=mode;
     chart.priceScale('right').applyOptions({autoScale:true,mode:mode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});
     document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.scaleMode===mode));
-    if(candles.length) chart.timeScale().fitContent();
   };
   const load = async () => {
     stop();candles=[];cursor=-1;series.setData([]);render();
@@ -180,17 +179,33 @@
     fullscreenButton.textContent=active?'✕ Tutup layar penuh':'⛶ Fullscreen';
     fullscreenButton.setAttribute('aria-label',active?'Tutup layar penuh':'Buka chart layar penuh');
     window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(()=>chart.applyOptions({width:els.chart.clientWidth,height:els.chart.clientHeight}));
   };
   fullscreenButton?.addEventListener('click',()=>setChartFullscreen(!chartPanel.classList.contains('is-chart-fullscreen')));
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&chartPanel?.classList.contains('is-chart-fullscreen'))setChartFullscreen(false);
   });
-  document.getElementById('zoomIn')?.addEventListener('click',()=>chart.timeScale().zoomIn());
-  document.getElementById('zoomOut')?.addEventListener('click',()=>chart.timeScale().zoomOut());
+  const zoomTimeScale = factor => {
+    const scale=chart.timeScale();
+    const range=scale.getVisibleLogicalRange();
+    if(!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) {
+      if(candles.length) scale.fitContent();
+      return;
+    }
+    const center=(range.from+range.to)/2;
+    const half=(range.to-range.from)*factor/2;
+    scale.setVisibleLogicalRange({from:center-half,to:center+half});
+  };
+  document.getElementById('zoomIn')?.addEventListener('click',()=>zoomTimeScale(0.7));
+  document.getElementById('zoomOut')?.addEventListener('click',()=>zoomTimeScale(1/0.7));
   document.getElementById('resetView')?.addEventListener('click',()=>{chart.timeScale().fitContent();chart.priceScale('right').applyOptions({autoScale:true});});
   document.getElementById('crosshairToggle')?.addEventListener('click',e=>{
     crosshairEnabled=!crosshairEnabled;
-    chart.applyOptions({crosshair:{mode:crosshairEnabled?LightweightCharts.CrosshairMode.Normal:LightweightCharts.CrosshairMode.Hidden}});
+    chart.applyOptions({crosshair:{
+      mode:LightweightCharts.CrosshairMode.Normal,
+      vertLine:{visible:crosshairEnabled},
+      horzLine:{visible:crosshairEnabled}
+    }});
     e.currentTarget.classList.toggle('is-active',crosshairEnabled);
   });
   document.getElementById('drawHorizontal')?.addEventListener('click',e=>{
@@ -206,7 +221,7 @@
   });
   document.querySelectorAll('[data-indicator]').forEach(btn=>btn.addEventListener('click',()=>setIndicator(btn.dataset.indicator,!indicatorSeries[btn.dataset.indicator])));
   const autoBtn=document.getElementById('autoScale');
-  if(autoBtn) autoBtn.addEventListener('click',()=>{chart.priceScale('right').applyOptions({autoScale:true});if(candles.length)chart.timeScale().fitContent();});
+  if(autoBtn) autoBtn.addEventListener('click',()=>{chart.priceScale('right').applyOptions({autoScale:true});});
   els.play.addEventListener('click',play);
   els.back.addEventListener('click',()=>{stop();if(cursor>0){cursor--;render();}});
   els.next.addEventListener('click',()=>{stop();step();});
