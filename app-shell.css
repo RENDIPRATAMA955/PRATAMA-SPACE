@@ -431,3 +431,56 @@ body:has(.modal-backdrop:not([hidden])) .as-tabbar{display:none}
   .as-tabbar .as-glass-bubble::before,
   .as-tabbar .as-glass-bubble::after { animation: none !important; }
 }
+
+
+/* ===== Final navigation polish: one glass outline + uniform icon sizing ===== */
+.as-tabbar .as-tab{
+  border:0 !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+.as-tabbar .as-tab.is-active{
+  border:0 !important;
+  outline:none !important;
+  box-shadow:none !important;
+  background:transparent !important;
+}
+.as-tabbar .as-tab.is-active::after{
+  content:none !important;
+  display:none !important;
+}
+.as-tabbar .as-tab:focus-visible{
+  outline:none !important;
+}
+.as-tabbar .as-glass-bubble{
+  border:1px solid rgba(205,238,255,.48);
+}
+.as-tabbar .as-glass-bubble::before,
+.as-tabbar .as-glass-bubble::after{
+  content:none !important;
+  display:none !important;
+  animation:none !important;
+}
+.as-tabbar .as-glass-bubble.is-pressed,
+.as-tabbar.is-dragging .as-glass-bubble{
+  border-radius:20px;
+}
+.as-tabbar .as-tab svg,
+.as-tabbar .as-tab.is-active svg,
+.as-tabbar.is-dragging .as-tab.is-active svg{
+  flex:0 0 20px !important;
+  width:20px !important;
+  height:20px !important;
+  min-width:20px;
+  min-height:20px;
+  transform:none !important;
+}
+@media(max-width:390px){
+  .as-tabbar .as-tab svg,
+  .as-tabbar .as-tab.is-active svg,
+  .as-tabbar.is-dragging .as-tab.is-active svg{
+    flex-basis:20px !important;
+    width:20px !important;
+    height:20px !important;
+  }
+}
