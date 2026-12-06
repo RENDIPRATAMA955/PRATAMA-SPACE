@@ -113,7 +113,7 @@
       unlocked = true;
     }
     if (!prefs.sound || prefs.soundVolume <= 0) return false;
-    const volume = Math.min(1.8, (prefs.soundVolume / 100) * 1.75);
+    const volume = Math.min(1.8, (prefs.soundVolume / 100) * 1.5);
     const output = getMaster(ctx);
     const now = ctx.currentTime;
     pattern.forEach(note => {
@@ -147,7 +147,7 @@
     ambientGain = ctx.createGain();
     const prefs = readPrefs();
     if (!prefs.sound || prefs.soundVolume <= 0) return true;
-    ambientGain.gain.value = Math.max(0, Math.min(1, Number(volume) / 100)) * (prefs.soundVolume / 100) * 0.2;
+    ambientGain.gain.value = Math.max(0, Math.min(1, Number(volume) / 100)) * (prefs.soundVolume / 100) * 0.3;
     ambientGain.connect(getMaster(ctx));
     const makeTone = (frequency, type, gainValue, detune = 0) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
