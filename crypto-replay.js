@@ -76,9 +76,9 @@
     }
     const shownPrice=replayMode?c.close:(liveQuote??c.close);
     els.price.textContent=fmt(shownPrice); els.statPrice.textContent=fmt(shownPrice);
-    els.count.textContent=replayMode?(cursor+1)+' / '+candles.length:candles.length+' candle · LIVE';
+    els.count.textContent=replayMode?(cursor-replayStartIndex+1)+' / '+(candles.length-replayStartIndex)+' candle replay':'+'+replayStartIndex+' historis · '+(candles.length-replayStartIndex)+' candle replay';
     els.time.textContent=new Date(c.time*1000).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'})+' JST';
-    els.progress.textContent=replayMode?'Candle '+(cursor+1)+' dari '+candles.length:'Tampilan market terbaru · bukan mode replay';
+    els.progress.textContent=replayMode?'Replay candle '+(cursor-replayStartIndex+1)+' dari '+(candles.length-replayStartIndex)+' · '+replayStartIndex+' candle konteks':'Analisis historis siap · '+replayStartIndex+' candle sebelum tanggal replay';
     if(replayMode) {
       els.range.value=String(cursor);els.back.disabled=cursor<=replayStartIndex;
       const logical=chart.timeScale().getVisibleLogicalRange();
@@ -216,7 +216,7 @@
       if(item.market==='crypto') { try { liveQuote=await loadCryptoQuote(item); } catch (_) { liveQuote=null; } }
       els.range.min=String(replayStartIndex);els.range.max=String(candles.length-1);els.range.value=String(replayStartIndex);
       const resume = savedReplaySession && savedReplaySession.symbol===symbol && savedReplaySession.interval===interval && savedReplaySession.date===els.date.value && savedReplaySession.replayMode && Number.isInteger(savedReplaySession.cursor);
-      replayMode=!!resume;cursor=resume?Math.max(0,Math.min(candles.length-1,savedReplaySession.cursor)):-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
+      replayMode=!!resume;cursor=resume?Math.max(replayStartIndex,Math.min(candles.length-1,savedReplaySession.cursor)):-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
       els.enterReplay.disabled=!!resume;els.returnLive.disabled=!resume;els.play.disabled=!resume;els.back.disabled=!resume||cursor<=replayStartIndex;els.next.disabled=!resume;els.range.disabled=!resume;
       const historyLoaded=replayStartIndex;
       els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+', termasuk '+historyLoaded+' candle historis sebelum tanggal replay. Chart menampilkan seluruh konteks historis. Tekan Mulai Replay untuk mulai tepat dari '+els.date.value+'.';
