@@ -1,0 +1,164 @@
+/* PRATAMA SPACE — replay trading, drawing tools, indicators and local sessions. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const replay = () => window.PSReplay;
+  const chartEl = $('replayChart');
+  if (!chartEl) return;
+  const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0);
+  const qtyFmt = n => new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(Number(n)||0);
+  const read = (key,fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; } catch (_) { return fallback; } };
+  const write = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch (_) {} };
+  const makeId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const stateKey = () => 'ps-replay-account-v1:'+replay().symbol;
+  const drawingKey = () => 'ps-replay-drawings-v1:'+replay().symbol+':'+replay().interval;
+  const sessionKey = 'ps-replay-session-v1';
+  const feeRate = 0.001;
+  let account = {balance:10000,positions:[],history:[]};
+  let selectedSide = 'BUY', activeDrawTool = '', drawings = [], draft = null;
+  let overlay = null, ctx = null, indicatorLines = {}, oscillatorCharts = {};
+  let oscillatorVisible = {rsi:false,macd:false}, currentDrawKey = '', currentAccountKey = '';
+
+  const accountMarkup = \`
+    <section class="replay-panel paper-panel" id="paperTrading">
+      <div class="paper-heading"><div><span class="crypto-eyebrow">SIMULATED EXECUTION · NO REAL ORDERS</span><h2>Virtual Trading</h2><p>Transaksi memakai harga penutupan candle replay aktif. Buy membuka posisi long, Sell membuka posisi short.</p></div><span class="paper-mode" id="paperMode">MENUNGGU REPLAY</span></div>
+      <div class="paper-account-grid">
+        <article><span>Saldo tersedia</span><strong id="paperBalance">$10,000.00</strong></article>
+        <article><span>Nilai akun / equity</span><strong id="paperEquity">$10,000.00</strong></article>
+        <article><span>Floating P/L</span><strong id="paperFloating">$0.00</strong></article>
+        <article><span>Posisi terbuka</span><strong id="paperPositionCount">0</strong></article>
+      </div>
+      <div class="paper-order">
+        <div class="paper-side-switch"><button type="button" data-paper-side="BUY" class="is-selected">BUY / LONG</button><button type="button" data-paper-side="SELL">SELL / SHORT</button></div>
+        <label>Jumlah unit<input id="paperQuantity" type="number" min="0.00000001" step="any" value="0.01" inputmode="decimal"></label>
+        <button type="button" class="replay-primary paper-submit" id="paperOpen" disabled>BUY / LONG</button>
+        <p id="paperMessage" role="status">Mulai Replay untuk mengaktifkan transaksi simulasi.</p>
+      </div>
+      <div class="paper-table-wrap"><div class="paper-section-title"><strong>Posisi terbuka</strong><span id="paperOpenMeta">0 posisi</span></div><div id="paperPositions" class="paper-empty">Belum ada posisi.</div></div>
+      <div class="paper-table-wrap"><div class="paper-section-title"><strong>Riwayat transaksi</strong><button type="button" id="paperReset" class="paper-reset">Reset akun</button></div><div id="paperHistory" class="paper-empty">Belum ada transaksi selesai.</div></div>
+      <p class="paper-footnote">Modal awal 10.000 USDT per instrumen. Tidak memakai leverage. Biaya simulasi 0,10% saat buka dan 0,10% saat tutup posisi. Posisi short memakai jaminan sebesar nilai notional. Data akun disimpan lokal di browser ini.</p>
+    </section>\`;
+  const drawMarkup = \`
+    <div class="chart-toolbar chart-drawing-toolbar" aria-label="Alat gambar"><span>GAMBAR</span><button type="button" class="chart-tool" data-draw-tool="trend">Trend line</button><button type="button" class="chart-tool" data-draw-tool="fib">Fibonacci</button><button type="button" class="chart-tool" data-draw-tool="rect">Kotak</button><button type="button" id="undoDrawing" class="chart-tool">Undo</button><button type="button" id="clearDrawings" class="chart-tool">Hapus semua</button></div>
+    <div class="chart-toolbar chart-advanced-indicators" aria-label="Indikator tambahan"><span>INDIKATOR</span><button type="button" class="chart-tool" data-advanced-indicator="sma20">SMA 20</button><button type="button" class="chart-tool" data-advanced-indicator="sma50">SMA 50</button><button type="button" class="chart-tool" data-advanced-indicator="sma200">SMA 200</button><button type="button" class="chart-tool" data-advanced-indicator="bb">Bollinger Bands</button><span class="chart-toolbar-spacer"></span><button type="button" class="chart-tool" data-oscillator="rsi">RSI</button><button type="button" class="chart-tool" data-oscillator="macd">MACD</button></div>
+    <div class="oscillator-stack" id="oscillatorStack"></div>\`;
+  const chartPanel = document.querySelector('.chart-panel');
+  if (chartPanel) {
+    const oldToolbar = chartPanel.querySelector('.chart-toolbar.chart-indicators');
+    if (oldToolbar) oldToolbar.insertAdjacentHTML('afterend',drawMarkup);
+    else chartPanel.insertAdjacentHTML('beforeend',drawMarkup);
+    chartPanel.insertAdjacentHTML('afterend',accountMarkup);
+  }
+
+  function loadAccount() {
+    currentAccountKey=stateKey();account=read(currentAccountKey,{balance:10000,positions:[],history:[]});
+    if(!Number.isFinite(account.balance)||!Array.isArray(account.positions)||!Array.isArray(account.history))account={balance:10000,positions:[],history:[]};
+    account.balance=Number(account.balance);account.positions=account.positions.filter(p=>Number.isFinite(p.entryPrice)&&Number.isFinite(p.quantity));account.history=account.history.slice(0,100);saveAccount();
+  }
+  function saveAccount(){write(currentAccountKey||stateKey(),account);}
+  function currentPrice(){const c=replay()?.current;return c&&Number.isFinite(Number(c.close))?Number(c.close):null;}
+  function isReplay(){return !!replay()?.replayMode&&currentPrice()!==null;}
+  function pnlFor(p,price){return(p.side==='BUY'?price-p.entryPrice:p.entryPrice-price)*p.quantity;}
+  function renderAccount(){
+    const price=currentPrice(),positions=account.positions,floating=positions.reduce((sum,p)=>sum+(price===null?0:pnlFor(p,price)),0),locked=positions.reduce((sum,p)=>sum+p.margin,0);
+    $('paperBalance').textContent=money(account.balance);$('paperEquity').textContent=money(account.balance+locked+floating);
+    $('paperFloating').textContent=(floating>=0?'+':'')+money(floating);$('paperFloating').classList.toggle('is-negative',floating<0);$('paperFloating').classList.toggle('is-positive',floating>0);
+    $('paperPositionCount').textContent=String(positions.length);$('paperOpenMeta').textContent=positions.length+' posisi';
+    const enabled=isReplay();$('paperMode').textContent=enabled?'REPLAY AKTIF':'MENUNGGU REPLAY';$('paperMode').classList.toggle('is-ready',enabled);$('paperOpen').disabled=!enabled;$('paperOpen').textContent=selectedSide==='BUY'?'BUY / LONG':'SELL / SHORT';
+    if(!enabled)$('paperMessage').textContent='Transaksi aktif hanya saat mode Replay berjalan atau dijeda pada candle tertentu.';
+    if(!positions.length)$('paperPositions').textContent='Belum ada posisi.';
+    else{
+      $('paperPositions').innerHTML='';
+      positions.slice().reverse().forEach(p=>{
+        const row=document.createElement('div');row.className='paper-position-row';const current=price??p.entryPrice,pl=pnlFor(p,current);
+        row.innerHTML='<div class="paper-position-main"><b></b><small></small></div><div class="paper-position-price"><b></b><small></small></div><div class="paper-position-pl"></div><button type="button" class="paper-close">Tutup</button>';
+        row.querySelector('.paper-position-main b').textContent=(p.side==='BUY'?'LONG':'SHORT')+' · '+qtyFmt(p.quantity);
+        row.querySelector('.paper-position-main small').textContent=new Date(p.entryTime*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+        row.querySelector('.paper-position-price b').textContent=money(p.entryPrice);row.querySelector('.paper-position-price small').textContent='Harga masuk';
+        row.querySelector('.paper-position-pl').textContent=(pl>=0?'+':'')+money(pl);row.querySelector('.paper-position-pl').classList.add(pl<0?'is-negative':'is-positive');
+        const close=row.querySelector('button');close.disabled=!enabled;close.addEventListener('click',()=>closePosition(p.id));$('paperPositions').appendChild(row);
+      });
+    }
+    const history=$('paperHistory');
+    if(!account.history.length)history.textContent='Belum ada transaksi selesai.';
+    else{history.innerHTML='';account.history.slice(0,8).forEach(h=>{const row=document.createElement('div');row.className='paper-history-row';const label=document.createElement('span');label.textContent=(h.side==='BUY'?'LONG':'SHORT')+' · '+qtyFmt(h.quantity)+' · '+new Date(h.closedAt*1000).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});const result=document.createElement('b');result.textContent=(h.netPnl>=0?'+':'')+money(h.netPnl);result.className=h.netPnl<0?'is-negative':'is-positive';row.append(label,result);history.appendChild(row);});}
+  }
+  function openPosition(){
+    if(!isReplay()){$('paperMessage').textContent='Aktifkan mode Replay terlebih dahulu.';return;}
+    const quantity=Number($('paperQuantity').value),price=currentPrice();if(!Number.isFinite(quantity)||quantity<=0){$('paperMessage').textContent='Masukkan jumlah unit yang valid.';return;}
+    const margin=price*quantity,entryFee=margin*feeRate;if(!Number.isFinite(margin)||margin<=0||account.balance<margin+entryFee){$('paperMessage').textContent='Saldo tersedia tidak cukup untuk membuka posisi dan biaya.';return;}
+    const c=replay().current;account.balance-=margin+entryFee;account.positions.push({id:makeId(),side:selectedSide,quantity,entryPrice:price,margin,entryFee,entryTime:c.time});saveAccount();renderAccount();
+    $('paperMessage').textContent=(selectedSide==='BUY'?'Posisi LONG':'Posisi SHORT')+' dibuka pada '+money(price)+'. Biaya masuk '+money(entryFee)+'.';
+  }
+  function closePosition(id){
+    if(!isReplay()){$('paperMessage').textContent='Tutup posisi hanya tersedia saat Replay aktif.';return;}
+    const index=account.positions.findIndex(p=>p.id===id);if(index<0)return;const p=account.positions[index],price=currentPrice(),gross=pnlFor(p,price),exitFee=price*p.quantity*feeRate;
+    account.balance+=p.margin+gross-exitFee;account.history.unshift({side:p.side,quantity:p.quantity,entryPrice:p.entryPrice,exitPrice:price,grossPnl:gross,entryFee:p.entryFee,exitFee,netPnl:gross-p.entryFee-exitFee,openedAt:p.entryTime,closedAt:replay().current.time});
+    account.history=account.history.slice(0,100);account.positions.splice(index,1);saveAccount();renderAccount();$('paperMessage').textContent='Posisi ditutup pada '+money(price)+'. Realisasi P/L bersih '+(gross-p.entryFee-exitFee>=0?'+':'')+money(gross-p.entryFee-exitFee)+'.';
+  }
+  document.querySelectorAll('[data-paper-side]').forEach(btn=>btn.addEventListener('click',()=>{selectedSide=btn.dataset.paperSide;document.querySelectorAll('[data-paper-side]').forEach(b=>b.classList.toggle('is-selected',b===btn));renderAccount();}));
+  $('paperOpen').addEventListener('click',openPosition);
+  $('paperReset').addEventListener('click',()=>{if(!window.confirm('Reset saldo, posisi, dan riwayat untuk instrumen ini?'))return;account={balance:10000,positions:[],history:[]};saveAccount();renderAccount();$('paperMessage').textContent='Akun virtual direset ke 10.000 USDT.';});
+
+  function toTime(value){if(replay().interval==='1d'){const d=new Date(value*1000);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()};}return value;}
+  function timeToSeconds(value){if(typeof value==='number')return value;if(value&&typeof value==='object'&&'year'in value)return Math.floor(Date.UTC(value.year,value.month-1,value.day)/1000);return Math.floor(new Date(value).getTime()/1000);}
+  function saveDrawings(){write(drawingKey(),drawings);}
+  function pointFor(anchor){const x=replay().chart.timeScale().timeToCoordinate(toTime(anchor.time)),y=replay().series.priceToCoordinate(anchor.price);return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;}
+  function drawLine(a,b,color='#62d9ff',width=2){if(!a||!b)return;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+  function drawCanvas(){
+    if(!ctx||!overlay)return;const w=overlay.clientWidth,h=overlay.clientHeight;ctx.clearRect(0,0,w,h);
+    drawings.concat(draft?[draft]:[]).forEach(d=>{
+      const a=pointFor(d.a),b=pointFor(d.b);if(!a||!b)return;
+      if(d.type==='trend'){drawLine(a,b,'#62d9ff',2);return;}
+      if(d.type==='rect'){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),rw=Math.abs(b.x-a.x),rh=Math.abs(b.y-a.y);ctx.fillStyle='rgba(98,217,255,.10)';ctx.strokeStyle='#62d9ff';ctx.lineWidth=1.5;ctx.fillRect(x,y,rw,rh);ctx.strokeRect(x,y,rw,rh);return;}
+      if(d.type==='fib'){const levels=[0,.236,.382,.5,.618,.786,1],hi=Math.max(d.a.price,d.b.price),lo=Math.min(d.a.price,d.b.price),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x);levels.forEach((level,i)=>{const price=hi-(hi-lo)*level,y=replay().series.priceToCoordinate(price);if(!Number.isFinite(y))return;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(Math.max(left+20,right),y);ctx.strokeStyle=i===3?'#f3c96a':'rgba(173,196,224,.8)';ctx.lineWidth=i===3?1.8:1;ctx.stroke();ctx.font='10px Inter,sans-serif';ctx.fillStyle='#d9e7fa';ctx.fillText((level*100).toFixed(1)+'% · '+price.toPrecision(6),left+5,y-4);});}
+    });
+  }
+  function setCanvasSize(){if(!overlay)return;const rect=chartEl.getBoundingClientRect(),dpr=window.devicePixelRatio||1;overlay.width=Math.max(1,Math.round(rect.width*dpr));overlay.height=Math.max(1,Math.round(rect.height*dpr));overlay.style.width=rect.width+'px';overlay.style.height=rect.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);drawCanvas();}
+  function initDrawings(){
+    if(overlay)return;chartEl.style.position='relative';overlay=document.createElement('canvas');overlay.className='replay-drawing-overlay';overlay.setAttribute('aria-label','Lapisan alat gambar chart');chartEl.appendChild(overlay);ctx=overlay.getContext('2d');
+    overlay.addEventListener('pointerdown',e=>{if(!activeDrawTool||!replay().candles.length)return;const rect=overlay.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,time=replay().chart.timeScale().coordinateToTime(x),price=replay().series.coordinateToPrice(y);if(time==null||!Number.isFinite(price))return;const anchor={time:timeToSeconds(time),price};draft={type:activeDrawTool,a:anchor,b:anchor};overlay.setPointerCapture(e.pointerId);e.preventDefault();});
+    overlay.addEventListener('pointermove',e=>{if(!draft)return;const rect=overlay.getBoundingClientRect(),time=replay().chart.timeScale().coordinateToTime(e.clientX-rect.left),price=replay().series.coordinateToPrice(e.clientY-rect.top);if(time==null||!Number.isFinite(price))return;draft.b={time:timeToSeconds(time),price};drawCanvas();});
+    overlay.addEventListener('pointerup',()=>{if(!draft)return;drawings.push(draft);draft=null;saveDrawings();drawCanvas();});overlay.addEventListener('pointercancel',()=>{draft=null;drawCanvas();});
+    setCanvasSize();new ResizeObserver(setCanvasSize).observe(chartEl);replay().chart.timeScale().subscribeVisibleLogicalRangeChange(drawCanvas);
+  }
+  function chooseDrawTool(tool){activeDrawTool=activeDrawTool===tool?'':tool;document.querySelectorAll('[data-draw-tool]').forEach(b=>b.classList.toggle('is-active',b.dataset.drawTool===activeDrawTool));if(overlay)overlay.classList.toggle('is-drawing',!!activeDrawTool);$('paperMessage').textContent=activeDrawTool?'Mode gambar aktif: tarik pada chart untuk membuat '+({trend:'trend line',fib:'Fibonacci retracement',rect:'kotak area'}[activeDrawTool])+'.':'Mode gambar dimatikan.';}
+  document.querySelectorAll('[data-draw-tool]').forEach(btn=>btn.addEventListener('click',()=>chooseDrawTool(btn.dataset.drawTool)));
+  $('undoDrawing').addEventListener('click',()=>{drawings.pop();saveDrawings();drawCanvas();});
+  $('clearDrawings').addEventListener('click',()=>{drawings=[];draft=null;saveDrawings();drawCanvas();});
+  function loadDrawings(){const key=drawingKey();if(key===currentDrawKey)return;currentDrawKey=key;drawings=read(key,[]);if(!Array.isArray(drawings))drawings=[];drawCanvas();}
+
+  const sma=(data,period)=>{let sum=0;return data.map((c,i)=>{sum+=c.close;if(i>=period)sum-=data[i-period].close;return i>=period-1?{time:c.time,value:sum/period}:null;}).filter(Boolean);};
+  const bollinger=data=>{const mid=sma(data,20),upper=[],lower=[];for(let i=19;i<data.length;i++){const slice=data.slice(i-19,i+1),mean=mid[i-19].value,variance=slice.reduce((s,c)=>s+Math.pow(c.close-mean,2),0)/20,dev=Math.sqrt(variance)*2;upper.push({time:data[i].time,value:mean+dev});lower.push({time:data[i].time,value:mean-dev});}return{mid,upper,lower};};
+  function addLine(key,color,title,width=2){if(indicatorLines[key])return indicatorLines[key];indicatorLines[key]=replay().chart.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:true,title});return indicatorLines[key];}
+  function updateIndicators(data){Object.entries(indicatorLines).forEach(([key,line])=>{if(key.startsWith('sma'))line.setData(sma(data,Number(key.slice(3))));else if(key.startsWith('bb')){const b=bollinger(data);line.setData(key==='bbUpper'?b.upper:key==='bbLower'?b.lower:b.mid);}});}
+  function setIndicator(key,enabled){
+    if(enabled){if(key.startsWith('sma'))addLine(key,key==='sma20'?'#f5c76b':key==='sma50'?'#63d5c4':'#bc91ff',key.toUpperCase()).setData(sma(replay().candles.slice(0,replay().cursor+1),Number(key.slice(3))));if(key==='bb'){addLine('bbUpper','#8aa8ff','BB Upper',1);addLine('bbMid','#8aa8ff','BB Mid',1);addLine('bbLower','#8aa8ff','BB Lower',1);}}
+    else{(key==='bb'?['bbUpper','bbMid','bbLower']:[key]).forEach(k=>{if(indicatorLines[k]){replay().chart.removeSeries(indicatorLines[k]);delete indicatorLines[k];}});}
+    document.querySelector('[data-advanced-indicator="'+key+'"]')?.classList.toggle('is-active',enabled);updateIndicators(replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length));
+  }
+  document.querySelectorAll('[data-advanced-indicator]').forEach(btn=>{const key=btn.dataset.advancedIndicator;if(read('ps-replay-indicators-v1',[]).includes(key))setIndicator(key,true);btn.addEventListener('click',()=>{const active=!!indicatorLines[key]||(key==='bb'&&!!indicatorLines.bbUpper);setIndicator(key,!active);const saved=read('ps-replay-indicators-v1',[]).filter(k=>k!==key);if(!active)saved.push(key);write('ps-replay-indicators-v1',saved);});});
+
+  function rsiData(data,period=14){const out=[];let gains=0,losses=0;for(let i=1;i<data.length;i++){const diff=data[i].close-data[i-1].close,g=Math.max(0,diff),l=Math.max(0,-diff);if(i<=period){gains+=g;losses+=l;if(i<period)continue;gains/=period;losses/=period;}else{gains=(gains*(period-1)+g)/period;losses=(losses*(period-1)+l)/period;}out.push({time:data[i].time,value:losses===0?100:100-(100/(1+gains/losses))});}return out;}
+  function emaValues(data,period){const k=2/(period+1);let v=null;return data.map(c=>{v=v===null?c.close:c.close*k+v*(1-k);return v;});}
+  function macdData(data){const fast=emaValues(data,12),slow=emaValues(data,26),macd=data.map((c,i)=>fast[i]-slow[i]);let signal=null;const k=2/10,line=[],sig=[],hist=[];macd.forEach((v,i)=>{signal=signal===null?v:v*k+signal*(1-k);if(i>=25){line.push({time:data[i].time,value:v});sig.push({time:data[i].time,value:signal});hist.push({time:data[i].time,value:v-signal});}});return{line,sig,hist};}
+  function createOscillator(key){
+    if(oscillatorCharts[key])return;const stack=$('oscillatorStack'),panel=document.createElement('section');panel.className='oscillator-panel';panel.id='oscillator-'+key;panel.innerHTML='<div class="oscillator-heading"><b>'+key.toUpperCase()+'</b><button type="button" aria-label="Tutup '+key+'">Tutup ×</button></div><div class="oscillator-chart"></div>';stack.appendChild(panel);panel.querySelector('button').addEventListener('click',()=>toggleOscillator(key,false));
+    const host=panel.querySelector('.oscillator-chart'),osc=LightweightCharts.createChart(host,{width:host.clientWidth,height:125,layout:{background:{type:'solid',color:'#0b1426'},textColor:'#9fb2ce'},grid:{vertLines:{color:'rgba(150,180,220,.05)'},horzLines:{color:'rgba(150,180,220,.08)'}},rightPriceScale:{borderColor:'rgba(150,180,220,.15)'},timeScale:{visible:false,borderColor:'rgba(150,180,220,.15)'},handleScroll:false,handleScale:false});
+    const lines=key==='rsi'?{main:osc.addLineSeries({color:'#c19cff',lineWidth:2,title:'RSI 14'}),upper:osc.addLineSeries({color:'#71849e',lineStyle:2,lineWidth:1}),lower:osc.addLineSeries({color:'#71849e',lineStyle:2,lineWidth:1})}:{main:osc.addLineSeries({color:'#56d8bd',lineWidth:2,title:'MACD'}),signal:osc.addLineSeries({color:'#f0b75e',lineWidth:2,title:'Signal'}),hist:osc.addHistogramSeries({priceLineVisible:false,base:0})};
+    oscillatorCharts[key]={chart:osc,lines,host};new ResizeObserver(()=>osc.applyOptions({width:host.clientWidth})).observe(host);replay().chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{if(range){try{osc.timeScale().setVisibleLogicalRange(range);}catch(_){}}});
+  }
+  function updateOscillators(data){Object.entries(oscillatorCharts).forEach(([key,o])=>{if(key==='rsi'){const values=rsiData(data);o.lines.main.setData(values);o.lines.upper.setData(values.map(p=>({time:p.time,value:70})));o.lines.lower.setData(values.map(p=>({time:p.time,value:30})));}else{const m=macdData(data);o.lines.main.setData(m.line);o.lines.signal.setData(m.sig);o.lines.hist.setData(m.hist);}});}
+  function toggleOscillator(key,enabled){oscillatorVisible[key]=enabled;if(enabled)createOscillator(key);else if(oscillatorCharts[key]){oscillatorCharts[key].host.closest('.oscillator-panel').remove();oscillatorCharts[key].chart.remove();delete oscillatorCharts[key];}document.querySelector('[data-oscillator="'+key+'"]')?.classList.toggle('is-active',enabled);$('oscillatorStack').hidden=!Object.values(oscillatorVisible).some(Boolean);updateOscillators(replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length));}
+  document.querySelectorAll('[data-oscillator]').forEach(btn=>btn.addEventListener('click',()=>toggleOscillator(btn.dataset.oscillator,!oscillatorVisible[btn.dataset.oscillator])));
+
+  function saveSession(d){if(d&&d.count)write(sessionKey,{symbol:d.symbol,interval:d.interval,date:d.date,cursor:d.cursor,replayMode:d.replayMode});}
+  document.addEventListener('ps:replay-update',event=>{
+    const d=event.detail;if(!d)return;
+    if(d.symbol!==replay().symbol)return;
+    if(currentAccountKey!==stateKey()){loadAccount();renderAccount();}
+    loadDrawings();const visible=replay().candles.slice(0,replay().replayMode?replay().cursor+1:replay().candles.length);
+    updateIndicators(visible);updateOscillators(visible);drawCanvas();renderAccount();saveSession(d);
+  });
+  loadAccount();initDrawings();loadDrawings();renderAccount();updateIndicators(replay().candles);window.addEventListener('resize',setCanvasSize);
+})();
