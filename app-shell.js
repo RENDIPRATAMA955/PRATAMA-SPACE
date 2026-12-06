@@ -354,20 +354,22 @@
     const topbar = document.querySelector('header.topbar, .topbar');
     if (!topbar) return;
 
-    let lastY = Math.max(0, window.scrollY || 0);
+    let lastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     let accumulatedDown = 0;
+    let lastHandledY = lastY;
+    const getY = () => Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     const reveal = () => topbar.classList.remove('is-hidden');
     const conceal = () => {
-      // Jangan sembunyikan header ketika menu atau panel musik sedang terbuka.
       const menuOpen = !!topbar.querySelector('#menu.open');
       const musicPanel = topbar.querySelector('#musicPanel');
       if (menuOpen || (musicPanel && !musicPanel.hidden)) return;
       if (topbar.contains(document.activeElement)) return;
       topbar.classList.add('is-hidden');
     };
-
-    window.addEventListener('scroll', () => {
-      const currentY = Math.max(0, window.scrollY || 0);
+    const handleScroll = () => {
+      const currentY = getY();
+      if (Math.abs(currentY - lastHandledY) < 1) return;
+      lastHandledY = currentY;
       const delta = currentY - lastY;
       if (currentY <= 24) {
         accumulatedDown = 0;
@@ -380,11 +382,14 @@
         reveal();
       }
       lastY = currentY;
-    }, { passive: true });
+    };
 
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     topbar.addEventListener('focusin', reveal);
     window.addEventListener('pageshow', () => {
-      lastY = Math.max(0, window.scrollY || 0);
+      lastY = getY();
+      lastHandledY = lastY;
       reveal();
     });
   }
