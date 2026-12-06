@@ -50,3 +50,15 @@
  .paper-position-pl{grid-column:1}.paper-close{grid-column:2;grid-row:2;justify-self:end}
  .paper-history-row{font-size:.6rem}
 }
+/* Trading terminal P/L header and MT5-style position management */
+.replay-heading-side{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.replay-top-pnl{display:grid;gap:3px;min-width:138px;padding:9px 12px;border:1px solid #a5cfff2b;border-radius:10px;background:#071225aa}
+.replay-top-pnl span{color:#91a7c5;font-size:.53rem;font-weight:850;letter-spacing:.1em}
+.replay-top-pnl strong{color:#e9f5ff;font-size:.95rem;font-variant-numeric:tabular-nums}
+.replay-top-pnl small{color:#8399b8;font-size:.55rem}
+.paper-lot-spec{grid-column:2;color:#8299b8;font-size:.58rem;margin-top:-5px}
+.paper-bulk-actions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.paper-bulk-actions button{padding:7px 10px;border:1px solid #a5cfff35;border-radius:7px;background:#ffffff08;color:#b8cce5;font:inherit;font-size:.58rem;font-weight:850}
+.paper-bulk-actions .paper-close-all{border-color:#f0748b66;background:#e64c6c16;color:#ff9eaf}
+.paper-bulk-actions button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:700px){.replay-heading-side{width:100%;justify-content:space-between}.replay-top-pnl{flex:1}.paper-lot-spec{grid-column:1/-1;margin-top:-3px}}
