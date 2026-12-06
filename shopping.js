@@ -17,7 +17,8 @@
    const check=document.createElement('input');check.type='checkbox';check.className='shopping-check';check.checked=item.done;check.setAttribute('aria-label','Tandai '+item.name+' sudah dibeli');check.addEventListener('change',()=>{item.done=check.checked;persist();render();});
    const label=document.createElement('span');label.className='shopping-item-name';label.textContent=item.name;
    const qty=document.createElement('span');qty.className='shopping-item-quantity';qty.textContent=String(item.quantity);
-   const price=document.createElement('span');price.className='shopping-item-price';price.textContent=item.price===null?'':String(item.price);\n   const del=document.createElement('button');del.type='button';del.className='shopping-delete';del.textContent='×';del.setAttribute('aria-label','Hapus '+item.name);del.addEventListener('click',()=>{state.items=state.items.filter(x=>x.id!==item.id);persist();render();});
+   const price=document.createElement('span');price.className='shopping-item-price';price.textContent=item.price===null?'':String(item.price);
+   const del=document.createElement('button');del.type='button';del.className='shopping-delete';del.textContent='×';del.setAttribute('aria-label','Hapus '+item.name);del.addEventListener('click',()=>{state.items=state.items.filter(x=>x.id!==item.id);persist();render();});
    li.append(check,label,qty,price,del);list.append(li);
   });
  };
