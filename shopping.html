@@ -20,7 +20,7 @@
   <input id="shoppingListName" class="shopping-input shopping-list-name" maxlength="48" value="Belanja saya" placeholder="Contoh: Belanja mingguan">
   <form id="shoppingForm" class="shopping-add-form">
    <label class="shopping-field-label" for="shoppingItemName">Nama barang</label>
-   <div class="shopping-input-row"><input id="shoppingItemName" class="shopping-input" maxlength="80" autocomplete="off" placeholder="Contoh: Susu, telur, beras..." required><label class="shopping-quantity"><span>Jumlah</span><input id="shoppingQuantity" class="shopping-input" type="number" min="1" max="9999" step="1" inputmode="numeric" value="1" required></label><button class="shopping-add-button" type="submit" aria-label="Tambah barang">+</button></div>
+   <div class="shopping-input-row"><input id="shoppingItemName" class="shopping-input" maxlength="80" autocomplete="off" placeholder="Contoh: Susu, telur, beras..." required><label class="shopping-quantity"><span>Jumlah</span><input id="shoppingQuantity" class="shopping-input" type="number" min="1" max="9999" step="1" inputmode="numeric" value="1" required></label><label class="shopping-price"><span>Harga (opsional)</span><input id="shoppingPrice" class="shopping-input" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="Kosong"></label><button class="shopping-add-button" type="submit" aria-label="Tambah barang">+</button></div>
   </form>
   <div class="shopping-list-head"><strong>Barang yang perlu dibeli</strong><span id="shoppingProgress">0 / 0 selesai</span></div>
   <ul class="shopping-items" id="shoppingItems" aria-live="polite"><li class="shopping-empty">Belum ada barang. Tambahkan kebutuhan belanjamu di atas.</li></ul>
