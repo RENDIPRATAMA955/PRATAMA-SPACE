@@ -299,9 +299,9 @@
   function initDrawings(){
     if(overlay)return;chartEl.style.position='relative';overlay=document.createElement('canvas');overlay.className='replay-drawing-overlay';overlay.setAttribute('aria-label','Lapisan alat gambar chart');chartEl.appendChild(overlay);ctx=overlay.getContext('2d');
     chartEl.addEventListener('pointerdown',e=>{if(!replay().candles.length)return;const p=drawingPoint(e);if(!p)return;
-      if(activeDrawTool&&activeDrawTool!=='select'){draft={type:activeDrawTool,a:{time:p.time,price:p.price},b:{time:p.time,price:p.price}};dragState={mode:'create',pointerId:e.pointerId};chartEl.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();return;}
+      if(activeDrawTool&&activeDrawTool!=='select'){draft={type:activeDrawTool,a:{time:p.time,price:p.price},b:{time:p.time,price:p.price}};dragState={mode:'create',pointerId:e.pointerId};e.target.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();return;}
       const hit=hitDrawing(p);selectedDrawing=hit?.drawing||null;syncDrawingToolbar();drawCanvas();
-      if(hit&&!hit.drawing.locked){dragState={mode:hit.handle==='move'?'move':'handle',handle:hit.handle,drawing:hit.drawing,last:{time:p.time,price:p.price}};chartEl.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();}
+      if(hit&&!hit.drawing.locked){dragState={mode:hit.handle==='move'?'move':'handle',handle:hit.handle,drawing:hit.drawing,last:{time:p.time,price:p.price}};e.target.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();}
     },true);
     chartEl.addEventListener('pointermove',e=>{if(!dragState)return;const p=drawingPoint(e);if(!p)return;const d=dragState;
       if(d.mode==='create'){draft.b={time:p.time,price:p.price};drawCanvas();}
