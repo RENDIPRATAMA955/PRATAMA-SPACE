@@ -8,7 +8,7 @@
   'use strict';
   if (window.PratamaAuth) return;
 
-  const LOCKED_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html', 'workspace.html', 'profil.html'];
+  const LOCKED_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html', 'workspace.html', 'profil.html', 'replay.html'];
   const SYNC_KEYS = [
     'pusatkita-flashcards-v1', 'pusatkita-flashcards-score-v1', 'pusatkita-tasks', 'pusatkita-notes',
     'pratama-kanji-progress-v1', 'pratama-kanji-progress-n4-v1', 'pratama-kanji-corrections-n5-v1', 'pratama-kanji-corrections-n4-v1',
