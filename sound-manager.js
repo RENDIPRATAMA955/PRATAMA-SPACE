@@ -56,6 +56,8 @@
     close: [900, 300, .14], notification: [880, 1175, .14]
   };
   const audioSamples = {};
+  // Shared loudness target: keep embedded samples and synthesized fallback close in perceived level.
+  const SAMPLE_OUTPUT_LEVEL = 0.65;
   function makeWavDataUri(startFrequency, endFrequency, duration) {
     const rate = 11025, count = Math.floor(rate * duration), bytes = new Uint8Array(44 + count);
     const view = new DataView(bytes.buffer);
@@ -127,7 +129,7 @@
     if (ctx.state !== 'running') {
       try { const resumed = ctx.resume(); if (resumed?.catch) resumed.catch(() => {}); } catch (_) {}
     }
-    const output = getMaster(ctx), now = ctx.currentTime, gainScale = Math.min(1.5, volume / 100 * 1.5);
+    const output = getMaster(ctx), now = ctx.currentTime, gainScale = Math.min(2.5, volume / 100 * 2.5);
     pattern.forEach(note => {
       const start = now + (note.at || 0), osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = note.type || 'sine'; osc.frequency.setValueAtTime(note.f, start);
@@ -150,7 +152,7 @@
       try {
         const instance = sample.cloneNode();
         activeSample = instance;
-        instance.volume = prefs.soundVolume / 100;
+        instance.volume = (prefs.soundVolume / 100) * SAMPLE_OUTPUT_LEVEL;
         instance.addEventListener('ended', () => { if (activeSample === instance) activeSample = null; }, { once: true });
         const result = instance.play();
         if (result?.catch) result.catch(() => playSynth(name, prefs.soundVolume));
