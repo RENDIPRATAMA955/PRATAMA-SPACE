@@ -2,7 +2,7 @@
    Halaman: jaringan dulu, cadangan dari cache (jadi pembaruan langsung terlihat).
    File statis: tampil dari cache lalu diperbarui di latar belakang.
    Naikkan CACHE_VERSION setiap kali ada rilis besar. */
-const CACHE_VERSION = 'v47-crypto-forex-replay';
+const CACHE_VERSION = 'v48-unified-market-replay';
 const CACHE = 'pratama-space-' + CACHE_VERSION;
 const CORE = [
   './', 'index.html', 'profil.html', 'tentang.html', 'keahlian.html', 'proyek.html', 'kontak.html',
@@ -28,8 +28,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;          // Supabase, Google Fonts, dll. tidak disentuh
-  if (request.headers.has('range') || url.pathname.endsWith('.mp3')) return; // audio dilayani langsung
+  if (url.origin !== self.location.origin) return;
+  if (request.headers.has('range') || url.pathname.endsWith('.mp3')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
