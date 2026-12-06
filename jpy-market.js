@@ -1,5 +1,7 @@
-/* JPY/IDR live reference rate + two-way calculator.
-   Public reference feed: open.er-api.com (base JPY); not a bank/money-changer quote. */
+/* JPY/IDR benchmark from Bank Indonesia.
+   BI publishes the Non-USD/IDR reference rate daily on business days.
+   BI quotes JPY per 100 yen; convert to IDR per 1 JPY for the calculator.
+   This is a benchmark, not Smiles/bank/money-changer executable pricing. */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -12,62 +14,100 @@
   const refreshEl = $('jpyRefreshRate');
   if (!rateEl || !amountEl || !directionEl || !resultEl) return;
 
+  const BI_ENDPOINT = 'https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursNonUSD_IDR1';
   let jpyToIdr = null;
-  const number = (value, digits = 2) => new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: digits,
-    minimumFractionDigits: 0
+  const number = (value, digits = 4) => new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: digits, minimumFractionDigits: 0
   }).format(value);
   const money = (value, currency) => new Intl.NumberFormat('id-ID', {
-    style: 'currency', currency, maximumFractionDigits: currency === 'IDR' ? 2 : 4
+    style: 'currency', currency, maximumFractionDigits: currency === 'IDR' ? 2 : 2
   }).format(value);
 
   function calculate() {
     const amount = Number(amountEl.value);
     if (!Number.isFinite(amount) || amount < 0 || jpyToIdr === null) {
-      resultEl.textContent = jpyToIdr === null ? 'Menunggu data kurs…' : 'Masukkan jumlah yang valid';
+      resultEl.textContent = jpyToIdr === null ? 'Menunggu data kurs BI…' : 'Masukkan jumlah yang valid';
       return;
     }
     const converted = directionEl.value === 'JPY_IDR' ? amount * jpyToIdr : amount / jpyToIdr;
     resultEl.textContent = directionEl.value === 'JPY_IDR'
-      ? money(converted, 'IDR')
-      : money(converted, 'JPY');
+      ? money(converted, 'IDR') : money(converted, 'JPY');
+  }
+
+  function parseBI(xmlText) {
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Format data BI tidak terbaca');
+    const all = Array.from(doc.getElementsByTagName('*'));
+    const isCurrencyField = (el) => /^(kode|currency|mata.?uang|singkatan|code)$/i.test(el.localName);
+    const isRateField = (el) => /(kurs|rate|nilai)/i.test(el.localName);
+    let match = null;
+
+    for (const field of all.filter(isCurrencyField)) {
+      if ((field.textContent || '').trim().toUpperCase() !== 'JPY') continue;
+      let row = field.parentElement;
+      for (let depth = 0; row && depth < 4 && !match; depth++, row = row.parentElement) {
+        const fields = Array.from(row.children).flatMap(child => [child, ...Array.from(child.getElementsByTagName('*'))]);
+        const rateField = fields.find(el => isRateField(el) && el !== field);
+        const raw = rateField && Number(String(rateField.textContent).trim().replace(/\./g, '').replace(',', '.'));
+        if (Number.isFinite(raw) && raw > 1000 && raw < 1000000) {
+          const dateField = fields.find(el => /tanggal|date|update/i.test(el.localName));
+          match = { per100: raw, date: dateField ? dateField.textContent.trim() : '' };
+        }
+      }
+      if (match) break;
+    }
+    if (!match) {
+      // Some BI service responses use a DataSet with a flattened row layout.
+      const rows = Array.from(doc.getElementsByTagName('*')).filter(el =>
+        el.children.length > 1 && /\bJPY\b/i.test(el.textContent || '') && el.textContent.length < 1000
+      );
+      for (const row of rows) {
+        const fields = Array.from(row.getElementsByTagName('*'));
+        const rateField = fields.find(el => isRateField(el));
+        const raw = rateField && Number(String(rateField.textContent).trim().replace(/\./g, '').replace(',', '.'));
+        if (Number.isFinite(raw) && raw > 1000 && raw < 1000000) {
+          match = { per100: raw, date: '' };
+          break;
+        }
+      }
+    }
+    if (!match) throw new Error('Kurs JPY tidak ditemukan pada data BI');
+    return { rate: match.per100 / 100, date: match.date };
   }
 
   async function loadRate() {
-    refreshEl && (refreshEl.disabled = true);
+    if (refreshEl) refreshEl.disabled = true;
     if (statusEl) {
       statusEl.classList.remove('is-error');
-      statusEl.lastChild.textContent = ' MEMUAT';
+      statusEl.lastChild.textContent = ' MEMUAT BI';
     }
     try {
-      const response = await fetch('https://open.er-api.com/v6/latest/JPY', {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
+      const response = await fetch(BI_ENDPOINT, {
+        headers: { Accept: 'text/xml, application/xml' }, cache: 'no-store'
       });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      const rate = Number(data && data.rates && data.rates.IDR);
-      if (data.result !== 'success' || !Number.isFinite(rate) || rate <= 0) {
-        throw new Error('Data kurs tidak valid');
-      }
-      jpyToIdr = rate;
-      rateEl.textContent = 'Rp ' + number(rate, 4);
+      if (!response.ok) throw new Error('BI HTTP ' + response.status);
+      const xml = await response.text();
+      const data = parseBI(xml);
+      jpyToIdr = data.rate;
+      rateEl.textContent = 'Rp ' + number(jpyToIdr, 4);
       if (statusEl) {
         statusEl.classList.remove('is-error');
-        statusEl.lastChild.textContent = ' REFERENSI';
+        statusEl.lastChild.textContent = ' ACUAN BI';
       }
-      const date = data.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date();
-      if (updatedEl) updatedEl.textContent = 'Pembaruan sumber: ' + date.toLocaleString('id-ID', {
-        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo'
-      }) + ' JST';
+      const date = data.date ? new Date(data.date) : null;
+      if (updatedEl) updatedEl.textContent = 'Sumber: Bank Indonesia · ' +
+        (date && !Number.isNaN(date.getTime())
+          ? date.toLocaleDateString('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' })
+          : 'data acuan terbaru') + ' · JPY per 1 yen';
       calculate();
     } catch (error) {
+      jpyToIdr = null;
+      rateEl.textContent = '—';
       if (statusEl) {
         statusEl.classList.add('is-error');
-        statusEl.lastChild.textContent = ' TIDAK TERSEDIA';
+        statusEl.lastChild.textContent = ' DATA BI GAGAL';
       }
-      rateEl.textContent = '—';
-      if (updatedEl) updatedEl.textContent = 'Kurs belum dapat dimuat. Periksa koneksi lalu coba muat ulang.';
+      if (updatedEl) updatedEl.textContent = 'Data BI belum dapat dimuat dari browser. Coba perbarui; tidak menggunakan angka perkiraan.';
       calculate();
     } finally {
       if (refreshEl) refreshEl.disabled = false;
@@ -78,5 +118,6 @@
   directionEl.addEventListener('change', calculate);
   refreshEl && refreshEl.addEventListener('click', loadRate);
   loadRate();
-  window.setInterval(loadRate, 15 * 60 * 1000);
+  // BI reference rate is published on Indonesian business days, not tick-by-tick.
+  window.setInterval(loadRate, 30 * 60 * 1000);
 })();
