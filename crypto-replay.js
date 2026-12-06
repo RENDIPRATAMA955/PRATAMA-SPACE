@@ -30,6 +30,9 @@
   els.date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
 
   let candles = [], cursor = -1, timer = null, chart, series, scaleMode = 'normal';
+  const indicatorSeries = {};
+  const drawings = [];
+  let drawingMode = false, crosshairEnabled = true;
   const fmt = (n) => Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
   const activeInstrument = () => instruments[els.symbol.value];
   const setStatus = (text, ready=false) => {
@@ -54,6 +57,7 @@
   const render = () => {
     const visible = candles.slice(0, cursor + 1);
     series.setData(visible);
+    updateIndicators(visible);
     const c = candles[cursor];
     if (!c) {
       els.price.textContent='—'; els.statPrice.textContent='—'; els.count.textContent='0 / '+candles.length;
@@ -83,7 +87,9 @@
       grid:{vertLines:{color:'rgba(150,180,220,.07)'},horzLines:{color:'rgba(150,180,220,.07)'}},
       rightPriceScale:{borderColor:'rgba(150,180,220,.2)',autoScale:true,mode:LightweightCharts.PriceScaleMode.Normal},
       timeScale:{borderColor:'rgba(150,180,220,.2)',timeVisible:true,secondsVisible:false},
-      crosshair:{mode:LightweightCharts.CrosshairMode.Normal}
+      crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+      handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},
+      handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true}
     });
     series=chart.addCandlestickSeries({
       upColor:'#26c99a',downColor:'#ef647d',borderUpColor:'#26c99a',borderDownColor:'#ef647d',
@@ -91,6 +97,19 @@
     });
     new ResizeObserver(()=>chart.applyOptions({width:els.chart.clientWidth,height:els.chart.clientHeight})).observe(els.chart);
   };
+  const calculateEma = (data, period) => {
+    const k=2/(period+1); let ema=null;
+    return data.map((c,i)=>{ema=ema===null?c.close:(c.close*k+ema*(1-k));return i>=period-1?{time:c.time,value:ema}:null;}).filter(Boolean);
+  };
+  const updateIndicators = visible => Object.entries(indicatorSeries).forEach(([key,line])=>line.setData(calculateEma(visible,key==='ema9'?9:21)));
+  const setIndicator = (key,enabled) => {
+    if(enabled&&!indicatorSeries[key]){
+      indicatorSeries[key]=chart.addLineSeries({color:key==='ema9'?'#f4b942':'#5c9dff',lineWidth:2,priceLineVisible:false,lastValueVisible:true,title:key.toUpperCase()});
+      indicatorSeries[key].setData(calculateEma(candles.slice(0,cursor+1),key==='ema9'?9:21));
+    } else if(!enabled&&indicatorSeries[key]) {chart.removeSeries(indicatorSeries[key]);delete indicatorSeries[key];}
+    document.querySelector('[data-indicator="'+key+'"]')?.classList.toggle('is-active',!!enabled);
+  };
+  const clearDrawings=()=>{while(drawings.length)series.removePriceLine(drawings.pop());};
   const loadCrypto = async (symbol,interval,start) => {
     const url=new URL('https://api.binance.com/api/v3/klines');
     url.search=new URLSearchParams({symbol,interval,startTime:String(start),limit:'1000'}).toString();
@@ -151,6 +170,26 @@
   els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;series.setData([]);chart.timeScale().fitContent();render();updateInstrumentInfo();setStatus('Memuat market…');load();});
   els.load.addEventListener('click',load);
   document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.addEventListener('click',()=>applyScale(btn.dataset.scaleMode)));
+  document.getElementById('zoomIn')?.addEventListener('click',()=>chart.timeScale().zoomIn());
+  document.getElementById('zoomOut')?.addEventListener('click',()=>chart.timeScale().zoomOut());
+  document.getElementById('resetView')?.addEventListener('click',()=>{chart.timeScale().fitContent();chart.priceScale('right').applyOptions({autoScale:true});});
+  document.getElementById('crosshairToggle')?.addEventListener('click',e=>{
+    crosshairEnabled=!crosshairEnabled;
+    chart.applyOptions({crosshair:{mode:crosshairEnabled?LightweightCharts.CrosshairMode.Normal:LightweightCharts.CrosshairMode.Hidden}});
+    e.currentTarget.classList.toggle('is-active',crosshairEnabled);
+  });
+  document.getElementById('drawHorizontal')?.addEventListener('click',e=>{
+    drawingMode=!drawingMode;e.currentTarget.classList.toggle('is-active',drawingMode);
+    els.message.textContent=drawingMode?'Mode gambar aktif: klik/ketuk candle untuk membuat garis horizontal.':'Mode gambar dimatikan.';
+  });
+  document.getElementById('clearDrawings')?.addEventListener('click',clearDrawings);
+  chart.subscribeClick(param=>{
+    if(!drawingMode||!param.point||!param.seriesData)return;
+    const datum=param.seriesData.get(series);
+    if(!datum||!Number.isFinite(datum.close))return;
+    drawings.push(series.createPriceLine({price:datum.close,color:'#f4c15d',lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:'Garis'}));
+  });
+  document.querySelectorAll('[data-indicator]').forEach(btn=>btn.addEventListener('click',()=>setIndicator(btn.dataset.indicator,!indicatorSeries[btn.dataset.indicator])));
   const autoBtn=document.getElementById('autoScale');
   if(autoBtn) autoBtn.addEventListener('click',()=>{chart.priceScale('right').applyOptions({autoScale:true});if(candles.length)chart.timeScale().fitContent();});
   els.play.addEventListener('click',play);
