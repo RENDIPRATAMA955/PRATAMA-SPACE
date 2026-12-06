@@ -170,6 +170,21 @@
   els.symbol.addEventListener('change',()=>{stop();candles=[];cursor=-1;series.setData([]);chart.timeScale().fitContent();render();updateInstrumentInfo();setStatus('Memuat market…');load();});
   els.load.addEventListener('click',load);
   document.querySelectorAll('[data-scale-mode]').forEach(btn=>btn.addEventListener('click',()=>applyScale(btn.dataset.scaleMode)));
+  const chartPanel=document.querySelector('.chart-panel');
+  const fullscreenButton=document.getElementById('chartFullscreen');
+  const setChartFullscreen=active=>{
+    if(!chartPanel||!fullscreenButton)return;
+    chartPanel.classList.toggle('is-chart-fullscreen',active);
+    document.body.classList.toggle('chart-fullscreen-open',active);
+    fullscreenButton.setAttribute('aria-pressed',String(active));
+    fullscreenButton.textContent=active?'✕ Tutup layar penuh':'⛶ Fullscreen';
+    fullscreenButton.setAttribute('aria-label',active?'Tutup layar penuh':'Buka chart layar penuh');
+    window.dispatchEvent(new Event('resize'));
+  };
+  fullscreenButton?.addEventListener('click',()=>setChartFullscreen(!chartPanel.classList.contains('is-chart-fullscreen')));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&chartPanel?.classList.contains('is-chart-fullscreen'))setChartFullscreen(false);
+  });
   document.getElementById('zoomIn')?.addEventListener('click',()=>chart.timeScale().zoomIn());
   document.getElementById('zoomOut')?.addEventListener('click',()=>chart.timeScale().zoomOut());
   document.getElementById('resetView')?.addEventListener('click',()=>{chart.timeScale().fitContent();chart.priceScale('right').applyOptions({autoScale:true});});
