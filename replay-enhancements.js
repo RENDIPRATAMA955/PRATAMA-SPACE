@@ -100,7 +100,7 @@
   function updateChartTradeLines(price){
     const series=replay()?.series;
     if(!series)return;
-    const activeIds=new Set(account.positions.map(p=>p.id));
+    const activeIds=new Set([...account.positions.map(p=>p.id),...account.pendingOrders.map(o=>o.id)]);
     const pendingIds=new Set(account.pendingOrders.map(o=>o.id));
     [entryPriceLines,stopPriceLines,targetPriceLines].forEach(map=>map.forEach((line,id)=>{if(!activeIds.has(id)){series.removePriceLine(line);map.delete(id);}}));
     limitPriceLines.forEach((line,id)=>{if(!pendingIds.has(id)){series.removePriceLine(line);limitPriceLines.delete(id);}});
@@ -116,6 +116,15 @@
       const line=entryPriceLines.get(p.id);
       if(line)line.applyOptions(options);else entryPriceLines.set(p.id,series.createPriceLine(options));
       [[p.slPrice,stopPriceLines,'SL','#ef647d'],[p.tpPrice,targetPriceLines,'TP','#26c99a']].forEach(item=>{const level=item[0],map=item[1],label=item[2],tint=item[3];if(!Number.isFinite(Number(level))||Number(level)<=0){const old=map.get(p.id);if(old){series.removePriceLine(old);map.delete(p.id);}return;}const opts={price:Number(level),color:tint,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:label+' · '+lotFmt(p.lots)+' lot'};const existing=map.get(p.id);if(existing)existing.applyOptions(opts);else map.set(p.id,series.createPriceLine(opts));});
+    });
+    account.pendingOrders.forEach(o=>{
+      const direction=o.side==='BUY'?1:-1;
+      [[o.slPips===null?null:o.limitPrice-direction*Number(o.slPips)*pipSize(),stopPriceLines,'SL','#ef647d'],[o.tpPips===null?null:o.limitPrice+direction*Number(o.tpPips)*pipSize(),targetPriceLines,'TP','#26c99a']].forEach(item=>{
+        const level=item[0],map=item[1],label=item[2],tint=item[3];
+        if(!Number.isFinite(Number(level))||Number(level)<=0){const old=map.get(o.id);if(old){series.removePriceLine(old);map.delete(o.id);}return;}
+        const opts={price:Number(level),color:tint,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title:label+' · '+(o.side==='BUY'?'BUY LIMIT':'SELL LIMIT')};
+        const existing=map.get(o.id);if(existing)existing.applyOptions(opts);else map.set(o.id,series.createPriceLine(opts));
+      });
     });
     if(!Number.isFinite(price)||!account.positions.length){
       if(runningPnlLine){series.removePriceLine(runningPnlLine);runningPnlLine=null;}
