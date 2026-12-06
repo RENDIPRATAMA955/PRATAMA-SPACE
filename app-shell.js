@@ -63,7 +63,8 @@
     let prefs = {};
     try { prefs = JSON.parse(localStorage.getItem('pratama-settings-v1') || '{}') || {}; } catch (e) {}
     const systemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    const theme = prefs.theme === 'system' || !prefs.theme ? (systemLight ? 'light' : 'dark') : prefs.theme;
+    // Tanpa pilihan tersimpan, tema bawaan adalah gelap (sama dengan settings.js); "system" tetap mengikuti perangkat.
+    const theme = prefs.theme === 'system' ? (systemLight ? 'light' : 'dark') : (prefs.theme || 'dark');
     document.documentElement.dataset.appTheme = theme;
     document.documentElement.dataset.appAccent = prefs.accent || 'blue';
     document.documentElement.dataset.appFont = prefs.fontSize || 'normal';
