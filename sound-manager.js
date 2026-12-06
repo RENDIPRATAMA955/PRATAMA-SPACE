@@ -83,7 +83,7 @@
     });
   } catch (_) { /* Web Audio fallback remains available. */ }
 
-  let context = null, masterGain = null, unlocked = false, lastGenericAt = 0;
+  let context = null, masterGain = null, unlocked = false, lastGenericAt = 0, activeSample = null, activeSynthNodes = [];
   let ambientNodes = [], ambientName = '', ambientGain = null;
   function getContext() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -112,7 +112,16 @@
     }
     return masterGain;
   }
+  function stopPreviousSound() {
+    if (activeSample) {
+      try { activeSample.pause(); activeSample.currentTime = 0; } catch (_) {}
+      activeSample = null;
+    }
+    activeSynthNodes.forEach(node => { try { node.stop(); } catch (_) {} });
+    activeSynthNodes = [];
+  }
   function playSynth(name, volume) {
+    stopPreviousSound();
     const ctx = getContext(), pattern = patterns[name] || patterns.tap;
     if (!ctx) return false;
     if (ctx.state !== 'running') {
@@ -126,7 +135,7 @@
       gain.gain.setValueAtTime(.0001, start);
       gain.gain.exponentialRampToValueAtTime(Math.max(.0002, Math.min(.22, note.g * gainScale)), start + .012);
       gain.gain.exponentialRampToValueAtTime(.0001, start + note.d);
-      osc.connect(gain); gain.connect(output); osc.start(start); osc.stop(start + note.d + .015);
+      osc.connect(gain); gain.connect(output); osc.onended = () => { activeSynthNodes = activeSynthNodes.filter(node => node !== osc); }; activeSynthNodes.push(osc); osc.start(start); osc.stop(start + note.d + .015);
     });
     return true;
   }
@@ -135,11 +144,14 @@
     if (!prefs.sound || prefs.soundVolume <= 0 || document.hidden) return false;
     const aliases = { nav: 'navigation', save: 'saved', modalOpen: 'open', modalClose: 'close', remove: 'delete', copied: 'copy' };
     name = aliases[name] || name;
+    stopPreviousSound();
     const sample = audioSamples[name];
     if (sample) {
       try {
         const instance = sample.cloneNode();
+        activeSample = instance;
         instance.volume = prefs.soundVolume / 100;
+        instance.addEventListener('ended', () => { if (activeSample === instance) activeSample = null; }, { once: true });
         const result = instance.play();
         if (result?.catch) result.catch(() => playSynth(name, prefs.soundVolume));
         return true;
