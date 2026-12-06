@@ -1,4 +1,4 @@
-/* Market Bar Replay — unified instrument selector. Binance Spot + OANDA. */
+/* Market Bar Replay — unified instrument selector. Binance Spot + Binance Futures (OANDA/Twelve Data loader tersedia sebagai opsi berbayar). */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -16,11 +16,13 @@
     return;
   }
 
+  const BINANCE_SPOT = 'https://api.binance.com/api/v3';
+  const BINANCE_FUT = 'https://fapi.binance.com/fapi/v1';
   const instruments = {
-    BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot'},
-    ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot'},
-    USD_IDR: {label:'USD/IDR',market:'idr',provider:'Twelve Data Cross Rate',reference:'FX_IDC'},
-    XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA'}
+    BTCUSDT: {label:'BTC/USDT',market:'crypto',provider:'Binance Spot',api:BINANCE_SPOT,pair:'BTCUSDT'},
+    ETHUSDT: {label:'ETH/USDT',market:'crypto',provider:'Binance Spot',api:BINANCE_SPOT,pair:'ETHUSDT'},
+    USD_IDR: {label:'USD/IDR',market:'crypto',provider:'Binance Spot · USDT/IDR',api:BINANCE_SPOT,pair:'USDTIDR',note:'Kurs USDT ke rupiah di Binance, bukan kurs bank'},
+    XAU_USD: {label:'XAU/USD',market:'crypto',provider:'Binance Futures · XAUUSDT',api:BINANCE_FUT,pair:'XAUUSDT',note:'Perpetual emas dalam USDT, bukan harga spot murni'}
   };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
   const oandaGranularity = {'1m':'M1','5m':'M5','15m':'M15','30m':'M30','1h':'H1','4h':'H4','1d':'D'};
@@ -44,14 +46,14 @@
     if(!item)return;
     els.symbolLabel.textContent=item.label;
     els.provider.textContent=item.provider;
-    els.providerNote.textContent=item.market==='crypto'?'Data publik · OHLCV'
+    els.providerNote.textContent=item.market==='crypto'?(item.note||'Data publik · OHLCV')
       :item.market==='oanda'?'Mid-price · OHLC · OANDA API'
       :'Historical cross-rate OHLC · Twelve Data';
     els.message.textContent=item.market==='idr'
       ? item.label+' memakai historical cross-rate OHLC dari Twelve Data. Pastikan Worker dan API key sudah dikonfigurasi. FX_IDC hanya referensi dan tidak dipakai sebagai feed candle.'
       : item.market==='oanda'
         ? 'XAU/USD menggunakan OANDA. Proxy server dan kredensial OANDA harus dikonfigurasi terlebih dahulu.'
-        : 'Pilih timeframe dan tanggal, lalu muat candle Binance Spot.';
+        : 'Pilih timeframe dan tanggal, lalu muat candle dari '+item.provider+'.'+(item.note?' '+item.note+'.':'');
   };
   const render = () => {
     const visible = replayMode ? candles.slice(0, cursor + 1) : candles;
@@ -115,17 +117,19 @@
     document.querySelector('[data-indicator="'+key+'"]')?.classList.toggle('is-active',!!enabled);
   };
   const clearDrawings=()=>{while(drawings.length)series.removePriceLine(drawings.pop());};
-  const loadCrypto = async (symbol,interval,start) => {
-    const url=new URL('https://api.binance.com/api/v3/klines');
-    url.search=new URLSearchParams({symbol,interval,startTime:String(start),limit:'1000'}).toString();
+  const loadCrypto = async (item,interval,start) => {
+    const url=new URL(item.api+'/klines');
+    url.search=new URLSearchParams({symbol:item.pair,interval,startTime:String(start),limit:'1000'}).toString();
     const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
-    if(!response.ok) throw new Error('Binance merespons HTTP '+response.status+'.');
+    if(!response.ok) throw new Error(response.status===400?item.label+' ('+item.pair+') tidak tersedia di '+item.provider+'.'
+      :response.status===451?'Binance memblokir akses dari wilayah ini (HTTP 451).'
+      :'Binance merespons HTTP '+response.status+'.');
     const rows=await response.json();
     if(!Array.isArray(rows)||!rows.length) throw new Error('Tidak ada candle crypto pada tanggal tersebut.');
     return rows.map(r=>({time:Math.floor(r[0]/1000),open:Number(r[1]),high:Number(r[2]),low:Number(r[3]),close:Number(r[4])}));
   };
-  const loadCryptoQuote = async symbol => {
-    const response=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+encodeURIComponent(symbol),{headers:{'Accept':'application/json'}});
+  const loadCryptoQuote = async item => {
+    const response=await fetch(item.api+'/ticker/price?symbol='+encodeURIComponent(item.pair),{headers:{'Accept':'application/json'}});
     if(!response.ok) throw new Error('Ticker HTTP '+response.status);
     const data=await response.json();
     const price=Number(data.price);
@@ -181,11 +185,11 @@
     els.symbolLabel.textContent=item.label;
     els.intervalLabel.textContent=intervals[interval];
     try{
-      candles=item.market==='crypto'?await loadCrypto(symbol,interval,start):item.market==='idr'?await loadIdr(symbol,interval,start):await loadOanda(symbol,interval,start);
+      candles=item.market==='crypto'?await loadCrypto(item,interval,start):item.market==='idr'?await loadIdr(symbol,interval,start):await loadOanda(symbol,interval,start);
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       candles.sort((a,b)=>a.time-b.time);
       liveQuote=null;
-      if(item.market==='crypto') { try { liveQuote=await loadCryptoQuote(symbol); } catch (_) { liveQuote=null; } }
+      if(item.market==='crypto') { try { liveQuote=await loadCryptoQuote(item); } catch (_) { liveQuote=null; } }
       cursor=-1;els.range.min='0';els.range.max=String(candles.length-1);els.range.value='0';
       replayMode=false;cursor=-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
       els.enterReplay.disabled=false;els.returnLive.disabled=true;els.play.disabled=true;els.back.disabled=true;els.next.disabled=true;els.range.disabled=true;

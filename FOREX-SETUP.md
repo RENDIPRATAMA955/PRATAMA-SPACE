@@ -1,15 +1,17 @@
 # Sumber data Market Bar Replay
 
-Setiap instrumen memakai feed candle terpisah. Harga referensi FX_IDC tidak digunakan sebagai pengganti OHLC.
+Semua instrumen sekarang aktif tanpa konfigurasi, langsung dari API publik Binance.
 
-| Instrumen | Sumber candle | Status |
+| Instrumen | Sumber candle | Catatan |
 |---|---|---|
-| BTC/USDT | Binance Spot | Aktif tanpa konfigurasi |
-| ETH/USDT | Binance Spot | Aktif tanpa konfigurasi |
-| XAU/USD | OANDA | Memerlukan OANDA Worker dan kredensial akun |
-| USD/IDR | Twelve Data `time_series/cross` | Memerlukan Cloudflare Worker dan API key |
+| BTC/USDT | Binance Spot | Data pasar asli |
+| ETH/USDT | Binance Spot | Data pasar asli |
+| USD/IDR | Binance Spot `USDTIDR` | Kurs USDT ke rupiah, bukan kurs bank |
+| XAU/USD | Binance Futures `XAUUSDT` | Perpetual emas, bukan harga spot murni; bisa menyimpang saat pasar emas tutup |
 
-## Mengaktifkan USD/IDR
+Di bawah ini adalah opsi berbayar jika kamu butuh data forex dan emas spot asli. Kode Worker-nya masih ada di repo, tetapi halaman tidak memakainya.
+
+## Opsi: USD/IDR lewat Twelve Data (butuh paket yang mencakup pasangan minor)
 
 1. Buat akun Twelve Data dan ambil API key dari dashboard.
 2. Buat Cloudflare Worker baru, salin isi `twelvedata-worker.js`, lalu deploy.
@@ -27,7 +29,7 @@ Worker hanya mengizinkan `USD_IDR`, lalu meminta OHLC historis melalui endpoint 
 
 Timeframe UI dipetakan: 1m → 1min, 5m → 5min, 15m → 15min, 30m → 30min, 1h → 1h, 4h → 4h, 1d → 1day.
 
-## Mengaktifkan OANDA untuk XAU/USD
+## Opsi: XAU/USD spot lewat OANDA
 
 1. Buat Cloudflare Worker baru.
 2. Salin isi `oanda-worker.js` ke editor Worker dan deploy.
