@@ -25,6 +25,11 @@
     JPY_IDR: {label:'JPY/IDR',market:'idr',provider:'Twelve Data · Historical Cross Rate',pair:'JPY_IDR'},
     XAU_USD: {label:'XAU/USD',market:'oanda',provider:'OANDA · XAU/USD',pair:'XAU_USD'}
   };
+  /* Cadangan otomatis bila sumber resmi (Worker) gagal. JPY/IDR tidak punya cadangan. */
+  const fallbackFeeds = {
+    USD_IDR: {label:'USD/IDR',provider:'Binance Spot · USDT/IDR',api:BINANCE_SPOT,pair:'USDTIDR',note:'kurs USDT ke rupiah, bukan kurs bank'},
+    XAU_USD: {label:'XAU/USD',provider:'Binance Futures · XAUUSDT',api:BINANCE_FUT,pair:'XAUUSDT',note:'perpetual emas, bukan harga spot murni'}
+  };
   const intervals = {'1m':'1 menit','5m':'5 menit','15m':'15 menit','30m':'30 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
   const oandaGranularity = {'1m':'M1','5m':'M5','15m':'M15','30m':'M30','1h':'H1','4h':'H4','1d':'D'};
   const now = new Date();
@@ -199,6 +204,7 @@
     els.message.textContent='Mengambil candle historis dari '+item.provider+'…';
     els.symbolLabel.textContent=item.label;
     els.intervalLabel.textContent=intervals[interval];
+    let usedFallback=null;
     try{
       if(item.market==='crypto'){
         const [history,forward]=await Promise.all([
@@ -207,7 +213,24 @@
         ]);
         candles=history.concat(forward);
       }else{
-        candles=item.market==='idr'?await loadIdr(symbol,interval,historyStart):await loadOanda(symbol,interval,historyStart);
+        try{
+          candles=item.market==='idr'?await loadIdr(symbol,interval,historyStart):await loadOanda(symbol,interval,historyStart);
+          if(!candles.length) throw new Error('Sumber resmi tidak mengembalikan candle.');
+        }catch(primaryError){
+          const fb=fallbackFeeds[symbol];
+          if(!fb) throw primaryError;
+          els.message.textContent='Sumber resmi gagal ('+primaryError.message+') Mencoba cadangan '+fb.provider+'…';
+          try{
+            const [history,forward]=await Promise.all([
+              loadCrypto(fb,interval,historyStart,selectedStart-1,historyBars),
+              loadCrypto(fb,interval,selectedStart,undefined,1000)
+            ]);
+            candles=history.concat(forward);
+            usedFallback=fb;
+          }catch(fallbackError){
+            throw new Error(primaryError.message+' Cadangan Binance juga gagal: '+fallbackError.message);
+          }
+        }
       }
       if(!candles.length) throw new Error('Tidak ada candle lengkap untuk instrumen tersebut.');
       const unique=new Map();candles.forEach(c=>unique.set(c.time,c));candles=Array.from(unique.values()).sort((a,b)=>a.time-b.time);
@@ -220,7 +243,7 @@
       replayMode=!!resume;cursor=resume?Math.max(replayStartIndex,Math.min(candles.length-1,savedReplaySession.cursor)):-1;render();chart.priceScale('right').applyOptions({autoScale:true,mode:scaleMode==='log'?LightweightCharts.PriceScaleMode.Logarithmic:LightweightCharts.PriceScaleMode.Normal});chart.timeScale().fitContent();setStatus('Market terbaru',true);
       els.enterReplay.disabled=!!resume;els.returnLive.disabled=!resume;els.play.disabled=!resume;els.back.disabled=!resume||cursor<=replayStartIndex;els.next.disabled=!resume;els.range.disabled=!resume;
       const historyLoaded=replayStartIndex;
-      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+item.provider+', termasuk '+historyLoaded+' candle historis sebelum tanggal replay. Chart menampilkan seluruh konteks historis. Tekan Mulai Replay untuk mulai tepat dari '+els.date.value+'.';
+      els.message.textContent='Berhasil memuat '+candles.length+' candle dari '+(usedFallback?usedFallback.provider+' (cadangan; '+usedFallback.note+')':item.provider)+', termasuk '+historyLoaded+' candle historis sebelum tanggal replay. Chart menampilkan seluruh konteks historis. Tekan Mulai Replay untuk mulai tepat dari '+els.date.value+'.';
     }catch(error){candles=[];cursor=-1;replayMode=false;render();setStatus('Gagal memuat');els.message.textContent=error.message+' Periksa konfigurasi lalu coba lagi.';}
     finally{els.load.disabled=false;}
   };
