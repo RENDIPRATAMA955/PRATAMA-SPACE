@@ -450,3 +450,26 @@ header.topbar,
 .as-tabbar > .lg-motion-sheen {
   border-radius: inherit !important;
 }
+
+
+/* ===== Navigation corner lock — cache-busted final geometry =====
+   Both navigation shells share one radius and clip their own glass surfaces. */
+:root body > header.topbar,
+:root body header.topbar,
+:root body nav.as-tabbar {
+  border-radius: 22px !important;
+  background-clip: padding-box !important;
+}
+:root body nav.as-tabbar {
+  overflow: hidden !important;
+}
+:root body nav.as-tabbar::before,
+:root body header.topbar::before,
+:root body nav.as-tabbar::after,
+:root body header.topbar::after {
+  border-radius: inherit !important;
+}
+:root body nav.as-tabbar > .lg-motion-sheen,
+:root body nav.as-tabbar > .as-glass-bubble {
+  border-radius: inherit;
+}
