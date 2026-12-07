@@ -398,3 +398,43 @@
   overflow: hidden;
   clip-path: inset(0 round inherit);
 }
+
+
+/* ===== Unified corner-radius system =====
+   Shared geometry for every outer card and its nested surfaces. */
+:root {
+  --lg-radius-card: 20px;
+  --lg-radius-inner: 14px;
+  --lg-radius-control: 11px;
+}
+:root:not([data-app-theme="light"]) :is(
+  .as-card, .glass-panel, .community-panel, .learning-overview, .library-section,
+  .study-panel, .statistics-section, .corrections-section, .shopping-panel,
+  .shopping-export-panel, .hub-next, .about-feature, .jpy-converter,
+  .smiles-method, .smiles-referral, .community-gate, .streak-strip,
+  .as-tile, .hub-step, .workspace-card, .focus-card
+) {
+  border-radius: var(--lg-radius-card) !important;
+}
+:root:not([data-app-theme="light"]) :is(
+  .k-stat, .settings-row, .settings-detail, .vocab-row, .grammar-item,
+  .level-switch, .smiles-note, .focus-visual, .workspace-notes,
+  .guestbook-feed-wrap, .guestbook-entry
+) {
+  border-radius: var(--lg-radius-inner) !important;
+}
+:root:not([data-app-theme="light"]) :is(
+  .task-item, .task-form input, .task-form button,
+  .guestbook-form input:not([type="checkbox"]),
+  .guestbook-form textarea
+) {
+  border-radius: var(--lg-radius-control) !important;
+}
+/* Keep circular and capsule controls intentionally circular/pill-shaped. */
+:root:not([data-app-theme="light"]) :is(
+  .focus-orb, .focus-bubble, .focus-tick-bubble, .focus-minute-bubble,
+  .workspace-primary, .workspace-secondary, .focus-preset,
+  .guestbook-submit, .status-pulse, .label-dot, .eyebrow span
+) {
+  border-radius: 999px;
+}
