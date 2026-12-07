@@ -619,6 +619,11 @@
       if (scope.querySelectorAll) nodes.push(...scope.querySelectorAll(surfaceSelector));
       nodes.forEach((el) => {
         if (el.classList.contains('lg-motion-surface')) return;
+        // These elements are layout shells: their inner card owns the visible glass surface.
+        if (el.matches('.learning-overview') ||
+            (el.matches('.community-panel') && el.querySelector('.community-panel'))) return;
+        // Never stack a second moving sheen inside an already decorated glass surface.
+        if (el.parentElement && el.parentElement.closest('.lg-motion-surface')) return;
         el.classList.add('lg-motion-surface');
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
         const sheen = document.createElement('span');
