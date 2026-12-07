@@ -26,7 +26,7 @@ const render=rows=>{
  }).join('');
  list.innerHTML=rows.map((p,index)=>{
   const name=maskName(p.display_name||p.username);
-  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity">'+avatarMarkup(p.avatar_url,name)+'<span class="ranking-identity-text"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span></span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
+  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity">'+avatarMarkup(p.avatar_url,name)+'<span class="ranking-identity-text"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span></span><span class="ranking-row-level">'+escapeHTML(p.level||levelFor(p.points))+'</span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
  }).join('');
  $('rankingUpdated').textContent='DIPERBARUI '+new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date());
  $('rankingStatus').textContent='Menampilkan '+rows.length+' member berdasarkan poin tertinggi.';
