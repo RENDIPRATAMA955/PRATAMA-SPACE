@@ -56,3 +56,22 @@
 .ranking-guide-item strong{font-size:.78rem}
 .ranking-guide-item small{margin-top:3px;color:#8fa6c5;font-size:.68rem;line-height:1.5}
 .ranking-guide .ranking-guide-note{margin-top:13px;font-size:.68rem;color:#8095b3}
+
+
+/* Scroll area: keep the leaderboard viewport to roughly ten member rows */
+.ranking-list{
+  max-height:650px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-behavior:smooth;
+  scroll-snap-type:y proximity;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(125,205,245,.38) rgba(255,255,255,.035);
+  padding:2px 5px 2px 2px;
+}
+.ranking-row{scroll-snap-align:start}
+.ranking-list::-webkit-scrollbar{width:6px}
+.ranking-list::-webkit-scrollbar-track{background:rgba(255,255,255,.035);border-radius:99px}
+.ranking-list::-webkit-scrollbar-thumb{background:rgba(125,205,245,.38);border-radius:99px}
+.ranking-list::-webkit-scrollbar-thumb:hover{background:rgba(125,205,245,.62)}
+@media(prefers-reduced-motion:reduce){.ranking-list{scroll-behavior:auto;scroll-snap-type:none}}
