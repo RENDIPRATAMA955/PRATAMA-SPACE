@@ -160,14 +160,34 @@
   };
   const syncLeaderboardScore = async () => {
     if (!api.db || !api.session) return;
-    let points = 0;
+    let localPoints = 0;
     try {
       const saved = JSON.parse(ls.get('pusatkita-flashcards-score-v1') || '{}');
-      points = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
-    } catch (e) { points = 0; }
+      localPoints = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
+    } catch (e) { localPoints = 0; }
+
+    // Profil Supabase adalah sumber utama. Skor lokal hanya boleh menaikkan,
+    // tidak pernah menurunkan atau menimpa poin akun yang sudah lebih tinggi.
+    const current = await api.db.from('profiles')
+      .select('points')
+      .eq('id', api.session.user.id)
+      .maybeSingle();
+    if (current.error) {
+      console.warn('PRATAMA SPACE: profil poin belum dapat dibaca.', current.error.message);
+      return;
+    }
+
+    const profilePoints = Math.max(0, Math.floor(Number(current.data && current.data.points) || 0));
+    const points = Math.max(profilePoints, localPoints);
     const levels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
     let level = levels[0][0];
     levels.forEach((item) => { if (points >= item[1]) level = item[0]; });
+
+    const scoreValue = JSON.stringify({ points });
+    if (ls.get('pusatkita-flashcards-score-v1') !== scoreValue) {
+      ls.set('pusatkita-flashcards-score-v1', scoreValue);
+    }
+
     const { error } = await api.db.from('profiles')
       .update({ points, level, updated_at: new Date().toISOString() })
       .eq('id', api.session.user.id);
