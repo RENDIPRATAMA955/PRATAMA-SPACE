@@ -41,7 +41,7 @@ async function start(){
  if(error){showError('Peringkat belum dapat dimuat. Pastikan tabel profiles dan izin database sudah aktif.');return;}
  render(data||[]);
  db.channel('member-ranking-live').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},async()=>{
-  const refreshed=await db.from('profiles').select('id,username,display_name,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
+  const refreshed=await db.from('profiles').select('id,username,display_name,avatar_url,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
   if(!refreshed.error)render(refreshed.data||[]);
  }).subscribe();
 }
