@@ -636,25 +636,53 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    let tiltX = 0, tiltY = 0, active = false, enabled = false;
-    let orientationListening = false, baselineBeta = null, baselineGamma = null;
+    let tiltX = 0, tiltY = 0;
+    let targetX = 0, targetY = 0;
+    let active = false, enabled = false, orientationListening = false;
+    let baselineBeta = null, baselineGamma = null;
     let sensorPermission = 'unknown';
+    let animationFrame = 0, lastFrameTime = 0;
+    let pointerHandler = null;
     const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
     const normalizeAngle = (value) => ((value + 180) % 360 + 360) % 360 - 180;
-    const setTilt = (x, y) => {
-      tiltX = clamp(x, 1);
-      tiltY = clamp(y, 1);
-      root.style.setProperty('--lg-light-x', (50 + tiltX * 30).toFixed(1) + '%');
-      root.style.setProperty('--lg-light-y', (24 + tiltY * 26).toFixed(1) + '%');
-      root.style.setProperty('--lg-shift-x', (tiltX * 10).toFixed(1) + 'px');
-      root.style.setProperty('--lg-shift-y', (tiltY * 8).toFixed(1) + 'px');
-      root.style.setProperty('--lg-tilt-x', tiltX.toFixed(3));
-      root.style.setProperty('--lg-tilt-y', tiltY.toFixed(3));
+
+    const renderTilt = (x, y) => {
+      tiltX = x;
+      tiltY = y;
+      root.style.setProperty('--lg-light-x', (50 + x * 30).toFixed(2) + '%');
+      root.style.setProperty('--lg-light-y', (24 + y * 26).toFixed(2) + '%');
+      root.style.setProperty('--lg-shift-x', (x * 10).toFixed(2) + 'px');
+      root.style.setProperty('--lg-shift-y', (y * 8).toFixed(2) + 'px');
+      root.style.setProperty('--lg-tilt-x', x.toFixed(4));
+      root.style.setProperty('--lg-tilt-y', y.toFixed(4));
     };
+
     const setActive = (value) => {
       if (active === value) return;
       active = value;
       document.querySelectorAll('.lg-motion-surface').forEach((el) => el.classList.toggle('lg-motion-active', value));
+    };
+
+    const animate = (time) => {
+      if (!enabled) {
+        animationFrame = 0;
+        lastFrameTime = 0;
+        return;
+      }
+      const delta = lastFrameTime ? Math.min(40, time - lastFrameTime) : 16.67;
+      lastFrameTime = time;
+      // Frame-rate independent damping removes sensor jitter without making the glass feel delayed.
+      const blend = 1 - Math.exp(-delta / 92);
+      const nextX = tiltX + (targetX - tiltX) * blend;
+      const nextY = tiltY + (targetY - tiltY) * blend;
+      if (Math.abs(nextX - tiltX) > 0.0005 || Math.abs(nextY - tiltY) > 0.0005) {
+        renderTilt(nextX, nextY);
+      }
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    const startAnimation = () => {
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(animate);
     };
 
     const onOrientation = (event) => {
@@ -667,17 +695,20 @@
       }
       const deltaGamma = normalizeAngle(event.gamma - baselineGamma);
       const deltaBeta = normalizeAngle(event.beta - baselineBeta);
-      const nextX = clamp(deltaGamma / 20, 1);
-      const nextY = clamp(deltaBeta / 24, 1);
-      setTilt(tiltX * .68 + nextX * .32, tiltY * .68 + nextY * .32);
+      const rawX = clamp(deltaGamma / 20, 1);
+      const rawY = clamp(deltaBeta / 24, 1);
+      // A small input filter rejects sensor micro-jitter before frame interpolation.
+      const filteredX = Math.abs(rawX - targetX) < 0.012 ? targetX : targetX + (rawX - targetX) * 0.32;
+      const filteredY = Math.abs(rawY - targetY) < 0.012 ? targetY : targetY + (rawY - targetY) * 0.32;
+      targetX = filteredX;
+      targetY = filteredY;
       setActive(true);
     };
 
     const onPointerMove = (event) => {
       if (!enabled) return;
-      const x = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2;
-      const y = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2;
-      setTilt(x * .72, y * .62);
+      targetX = clamp(((event.clientX / Math.max(1, window.innerWidth)) - .5) * 1.35, 1);
+      targetY = clamp(((event.clientY / Math.max(1, window.innerHeight)) - .5) * 1.15, 1);
       setActive(true);
     };
 
@@ -687,10 +718,19 @@
         window.removeEventListener('deviceorientation', onOrientation);
         orientationListening = false;
       }
-      setActive(false);
-      setTilt(0, 0);
+      if (pointerHandler) {
+        window.removeEventListener('pointermove', pointerHandler);
+        pointerHandler = null;
+      }
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      lastFrameTime = 0;
+      targetX = 0;
+      targetY = 0;
       baselineBeta = null;
       baselineGamma = null;
+      renderTilt(0, 0);
+      setActive(false);
     };
 
     const enableDeviceMotion = async (fromGesture = false) => {
@@ -698,6 +738,8 @@
       enabled = true;
       baselineBeta = null;
       baselineGamma = null;
+      targetX = 0;
+      targetY = 0;
       const Orientation = window.DeviceOrientationEvent;
       if (Orientation) {
         try {
@@ -716,16 +758,18 @@
       } else {
         sensorPermission = 'unavailable';
       }
-      // ON remains ON if the browser blocks motion sensors; pointer input is the fallback.
-      setTilt(0, 0);
+
+      // Pointer fallback is attached only on desktop; touch input cannot fight the phone sensor.
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        pointerHandler = onPointerMove;
+        window.addEventListener('pointermove', pointerHandler, { passive: true });
+      }
+      renderTilt(0, 0);
       setActive(true);
+      startAnimation();
       return true;
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerleave', () => {
-      if (enabled) setTilt(tiltX * .35, tiltY * .35);
-    });
     window.PratamaGlassMotion = {
       enable: () => enableDeviceMotion(true),
       disable: disableDeviceMotion,
@@ -741,7 +785,8 @@
 
     window.addEventListener('pagehide', () => {
       if (orientationListening) window.removeEventListener('deviceorientation', onOrientation);
-      window.removeEventListener('pointermove', onPointerMove);
+      if (pointerHandler) window.removeEventListener('pointermove', pointerHandler);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
     }, { once: true });
   }
