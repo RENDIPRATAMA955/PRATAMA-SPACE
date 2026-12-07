@@ -125,3 +125,7 @@ PRATAMA SPACE merupakan proyek yang terus dikembangkan. Fitur, materi belajar, d
 ---
 
 Dibuat dan dikembangkan oleh **Rendi Pratama**.
+
+## Arsitektur Repository
+
+Peta struktur folder, pengelompokan file, dan tahapan migrasi tersedia di [docs/architecture/PROJECT_STRUCTURE.md](docs/architecture/PROJECT_STRUCTURE.md).
