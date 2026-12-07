@@ -33,6 +33,7 @@
   ];
   const TAB_OF = {
     'index.html': 'home',
+    'peringkat.html': 'home',
     'financial.html': 'financial',
     'replay.html': 'financial',
     'shopping.html': 'shopping',
