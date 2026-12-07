@@ -670,48 +670,41 @@
       setActive(true);
     };
 
-    const control = document.createElement('button');
-    control.type = 'button';
-    control.className = 'lg-motion-control';
-    control.textContent = 'Aktifkan Motion';
-    control.setAttribute('aria-pressed', 'false');
-    control.setAttribute('aria-label', 'Aktifkan pantulan kaca mengikuti gerakan perangkat');
     const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (isTouch) {
-      document.body.append(control);
-    }
-
-    const enableDeviceMotion = async () => {
+    const enableDeviceMotion = async (fromGesture = false) => {
       const Orientation = window.DeviceOrientationEvent;
-      if (!Orientation) {
-        control.textContent = 'Sensor Tidak Tersedia';
-        return;
-      }
+      if (!Orientation) return false;
       try {
-        if (typeof Orientation.requestPermission === 'function') {
+        if (fromGesture && typeof Orientation.requestPermission === 'function') {
           const permission = await Orientation.requestPermission();
-          if (permission !== 'granted') {
-            control.textContent = 'Izin Sensor Ditolak';
-            control.setAttribute('aria-pressed', 'false');
-            return;
-          }
+          if (permission !== 'granted') return false;
         }
         if (!orientationListening) {
           window.addEventListener('deviceorientation', onOrientation, { passive: true });
           orientationListening = true;
         }
-        control.textContent = 'Motion Aktif';
-        control.setAttribute('aria-pressed', 'true');
-        control.setAttribute('aria-label', 'Pantulan kaca mengikuti gerakan perangkat aktif');
+        return true;
       } catch (error) {
-        control.textContent = 'Sensor Tidak Diizinkan';
-        control.setAttribute('aria-pressed', 'false');
+        return false;
       }
     };
-
-    if (isTouch) control.addEventListener('click', enableDeviceMotion);
+    const disableDeviceMotion = () => {
+      if (orientationListening) {
+        window.removeEventListener('deviceorientation', onOrientation);
+        orientationListening = false;
+      }
+      setActive(false);
+      setTilt(0, 0);
+    };
+    window.PratamaGlassMotion = {
+      enable: () => enableDeviceMotion(true),
+      disable: disableDeviceMotion,
+      isSupported: () => !!window.DeviceOrientationEvent
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem('pratama-settings-v1') || '{}');
+      if (saved.glassMotion === true) enableDeviceMotion(false);
+    } catch (error) { /* pengaturan lokal tidak tersedia */ }
 
     // Desktop fallback: move the light source with the pointer, without rotating layout elements.
     if (!isTouch && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
