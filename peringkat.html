@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="app-shell.css?v=111-topbar-fix">
 <link rel="stylesheet" href="liquid-glass.css?v=127-rounded-navigation">
 <link rel="stylesheet" href="community.css">
-<link rel="stylesheet" href="ranking.css">
+<link rel="stylesheet" href="smiles-guide.css">\n<link rel="stylesheet" href="ranking.css">
 <script src="page-navigation.js"></script>
 <script src="app-shell.js?v=111-topbar-fix" defer></script>
 <script src="auth-gate.js"></script>
@@ -39,13 +39,28 @@
     <ol class="ranking-list" id="rankingList"><li class="ranking-loading">Mengambil data…</li></ol>
   </section>
   <p class="ranking-privacy">Nama dan ID ditampilkan secara tersamar untuk menjaga privasi member.</p>
-  <section class="ranking-guide" aria-labelledby="rankingGuideTitle">
-    <span class="ranking-overline">PANDUAN POIN</span>
-    <h2 id="rankingGuideTitle">Bagaimana cara mendapatkan poin?</h2>
-    <p>Poin diperoleh dengan menjawab soal kuis di fitur belajar PRATAMA SPACE.</p>
-    <div class="ranking-guide-item"><span class="ranking-guide-value">+10</span><span><strong>Jawaban benar</strong><small>Setiap satu jawaban yang benar memberikan 10 poin.</small></span></div>
-    <div class="ranking-guide-item"><span class="ranking-guide-value">+5</span><span><strong>Bonus streak</strong><small>Bonus 5 poin setiap berhasil menjawab 5 soal benar berturut-turut.</small></span></div>
-    <p class="ranking-guide-note">Jawaban salah tidak menambah poin dan memutus streak. Poin akan tersimpan pada akun dan digunakan untuk menentukan level serta posisi peringkat.</p>
+  <section class="as-card smiles-guide ranking-guide" aria-labelledby="rankingGuideTitle">
+    <div class="smiles-hero">
+      <div>
+        <span class="smiles-eyebrow">PANDUAN POIN · MEMBER</span>
+        <h3 id="rankingGuideTitle">Cara mendapatkan poin</h3>
+        <p class="smiles-intro">Kumpulkan poin dengan menyelesaikan kuis di PRATAMA SPACE. Semakin konsisten kamu menjawab dengan benar, semakin tinggi posisi peringkatmu.</p>
+      </div>
+      <div class="ranking-guide-symbol" aria-hidden="true">✦</div>
+    </div>
+    <details>
+      <summary><span class="smiles-step-no">01</span> Jawab soal dengan benar</summary>
+      <p>Setiap satu jawaban benar memberikan <strong>+10 poin</strong>. Kerjakan kuis pada fitur belajar untuk mulai mengumpulkan poin.</p>
+    </details>
+    <details>
+      <summary><span class="smiles-step-no">02</span> Pertahankan jawaban beruntun</summary>
+      <p>Setiap mencapai 5 jawaban benar berturut-turut, kamu mendapatkan bonus tambahan <strong>+5 poin</strong>.</p>
+    </details>
+    <details>
+      <summary><span class="smiles-step-no">03</span> Naikkan posisi peringkat</summary>
+      <p>Total poin yang terkumpul tersimpan pada akun dan menjadi dasar perhitungan level serta posisi di leaderboard. Poin lebih tinggi menempatkanmu di peringkat lebih atas.</p>
+    </details>
+    <div class="smiles-note"><strong>Perlu diingat:</strong> Jawaban salah tidak menambah poin dan memutus streak. Pastikan kamu menggunakan akun yang sama agar progres poin tersinkron ke leaderboard.</div>
   </section>
   <p class="ranking-status" id="rankingStatus" role="status" aria-live="polite"></p>
 </main>
