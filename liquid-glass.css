@@ -438,3 +438,15 @@
 ) {
   border-radius: 999px;
 }
+
+
+/* ===== Restore rounded outer geometry for both navigation bars =====
+   Keep the top and bottom navigation frames visibly rounded and aligned. */
+header.topbar,
+.topbar,
+.as-tabbar {
+  border-radius: 22px !important;
+}
+.as-tabbar > .lg-motion-sheen {
+  border-radius: inherit !important;
+}
