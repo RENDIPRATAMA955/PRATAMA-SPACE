@@ -20,7 +20,7 @@
 .ranking-member-level{display:block;margin-top:3px;color:#8fa6c5;font-size:.58rem}
 .ranking-points{display:block;margin-top:8px;color:#8ce5ff;font-size:.82rem;font-weight:900;font-variant-numeric:tabular-nums}
 .ranking-points small{font-size:.55rem;color:#8fa6c5;font-weight:700}
-.ranking-list-head,.ranking-row{display:grid;grid-template-columns:58px minmax(0,1fr) 66px;gap:9px;align-items:center}
+.ranking-list-head,.ranking-row{display:grid;grid-template-columns:58px minmax(0,1fr) 78px 66px;gap:9px;align-items:center}
 .ranking-list-head{padding:0 11px 10px;color:#748ba9;font-size:.56rem;font-weight:850;letter-spacing:.12em}
 .ranking-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .ranking-row{padding:11px;border:1px solid rgba(160,200,255,.1);border-radius:13px;background:rgba(255,255,255,.025)}
@@ -32,7 +32,7 @@
 .ranking-loading,.ranking-empty{grid-column:1/-1;padding:28px 12px;text-align:center;color:#8fa6c5;font-size:.8rem}
 .ranking-privacy{margin:13px 3px 0;color:#7186a5;font-size:.66rem;line-height:1.6}
 .ranking-status{min-height:1.2em;margin:9px 3px;color:#9bb4d5;font-size:.72rem}
-@media(max-width:420px){.ranking-podium{gap:6px}.ranking-podium-card{padding:11px 5px;border-radius:14px}.ranking-member-name{font-size:.65rem}.ranking-member-level{font-size:.54rem}.ranking-list-head,.ranking-row{grid-template-columns:46px minmax(0,1fr) 54px;gap:7px}.ranking-row{padding:10px 8px}}
+@media(max-width:420px){.ranking-podium{gap:6px}.ranking-podium-card{padding:11px 5px;border-radius:14px}.ranking-member-name{font-size:.65rem}.ranking-member-level{font-size:.54rem}.ranking-list-head,.ranking-row{grid-template-columns:46px minmax(0,1fr) 66px 54px;gap:7px}.ranking-row{padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){.as-level-link{transition:none}}
 
 /* Member profile photos */
@@ -101,3 +101,6 @@
 }
 @media(max-width:560px){.ranking-guide-symbol{width:45px;height:45px;flex-basis:45px}}
 @media(prefers-reduced-motion:reduce){.ranking-list{scroll-behavior:auto}}
+
+.ranking-row-level{min-width:0;text-align:center;color:#8fa6c5;font-size:.66rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.ranking-row-level{font-size:.58rem}}
