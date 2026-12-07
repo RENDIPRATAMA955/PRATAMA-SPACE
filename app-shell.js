@@ -600,7 +600,7 @@
     const root = document.documentElement;
     const reducedByUser = root.classList.contains('app-reduce-motion');
     const surfaceSelector = [
-      '.topbar', '.as-tabbar', '.as-glass-bubble', '.as-tab',
+      '.topbar', '.as-tabbar',
       '.as-card', '.glass-panel', '.community-panel', '.learning-overview',
       '.library-section', '.study-panel', '.statistics-section', '.corrections-section',
       '.shopping-panel', '.shopping-export-panel', '.hub-next', '.about-feature',
