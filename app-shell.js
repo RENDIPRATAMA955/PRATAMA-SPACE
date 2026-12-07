@@ -485,12 +485,28 @@
     renderProfileStats(null);
 
     let profileChannel = null;
-    window.addEventListener('community-auth-ready', (event) => {
-      const detail = event.detail || {};
-      renderProfileStats(detail.profile || null);
+    let profileRequest = 0;
+    const loadAccountStats = async (session) => {
+      const request = ++profileRequest;
       const db = window.PratamaAuth && window.PratamaAuth.db;
-      const userId = detail.user && detail.user.id;
-      if (!db || !userId) return;
+      const userId = session && session.user && session.user.id;
+      if (!db || !userId) {
+        if (profileChannel && db) db.removeChannel(profileChannel);
+        profileChannel = null;
+        renderProfileStats(null);
+        return;
+      }
+      const result = await db.from('profiles')
+        .select('points,level')
+        .eq('id', userId)
+        .maybeSingle();
+      if (request !== profileRequest) return;
+      if (result.error || !result.data) {
+        renderProfileStats(null);
+        $('asLevelHint').textContent = 'Data profil belum dapat dimuat. Coba muat ulang.';
+        return;
+      }
+      renderProfileStats(result.data);
       if (profileChannel) db.removeChannel(profileChannel);
       profileChannel = db.channel('home-profile-' + userId)
         .on('postgres_changes', {
@@ -499,7 +515,21 @@
           if (payload.new) renderProfileStats(payload.new);
         })
         .subscribe();
+    };
+    // Gunakan event autentikasi inti agar dashboard tidak bergantung pada community.js.
+    window.addEventListener('pratama-auth-change', (event) => {
+      const detail = event.detail || {};
+      loadAccountStats(detail.session || null);
     });
+    // Fallback jika autentikasi sudah siap sebelum listener dashboard terpasang.
+    const authApi = window.PratamaAuth;
+    if (authApi && authApi.ready) {
+      authApi.ready.then(async (db) => {
+        if (!db) return;
+        const { data } = await db.auth.getSession();
+        loadAccountStats(data.session || null);
+      }).catch(() => renderProfileStats(null));
+    }
 
     // Tugas
     const list = $('asTaskList');
