@@ -158,3 +158,23 @@
   .lg-motion-sheen { display: none !important; }
   .lg-motion-control { display: none !important; }
 }
+
+/* Subtle prism dispersion along the glass edge; hue stays restrained to protect legibility. */
+.lg-motion-sheen::before,
+.lg-motion-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.lg-motion-sheen::before {
+  background: linear-gradient(118deg, transparent 18%, rgba(100,218,255,.02) 37%, rgba(125,220,255,.15) 47%, rgba(255,255,255,.16) 50%, rgba(211,145,255,.12) 54%, transparent 72%);
+  transform: translate3d(calc(var(--lg-tilt-x, 0) * 7px),calc(var(--lg-tilt-y, 0) * 5px),0) rotate(calc(var(--lg-tilt-x, 0) * 1.2deg));
+}
+.lg-motion-sheen::after {
+  inset: 0;
+  background: linear-gradient(145deg, rgba(170,229,255,.12), transparent 19%, transparent 77%, rgba(183,157,255,.1));
+  opacity: .55;
+}
