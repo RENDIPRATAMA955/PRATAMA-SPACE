@@ -330,3 +330,71 @@
   .lg-motion-sheen::before,
   .lg-motion-sheen::after { transition: none !important; }
 }
+
+
+/* ===== Global glass-edge alignment pass =====
+   Optical layers are clipped to the exact host radius. The frame remains a
+   single border-box; no oversized pseudo-element may escape its corners. */
+:root:not([data-app-theme="light"]) :is(
+  .as-card, .glass-panel, .community-panel, .learning-overview, .library-section,
+  .study-panel, .statistics-section, .corrections-section, .shopping-panel,
+  .shopping-export-panel, .hub-next, .about-feature, .jpy-converter,
+  .smiles-method, .smiles-note, .smiles-referral, .community-gate,
+  .streak-strip, .as-tile, .hub-step, .focus-card, .focus-visual
+) {
+  box-sizing: border-box;
+  background-clip: padding-box, border-box;
+}
+:root:not([data-app-theme="light"]) :is(
+  .as-card, .glass-panel, .community-panel, .learning-overview, .library-section,
+  .study-panel, .statistics-section, .corrections-section, .shopping-panel,
+  .shopping-export-panel, .hub-next, .about-feature, .jpy-converter,
+  .smiles-method, .smiles-note, .smiles-referral, .community-gate,
+  .streak-strip, .as-tile, .hub-step, .focus-card, .focus-visual
+) {
+  overflow: clip;
+}
+:root:not([data-app-theme="light"]) :is(
+  .as-card, .glass-panel, .community-panel, .learning-overview, .library-section,
+  .study-panel, .statistics-section, .corrections-section, .shopping-panel,
+  .shopping-export-panel, .hub-next, .about-feature, .jpy-converter,
+  .smiles-method, .smiles-note, .smiles-referral, .community-gate,
+  .streak-strip, .as-tile, .hub-step, .focus-card, .focus-visual
+)::before,
+:root:not([data-app-theme="light"]) :is(
+  .as-card, .glass-panel, .community-panel, .learning-overview, .library-section,
+  .study-panel, .statistics-section, .corrections-section, .shopping-panel,
+  .shopping-export-panel, .hub-next, .about-feature, .jpy-converter,
+  .smiles-method, .smiles-note, .smiles-referral, .community-gate,
+  .streak-strip, .as-tile, .hub-step, .focus-card, .focus-visual
+)::after {
+  border-radius: inherit;
+}
+.lg-motion-surface {
+  overflow: clip;
+  border-radius: inherit;
+  clip-path: inset(0 round inherit);
+}
+.lg-motion-surface > .lg-motion-sheen {
+  inset: 0 !important;
+  width: auto;
+  height: auto;
+  border-radius: inherit !important;
+  overflow: clip;
+  clip-path: inset(0 round inherit);
+}
+.lg-motion-sheen::before,
+.lg-motion-sheen::after {
+  inset: 0 !important;
+  border-radius: inherit !important;
+  clip-path: inset(0 round inherit);
+}
+/* The navigation intentionally floats beyond its shell; preserve that layout. */
+.lg-motion-surface.as-tabbar {
+  overflow: visible;
+  clip-path: none;
+}
+.lg-motion-surface.as-tabbar > .lg-motion-sheen {
+  overflow: hidden;
+  clip-path: inset(0 round inherit);
+}
