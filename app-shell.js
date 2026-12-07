@@ -473,7 +473,7 @@
         return;
       }
       const points = Math.max(0, Number(profile.points) || 0);
-      const levelName = String(profile.level || 'Pemula');
+      const levelName = LEVELS.reduce((result, item) => points >= item[1] ? item[0] : result, 'Pemula');
       const currentLevel = LEVELS.find((item) => item[0] === levelName) || LEVELS[0];
       const next = LEVELS.find((item) => item[1] > points);
       $('asPoints').textContent = points.toLocaleString('id-ID');
