@@ -463,17 +463,43 @@
     while (streakDays[key(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
     $('asStreak').textContent = streak ? '🔥 ' + streak + ' hari beruntun · hari ini ' + doneToday + '/10 kartu' : 'Belajar 10 kartu hari ini untuk memulai streak.';
 
-    // Poin & level kuis
-    const saved = readJSON('pusatkita-flashcards-score-v1', {});
-    const points = Math.max(0, Number(saved && saved.points) || 0);
-    let level = LEVELS[0];
-    LEVELS.forEach((l) => { if (points >= l[1]) level = l; });
-    const next = LEVELS.find((l) => l[1] > points);
-    $('asPoints').textContent = String(points);
-    $('asLevel').textContent = level[0];
-    $('asLevelHint').textContent = next ? (next[1] - points) + ' poin lagi ke ' + next[0] : 'Level tertinggi!';
-    const span = next ? next[1] - level[1] : 1;
-    $('asLevelBar').style.width = (next ? Math.min(100, ((points - level[1]) / span) * 100) : 100) + '%';
+    // Poin dan level diambil dari profil Supabase, bukan cache lokal perangkat.
+    const renderProfileStats = (profile) => {
+      if (!profile) {
+        $('asPoints').textContent = '—';
+        $('asLevel').textContent = '—';
+        $('asLevelHint').textContent = 'Masuk untuk melihat poin dan level akun.';
+        $('asLevelBar').style.width = '0%';
+        return;
+      }
+      const points = Math.max(0, Number(profile.points) || 0);
+      const levelName = String(profile.level || 'Pemula');
+      const currentLevel = LEVELS.find((item) => item[0] === levelName) || LEVELS[0];
+      const next = LEVELS.find((item) => item[1] > points);
+      $('asPoints').textContent = points.toLocaleString('id-ID');
+      $('asLevel').textContent = levelName;
+      $('asLevelHint').textContent = next ? (next[1] - points).toLocaleString('id-ID') + ' poin lagi ke ' + next[0] : 'Level tertinggi!';
+      const span = next ? next[1] - currentLevel[1] : 1;
+      $('asLevelBar').style.width = (next ? Math.max(0, Math.min(100, ((points - currentLevel[1]) / span) * 100)) : 100) + '%';
+    };
+    renderProfileStats(null);
+
+    let profileChannel = null;
+    window.addEventListener('community-auth-ready', (event) => {
+      const detail = event.detail || {};
+      renderProfileStats(detail.profile || null);
+      const db = window.PratamaAuth && window.PratamaAuth.db;
+      const userId = detail.user && detail.user.id;
+      if (!db || !userId) return;
+      if (profileChannel) db.removeChannel(profileChannel);
+      profileChannel = db.channel('home-profile-' + userId)
+        .on('postgres_changes', {
+          event: '*', schema: 'public', table: 'profiles', filter: 'id=eq.' + userId
+        }, (payload) => {
+          if (payload.new) renderProfileStats(payload.new);
+        })
+        .subscribe();
+    });
 
     // Tugas
     const list = $('asTaskList');
