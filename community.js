@@ -257,8 +257,11 @@
     $('profileUsername').textContent = '@' + profile.username;
     $('profileId').textContent = profile.id;
     $('profileBio').textContent = profile.bio || 'Belum ada bio.';
-    $('profilePoints').textContent = String(profile.points || 0);
-    $('profileLevel').textContent = profile.level || 'Pemula';
+    // Level dihitung dari poin (aturan sama dengan app-shell.js dan ranking.js), bukan dari kolom level yang bisa basi.
+    const profilePoints = Math.max(0, Number(profile.points) || 0);
+    const profileLevels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
+    $('profilePoints').textContent = profilePoints.toLocaleString('id-ID');
+    $('profileLevel').textContent = profileLevels.reduce((result, item) => profilePoints >= item[1] ? item[0] : result, 'Pemula');
     $('profileJoined').textContent = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(profile.created_at));
     const owner = !!session && profile.id === session.user.id;
     $('profileEditor').hidden = !owner;

@@ -3,6 +3,11 @@
 ## 1. Jalankan migrasi database
 Buka Supabase Dashboard → SQL Editor. Salin seluruh isi file `community-schema.sql`, lalu Run. Jika setup komunitas sudah pernah dijalankan, cukup jalankan `supabase/migrations/20261206_login_gate.sql` (membuat tabel `user_data`, mengunci baca profil/komentar untuk tamu, dan membuat fungsi `community_preview`). Skrip ini membuat profil publik, username unik, komentar bertingkat, aturan Row Level Security, dan bucket foto profil.
 
+### Integritas poin dan level (wajib dijalankan sebelum situs memakai kode terbaru)
+Jalankan `supabase/migrations/20261207_points_integrity.sql` di SQL Editor. Skrip ini: (1) menyimpan aturan level di database dan mengisi kolom `level` otomatis dari `points`, (2) mencabut hak member menulis kolom `points`/`level` langsung, (3) menambah fungsi `add_points` (hanya untuk akun yang sedang login, hanya menambah, maksimal 500 per panggilan), (4) memastikan Realtime aktif untuk `profiles`, dan (5) menetapkan akun `japanrendi25` ke 50.000 poin / Master (tepat satu baris, dibatalkan jika tidak ditemukan tepat satu kecocokan). Baca bagian 0 (diagnostik) dulu.
+
+Poin hanya hidup di `profiles.points`. Browser menyimpan cache per akun (`pratama-score-owner-v1`) dan hanya mengirim selisih poin baru ke database; cache akun lain dibuang saat berganti akun atau logout.
+
 ## 2. Aktifkan Google Login di Supabase
 1. Buka Authentication → Providers → Google, lalu aktifkan Google.
 2. Buat OAuth Client ID bertipe Web di Google Cloud Console.

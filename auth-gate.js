@@ -14,8 +14,13 @@
     'pratama-kanji-progress-v1', 'pratama-kanji-progress-n4-v1', 'pratama-kanji-corrections-n5-v1', 'pratama-kanji-corrections-n4-v1',
     'pratama-vocab-progress-v1', 'pratama-vocab-progress-n4-v1', 'pratama-grammar-v1', 'pratama-streak-v1', 'pratama-settings-v1'
   ];
+  // Cache poin perangkat. Database (profiles.points) adalah sumber utama; cache ini hanya salinan
+  // milik SATU akun (SCORE_OWNER_KEY = user ID pemilik) agar tidak terbawa saat berganti akun.
   const SCORE_KEY = 'pusatkita-flashcards-score-v1';
   const SCORE_OWNER_KEY = 'pratama-score-owner-v1';
+  const SCORE_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html'];
+  const SCORE_RELOAD_FLAG = 'pratama-score-reloaded';
+  const MAX_POINTS_PER_CALL = 500; // sama dengan batas fungsi database add_points
   const META_KEY = 'pratama-sync-meta-v1';   // { <key>: updatedAtMs } — kapan tiap kunci terakhir dicocokkan dengan akun
   const RELOAD_FLAG = 'pratama-sync-reloaded';
 
@@ -26,8 +31,22 @@
   const config = window.PUSATKITA_SUPABASE_CONFIG || {};
   const ls = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    remove(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
   };
+  const readScore = () => {
+    try {
+      const saved = JSON.parse(ls.get(SCORE_KEY) || '{}');
+      return Math.max(0, Math.floor(Number(saved && saved.points) || 0));
+    } catch (e) { return 0; }
+  };
+  // Nilai terakhir yang diketahui modul halaman (kuis menyimpan skor lengkap ke cache setiap jawaban benar).
+  // Selisih terhadap nilai ini = poin baru yang dikirim ke database.
+  let scoreBaseline = readScore();
+  let pendingPoints = 0;
+  let writingScoreCache = false;
+  let scoreAligned = false;
+  let scoreRetryTimer = null;
   const readMeta = () => { try { return JSON.parse(ls.get(META_KEY) || '{}') || {}; } catch (e) { return {}; } };
 
   /* ---------- Tebakan cepat: apakah ada sesi tersimpan? (hindari kedip untuk yang sudah login) ---------- */
@@ -165,51 +184,74 @@
     if (!api.db || !api.session || scoreSyncing) return;
     scoreSyncing = true;
     const userId = api.session.user.id;
+    let failed = false;
     try {
-      const current = await api.db.from('profiles').select('points,level').eq('id', userId).maybeSingle();
+      // 1) Kirim HANYA poin baru (selisih) lewat fungsi database add_points milik akun yang sedang login.
+      //    Klien tidak pernah menulis angka poin absolut, jadi poin tidak bisa kembali ke angka lama
+      //    dan tidak ada Math.max() yang menggabungkan cache dengan database.
+      while (pendingPoints > 0) {
+        const chunk = Math.min(pendingPoints, MAX_POINTS_PER_CALL);
+        const { error } = await api.db.rpc('add_points', { p_amount: chunk });
+        if (error) {
+          failed = true;
+          console.warn('PRATAMA SPACE: poin baru belum tersimpan di database.', error.message);
+          break;
+        }
+        pendingPoints -= chunk;
+      }
+
+      // 2) Database menjadi acuan: baca poin akun ini dan jadikan cache perangkat.
+      const current = await api.db.from('profiles').select('points').eq('id', userId).maybeSingle();
       if (current.error || !current.data) {
+        failed = true;
         console.warn('PRATAMA SPACE: profil poin belum dapat dibaca.', current.error && current.error.message);
         return;
       }
-
-      const profilePoints = Math.max(0, Math.floor(Number(current.data.points) || 0));
-      const sameOwner = ls.get(SCORE_OWNER_KEY) === userId;
-      let localPoints = profilePoints;
-      if (sameOwner) {
-        try {
-          const saved = JSON.parse(ls.get(SCORE_KEY) || '{}');
-          localPoints = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
-        } catch (e) { localPoints = profilePoints; }
+      const dbPoints = Math.max(0, Math.floor(Number(current.data.points) || 0));
+      const ownerChanged = ls.get(SCORE_OWNER_KEY) !== userId;
+      const differs = readScore() !== dbPoints || ls.get(SCORE_KEY) === null;
+      if (ownerChanged || differs) {
+        writingScoreCache = true;
+        try { ls.set(SCORE_KEY, JSON.stringify({ points: dbPoints })); } finally { writingScoreCache = false; }
       }
-
-      // Poin lokal hanya boleh dipakai oleh akun pemiliknya. Saat berganti akun,
-      // database akun aktif menjadi sumber utama dan cache perangkat diganti.
-      const points = sameOwner ? Math.max(profilePoints, localPoints) : profilePoints;
-      const levels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
-      let level = levels[0][0];
-      levels.forEach((item) => { if (points >= item[1]) level = item[0]; });
-
-      ls.set(SCORE_KEY, JSON.stringify({ points }));
       ls.set(SCORE_OWNER_KEY, userId);
-      if (points !== profilePoints || current.data.level !== level) {
-        const { error } = await api.db.from('profiles')
-          .update({ points, level, updated_at: new Date().toISOString() })
-          .eq('id', userId);
-        if (error) console.warn('PRATAMA SPACE: skor peringkat belum tersinkron.', error.message);
+
+      // 3) Muat ulang satu kali saat penyelarasan awal bila halaman sempat membaca cache lama/akun lain,
+      //    supaya tampilan modul kuis tidak memakai angka kedaluwarsa. Tidak dilakukan saat ada poin yang belum terkirim.
+      const firstAlignment = !scoreAligned;
+      scoreAligned = true;
+      if (firstAlignment && (ownerChanged || differs) && !pendingPoints && SCORE_PAGES.includes(file)) {
+        const marker = userId + ':' + dbPoints;
+        let done = null;
+        try { done = sessionStorage.getItem(SCORE_RELOAD_FLAG); } catch (e) { /* abaikan */ }
+        if (done !== marker) {
+          try { sessionStorage.setItem(SCORE_RELOAD_FLAG, marker); } catch (e) { /* abaikan */ }
+          location.reload();
+        }
       }
     } finally {
       scoreSyncing = false;
+      if (failed || pendingPoints > 0) {
+        clearTimeout(scoreRetryTimer);
+        scoreRetryTimer = setTimeout(syncLeaderboardScore, 15000);
+      }
     }
   };
 
   const queuePush = (key) => {
-    if (!api.session || syncing) return;
     if (key === SCORE_KEY) {
-      if (scoreSyncing) return;
-      clearTimeout(scoreSyncTimer);
-      scoreSyncTimer = setTimeout(syncLeaderboardScore, 500);
+      if (writingScoreCache) return; // penulisan cache oleh sinkronisasi sendiri bukan aktivitas member
+      const now = readScore();
+      const gained = now - scoreBaseline;
+      scoreBaseline = now;
+      if (gained > 0 && api.session) {
+        pendingPoints += gained;
+        clearTimeout(scoreSyncTimer);
+        scoreSyncTimer = setTimeout(syncLeaderboardScore, 500);
+      }
       return;
     }
+    if (!api.session || syncing) return;
     if (!SYNC_KEYS.includes(key)) return;
     pushQueue.add(key);
     clearTimeout(pushTimer);
@@ -243,25 +285,8 @@
         const remoteTime = new Date(row.updated_at).getTime();
         const remoteRaw = typeof row.value === 'string' ? row.value : JSON.stringify(row.value);
 
-        // Skor bersifat kumulatif: gabungkan nilai lokal dan akun dengan mengambil
-        // angka tertinggi agar data akun lama (mis. 0) tidak menimpa hasil kuis.
-        if (key === 'pusatkita-flashcards-score-v1' && localRaw !== null) {
-          const readPoints = (raw) => {
-            try {
-              const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-              return Math.max(0, Math.floor(Number(parsed && parsed.points) || 0));
-            } catch (e) { return 0; }
-          };
-          const mergedRaw = JSON.stringify({ points: Math.max(readPoints(localRaw), readPoints(remoteRaw)) });
-          if (localRaw !== mergedRaw) {
-            if (!ls.set(key, mergedRaw)) return;
-            changedLocal = true;
-          }
-          meta[key] = remoteTime;
-          if (remoteRaw !== mergedRaw) toPush.push(key);
-          return;
-        }
-
+        // Catatan: poin TIDAK ada di SYNC_KEYS. Poin hanya hidup di profiles.points (database)
+        // dan diubah lewat add_points, bukan lewat tabel user_data.
         if (localRaw === remoteRaw) { meta[key] = remoteTime; return; }
         const lastSynced = meta[key] || 0;
         // Lokal belum pernah dicocokkan (login pertama di perangkat ini) → data akun menang bila ada, jika tidak lokal naik.
@@ -296,6 +321,11 @@
       await syncLeaderboardScore();
       await syncFromAccount();
     } else {
+      // Logout: buang cache poin supaya tidak terbawa ke akun berikutnya di perangkat ini.
+      if (authEvent === 'SIGNED_OUT') {
+        pendingPoints = 0; scoreAligned = false;
+        ls.remove(SCORE_KEY); ls.remove(SCORE_OWNER_KEY);
+      }
       showOverlay();
     }
     window.dispatchEvent(new CustomEvent('pratama-auth-change', { detail: { session: api.session, authEvent } }));
@@ -324,6 +354,7 @@
     api.signOut = async () => {
       const { error } = await api.db.auth.signOut();
       if (!error) {
+        ls.remove(SCORE_KEY); ls.remove(SCORE_OWNER_KEY);
         try { sessionStorage.removeItem(RELOAD_FLAG); } catch (e) { /* abaikan */ }
         location.href = 'index.html?welcome=logout';
       }
