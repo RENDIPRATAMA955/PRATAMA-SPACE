@@ -10,10 +10,12 @@
 
   const LOCKED_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html', 'workspace.html', 'profil.html', 'replay.html', 'peringkat.html'];
   const SYNC_KEYS = [
-    'pusatkita-flashcards-v1', 'pusatkita-flashcards-score-v1', 'pusatkita-tasks', 'pusatkita-notes',
+    'pusatkita-flashcards-v1', 'pusatkita-tasks', 'pusatkita-notes',
     'pratama-kanji-progress-v1', 'pratama-kanji-progress-n4-v1', 'pratama-kanji-corrections-n5-v1', 'pratama-kanji-corrections-n4-v1',
     'pratama-vocab-progress-v1', 'pratama-vocab-progress-n4-v1', 'pratama-grammar-v1', 'pratama-streak-v1', 'pratama-settings-v1'
   ];
+  const SCORE_KEY = 'pusatkita-flashcards-score-v1';
+  const SCORE_OWNER_KEY = 'pratama-score-owner-v1';
   const META_KEY = 'pratama-sync-meta-v1';   // { <key>: updatedAtMs } — kapan tiap kunci terakhir dicocokkan dengan akun
   const RELOAD_FLAG = 'pratama-sync-reloaded';
 
@@ -136,6 +138,8 @@
   let syncing = false;
   const pushQueue = new Set();
   let pushTimer = null;
+  let scoreSyncing = false;
+  let scoreSyncTimer = null;
 
   const flushPush = async () => {
     pushTimer = null;
@@ -156,46 +160,57 @@
     const { error } = await api.db.from('user_data').upsert(rows, { onConflict: 'user_id,key' });
     if (error) { keys.forEach((k) => pushQueue.add(k)); return; }
     ls.set(META_KEY, JSON.stringify(meta));
-    if (keys.includes('pusatkita-flashcards-score-v1')) await syncLeaderboardScore();
   };
   const syncLeaderboardScore = async () => {
-    if (!api.db || !api.session) return;
-    let localPoints = 0;
+    if (!api.db || !api.session || scoreSyncing) return;
+    scoreSyncing = true;
+    const userId = api.session.user.id;
     try {
-      const saved = JSON.parse(ls.get('pusatkita-flashcards-score-v1') || '{}');
-      localPoints = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
-    } catch (e) { localPoints = 0; }
+      const current = await api.db.from('profiles').select('points,level').eq('id', userId).maybeSingle();
+      if (current.error || !current.data) {
+        console.warn('PRATAMA SPACE: profil poin belum dapat dibaca.', current.error && current.error.message);
+        return;
+      }
 
-    // Profil Supabase adalah sumber utama. Skor lokal hanya boleh menaikkan,
-    // tidak pernah menurunkan atau menimpa poin akun yang sudah lebih tinggi.
-    const current = await api.db.from('profiles')
-      .select('points')
-      .eq('id', api.session.user.id)
-      .maybeSingle();
-    if (current.error) {
-      console.warn('PRATAMA SPACE: profil poin belum dapat dibaca.', current.error.message);
-      return;
+      const profilePoints = Math.max(0, Math.floor(Number(current.data.points) || 0));
+      const sameOwner = ls.get(SCORE_OWNER_KEY) === userId;
+      let localPoints = profilePoints;
+      if (sameOwner) {
+        try {
+          const saved = JSON.parse(ls.get(SCORE_KEY) || '{}');
+          localPoints = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
+        } catch (e) { localPoints = profilePoints; }
+      }
+
+      // Poin lokal hanya boleh dipakai oleh akun pemiliknya. Saat berganti akun,
+      // database akun aktif menjadi sumber utama dan cache perangkat diganti.
+      const points = sameOwner ? Math.max(profilePoints, localPoints) : profilePoints;
+      const levels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
+      let level = levels[0][0];
+      levels.forEach((item) => { if (points >= item[1]) level = item[0]; });
+
+      ls.set(SCORE_KEY, JSON.stringify({ points }));
+      ls.set(SCORE_OWNER_KEY, userId);
+      if (points !== profilePoints || current.data.level !== level) {
+        const { error } = await api.db.from('profiles')
+          .update({ points, level, updated_at: new Date().toISOString() })
+          .eq('id', userId);
+        if (error) console.warn('PRATAMA SPACE: skor peringkat belum tersinkron.', error.message);
+      }
+    } finally {
+      scoreSyncing = false;
     }
-
-    const profilePoints = Math.max(0, Math.floor(Number(current.data && current.data.points) || 0));
-    const points = Math.max(profilePoints, localPoints);
-    const levels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
-    let level = levels[0][0];
-    levels.forEach((item) => { if (points >= item[1]) level = item[0]; });
-
-    const scoreValue = JSON.stringify({ points });
-    if (ls.get('pusatkita-flashcards-score-v1') !== scoreValue) {
-      ls.set('pusatkita-flashcards-score-v1', scoreValue);
-    }
-
-    const { error } = await api.db.from('profiles')
-      .update({ points, level, updated_at: new Date().toISOString() })
-      .eq('id', api.session.user.id);
-    if (error) console.warn('PRATAMA SPACE: skor peringkat belum tersinkron.', error.message);
   };
 
   const queuePush = (key) => {
-    if (!SYNC_KEYS.includes(key) || !api.session || syncing) return;
+    if (!api.session || syncing) return;
+    if (key === SCORE_KEY) {
+      if (scoreSyncing) return;
+      clearTimeout(scoreSyncTimer);
+      scoreSyncTimer = setTimeout(syncLeaderboardScore, 500);
+      return;
+    }
+    if (!SYNC_KEYS.includes(key)) return;
     pushQueue.add(key);
     clearTimeout(pushTimer);
     pushTimer = setTimeout(flushPush, 1200);
@@ -215,7 +230,7 @@
     if (!api.db || !api.session) return;
     syncing = true;
     try {
-      const { data, error } = await api.db.from('user_data').select('key,value,updated_at').in('key', SYNC_KEYS);
+      const { data, error } = await api.db.from('user_data').select('key,value,updated_at').eq('user_id', api.session.user.id).in('key', SYNC_KEYS);
       if (error) return;
       const meta = readMeta();
       const remote = new Map((data || []).map((row) => [row.key, row]));
@@ -278,8 +293,8 @@
     api.session = next || null;
     if (api.session) {
       hideOverlay();
-      await syncFromAccount();
       await syncLeaderboardScore();
+      await syncFromAccount();
     } else {
       showOverlay();
     }
