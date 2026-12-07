@@ -34,3 +34,13 @@
 .ranking-status{min-height:1.2em;margin:9px 3px;color:#9bb4d5;font-size:.72rem}
 @media(max-width:420px){.ranking-podium{gap:6px}.ranking-podium-card{padding:11px 5px;border-radius:14px}.ranking-member-name{font-size:.65rem}.ranking-member-level{font-size:.54rem}.ranking-list-head,.ranking-row{grid-template-columns:46px minmax(0,1fr) 54px;gap:7px}.ranking-row{padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){.as-level-link{transition:none}}
+
+/* Member profile photos */
+.ranking-avatar{position:relative;overflow:hidden;flex:none}
+.ranking-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:1}
+.ranking-avatar>span{position:relative;z-index:0}
+.ranking-avatar-large{width:58px;height:58px}
+.ranking-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.ranking-identity .ranking-avatar{width:37px;height:37px;margin:0;border-radius:50%;font-size:.68rem}
+.ranking-identity-text{display:block;min-width:0}
+@media(max-width:420px){.ranking-identity{gap:7px}.ranking-identity .ranking-avatar{width:33px;height:33px}}
