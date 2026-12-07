@@ -641,8 +641,11 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    // Fast sensor response drives the surface; a separate spring carries the optical reflection.
     let tiltX = 0, tiltY = 0;
     let targetX = 0, targetY = 0;
+    let lightX = 0, lightY = 0;
+    let lightVelocityX = 0, lightVelocityY = 0;
     let active = false, enabled = false, orientationListening = false;
     let baselineBeta = null, baselineGamma = null;
     let sensorPermission = 'unknown';
@@ -651,13 +654,15 @@
     const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
     const normalizeAngle = (value) => ((value + 180) % 360 + 360) % 360 - 180;
 
-    const renderTilt = (x, y) => {
+    const renderTilt = (x, y, reflectionX = x, reflectionY = y) => {
       tiltX = x;
       tiltY = y;
-      root.style.setProperty('--lg-light-x', (50 + x * 30).toFixed(2) + '%');
-      root.style.setProperty('--lg-light-y', (24 + y * 26).toFixed(2) + '%');
-      root.style.setProperty('--lg-shift-x', (x * 10).toFixed(2) + 'px');
-      root.style.setProperty('--lg-shift-y', (y * 8).toFixed(2) + 'px');
+      lightX = reflectionX;
+      lightY = reflectionY;
+      root.style.setProperty('--lg-light-x', (50 + reflectionX * 32).toFixed(2) + '%');
+      root.style.setProperty('--lg-light-y', (24 + reflectionY * 28).toFixed(2) + '%');
+      root.style.setProperty('--lg-shift-x', (reflectionX * 14).toFixed(2) + 'px');
+      root.style.setProperty('--lg-shift-y', (reflectionY * 10).toFixed(2) + 'px');
       root.style.setProperty('--lg-tilt-x', x.toFixed(4));
       root.style.setProperty('--lg-tilt-y', y.toFixed(4));
     };
@@ -674,14 +679,32 @@
         lastFrameTime = 0;
         return;
       }
-      const delta = lastFrameTime ? Math.min(40, time - lastFrameTime) : 16.67;
+      const delta = lastFrameTime ? Math.min(32, Math.max(1, time - lastFrameTime)) : 16.67;
+      const dt = delta / 1000;
       lastFrameTime = time;
-      // Frame-rate independent damping removes sensor jitter without making the glass feel delayed.
-      const blend = 1 - Math.exp(-delta / 92);
-      const nextX = tiltX + (targetX - tiltX) * blend;
-      const nextY = tiltY + (targetY - tiltY) * blend;
-      if (Math.abs(nextX - tiltX) > 0.0005 || Math.abs(nextY - tiltY) > 0.0005) {
-        renderTilt(nextX, nextY);
+
+      // The glass body responds quickly; only its reflected light keeps a soft trailing momentum.
+      const response = 1 - Math.exp(-delta / 46);
+      const nextX = tiltX + (targetX - tiltX) * response;
+      const nextY = tiltY + (targetY - tiltY) * response;
+
+      // Critically-near-damped optical spring: smooth travel without a rubbery overshoot.
+      const spring = 112;
+      const damping = 19.2;
+      lightVelocityX = clamp(lightVelocityX + ((nextX - lightX) * spring - lightVelocityX * damping) * dt, 5);
+      lightVelocityY = clamp(lightVelocityY + ((nextY - lightY) * spring - lightVelocityY * damping) * dt, 5);
+      const nextLightX = lightX + lightVelocityX * dt;
+      const nextLightY = lightY + lightVelocityY * dt;
+
+      if (Math.abs(nextX - tiltX) > 0.0002 ||
+          Math.abs(nextY - tiltY) > 0.0002 ||
+          Math.abs(nextLightX - lightX) > 0.0002 ||
+          Math.abs(nextLightY - lightY) > 0.0002) {
+        renderTilt(nextX, nextY, nextLightX, nextLightY);
+      } else if (Math.abs(targetX - tiltX) < 0.0002 && Math.abs(targetY - tiltY) < 0.0002) {
+        renderTilt(tiltX, tiltY, tiltX, tiltY);
+        lightVelocityX = 0;
+        lightVelocityY = 0;
       }
       animationFrame = window.requestAnimationFrame(animate);
     };
@@ -700,13 +723,11 @@
       }
       const deltaGamma = normalizeAngle(event.gamma - baselineGamma);
       const deltaBeta = normalizeAngle(event.beta - baselineBeta);
-      const rawX = clamp(deltaGamma / 20, 1);
-      const rawY = clamp(deltaBeta / 24, 1);
-      // A small input filter rejects sensor micro-jitter before frame interpolation.
-      const filteredX = Math.abs(rawX - targetX) < 0.012 ? targetX : targetX + (rawX - targetX) * 0.32;
-      const filteredY = Math.abs(rawY - targetY) < 0.012 ? targetY : targetY + (rawY - targetY) * 0.32;
-      targetX = filteredX;
-      targetY = filteredY;
+      // Slightly higher sensitivity with a tiny deadband; avoid stacking another slow input filter.
+      const rawX = clamp(deltaGamma / 16, 1);
+      const rawY = clamp(deltaBeta / 19, 1);
+      targetX = Math.abs(rawX - targetX) < 0.006 ? targetX : rawX;
+      targetY = Math.abs(rawY - targetY) < 0.006 ? targetY : rawY;
       setActive(true);
     };
 
@@ -732,6 +753,8 @@
       lastFrameTime = 0;
       targetX = 0;
       targetY = 0;
+      lightVelocityX = 0;
+      lightVelocityY = 0;
       baselineBeta = null;
       baselineGamma = null;
       renderTilt(0, 0);
@@ -745,6 +768,8 @@
       baselineGamma = null;
       targetX = 0;
       targetY = 0;
+      lightVelocityX = 0;
+      lightVelocityY = 0;
       const Orientation = window.DeviceOrientationEvent;
       if (Orientation) {
         try {
