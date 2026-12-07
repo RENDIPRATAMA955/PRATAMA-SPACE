@@ -22,11 +22,11 @@ const render=rows=>{
  podium.innerHTML=positions.map(item=>{
   const p=top[item.rank-1];if(!p)return '<div class="ranking-podium-card '+item.cls+' ranking-empty">—</div>';
   const name=maskName(p.display_name||p.username);
-  return '<article class="ranking-podium-card '+item.cls+'"><div class="ranking-medal">'+item.medal+'</div>'+avatarMarkup(p.avatar_url,name,true)+'<strong class="ranking-member-name">'+escapeHTML(name)+'</strong><span class="ranking-member-level">'+escapeHTML(p.level||levelFor(p.points))+'</span><span class="ranking-points">'+Number(p.points||0).toLocaleString('id-ID')+' <small>POIN</small></span></article>';
+  return '<article class="ranking-podium-card '+item.cls+'"><div class="ranking-medal">'+item.medal+'</div>'+avatarMarkup(p.avatar_url,name,true)+'<strong class="ranking-member-name">'+escapeHTML(name)+'</strong><span class="ranking-member-level">'+escapeHTML(levelFor(Number(p.points)||0))+'</span><span class="ranking-points">'+Number(p.points||0).toLocaleString('id-ID')+' <small>POIN</small></span></article>';
  }).join('');
  list.innerHTML=rows.map((p,index)=>{
   const name=maskName(p.display_name||p.username);
-  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity">'+avatarMarkup(p.avatar_url,name)+'<span class="ranking-identity-text"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span></span><span class="ranking-row-level">'+escapeHTML(p.level||levelFor(p.points))+'</span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
+  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity">'+avatarMarkup(p.avatar_url,name)+'<span class="ranking-identity-text"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span></span><span class="ranking-row-level">'+escapeHTML(levelFor(Number(p.points)||0))+'</span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
  }).join('');
  $('rankingUpdated').textContent='DIPERBARUI '+new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date());
  $('rankingStatus').textContent='Menampilkan '+rows.length+' member berdasarkan poin tertinggi.';
@@ -35,13 +35,14 @@ async function start(){
  const auth=window.PratamaAuth;
  const db=auth?await auth.ready:null;
  if(!db){showError('Layanan peringkat belum terhubung ke database.');return;}
- const {data:sessionData}=await db.auth.getSession();
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError){showError('Status login tidak dapat diperiksa. Muat ulang halaman.');return;}
  if(!sessionData.session){showError('Masuk dengan akun Google untuk melihat peringkat seluruh member.');return;}
- const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
+ const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,points').order('points',{ascending:false}).order('created_at',{ascending:true});
  if(error){showError('Peringkat belum dapat dimuat. Pastikan tabel profiles dan izin database sudah aktif.');return;}
  render(data||[]);
  db.channel('member-ranking-live').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},async()=>{
-  const refreshed=await db.from('profiles').select('id,username,display_name,avatar_url,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
+  const refreshed=await db.from('profiles').select('id,username,display_name,avatar_url,points').order('points',{ascending:false}).order('created_at',{ascending:true});
   if(!refreshed.error)render(refreshed.data||[]);
  }).subscribe();
 }
