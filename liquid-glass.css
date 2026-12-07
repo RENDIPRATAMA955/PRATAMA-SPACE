@@ -83,8 +83,9 @@
 .lg-motion-sheen {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   z-index: 0;
-  border: 1px solid rgba(210,238,255,.2);
+  border: 0;
   border-radius: inherit;
   pointer-events: none;
   opacity: .42;
@@ -93,15 +94,14 @@
     radial-gradient(ellipse at var(--lg-light-x) var(--lg-light-y), rgba(225,246,255,.34), transparent 52%),
     linear-gradient(128deg, transparent 16%, rgba(110,205,255,.10) 39%, rgba(255,255,255,.23) 49%, rgba(155,195,255,.10) 59%, transparent 80%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 24px rgba(130,195,255,.09);
-  transform: translate3d(var(--lg-shift-x),var(--lg-shift-y),0) scale(1.1);
-  transition: opacity .28s ease, border-color .28s ease, box-shadow .28s ease;
+  transform: translate3d(0,0,0);
+  transition: opacity .28s ease, box-shadow .28s ease;
   will-change: transform;
   backface-visibility: hidden;
   mix-blend-mode: screen;
 }
 .lg-motion-surface.lg-motion-active > .lg-motion-sheen {
   opacity: .88;
-  border-color: rgba(205,238,255,.48);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 30px rgba(130,195,255,.16);
 }
 .lg-motion-surface.lg-motion-active { --lg-motion-strength: 1.2; }
@@ -133,3 +133,23 @@
   background: linear-gradient(145deg, rgba(170,229,255,.12), transparent 19%, transparent 77%, rgba(183,157,255,.1));
   opacity: .55;
 }
+
+
+/* ===== Single-edge refinement =====
+   Motion sheen must never draw a second frame or expand beyond its host surface. */
+ .lg-motion-surface > .lg-motion-sheen { overflow: hidden; }
+.lg-motion-sheen {
+  inset: 0;
+  border: 0 !important;
+  outline: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 22px rgba(130,195,255,.07);
+  transform: none !important;
+  contain: paint;
+}
+.lg-motion-surface.lg-motion-active > .lg-motion-sheen {
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 26px rgba(130,195,255,.12);
+}
+/* Keep the navigation's single outer frame; the active bubble remains its own control. */
+.lg-motion-surface.as-tabbar { overflow: visible; }
+.lg-motion-surface.as-tabbar > .lg-motion-sheen { border-radius: inherit; }
