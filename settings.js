@@ -43,10 +43,27 @@
   bind('settingGoal','dailyGoal',Number);
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
-  const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;if(prefs.reduceMotion&&prefs.glassMotion){window.PratamaGlassMotion?.disable?.();prefs.glassMotion=false;if(glassMotion)glassMotion.checked=false;}save('Preferensi animasi disimpan.');});}
   const glassMotion=$('settingGlassMotion');
+  const motion=$('settingMotion');
+  if(motion){
+    motion.checked=!!prefs.reduceMotion;
+    motion.addEventListener('change',()=>{
+      if(motion.checked && prefs.glassMotion){
+        motion.checked=false;
+        feedback('Matikan Liquid Glass Motion terlebih dahulu jika ingin mengurangi animasi.');
+        return;
+      }
+      prefs.reduceMotion=motion.checked;
+      save('Preferensi animasi disimpan.');
+    });
+  }
   if(glassMotion){
     glassMotion.checked=!!prefs.glassMotion;
+    if(prefs.glassMotion && prefs.reduceMotion){
+      prefs.reduceMotion=false;
+      if(motion) motion.checked=false;
+      save();
+    }
     glassMotion.addEventListener('change',async()=>{
       if(glassMotion.checked){
         if(prefs.reduceMotion){
@@ -54,14 +71,9 @@
           feedback('Matikan Kurangi animasi terlebih dahulu untuk menggunakan Liquid Glass Motion.');
           return;
         }
-        const enabled=window.PratamaGlassMotion?.enable ? await window.PratamaGlassMotion.enable() : false;
-        if(!enabled){
-          glassMotion.checked=false;
-          feedback('Sensor gerak tidak tersedia atau izinnya belum diberikan.');
-          return;
-        }
+        await window.PratamaGlassMotion?.enable?.();
         prefs.glassMotion=true;
-        save('Liquid Glass Motion berhasil diaktifkan.');
+        save('Liquid Glass Motion aktif. Gerakkan iPhone untuk melihat pantulan kaca.');
       }else{
         window.PratamaGlassMotion?.disable?.();
         prefs.glassMotion=false;
