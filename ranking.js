@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const LEVELS=[['Pemula',0],['Penjelajah',100],['Pembelajar',250],['Menengah',500],['Mahir',800],['Master',1200]];
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const maskName=value=>String(value||'Member').trim().split(/\s+/).map(word=>word.length<2?word:word[0]+'*'.repeat(Math.min(6,Math.max(2,word.length-1)))).join(' ');
+const maskName=value=>String(value||'Member').trim().split(/\s+/).map(word=>word.slice(0,3)+'*'.repeat(Math.max(0,word.length-3))).join(' ');
 const maskId=value=>{const compact=String(value||'').replace(/-/g,'').toUpperCase();return compact.length>8?compact.slice(0,4)+'******'+compact.slice(-3):'****';};
 const levelFor=points=>LEVELS.reduce((result,item)=>points>=item[1]?item[0]:result,'Pemula');
 const initials=value=>String(value||'M').split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
