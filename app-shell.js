@@ -598,9 +598,7 @@
   /* ---------- Hybrid Optical Liquid Glass: gyroscope + desktop parallax ---------- */
   function mountLiquidGlassMotion() {
     const root = document.documentElement;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || root.classList.contains('app-reduce-motion')) return;
-
+    const reducedByUser = root.classList.contains('app-reduce-motion');
     const surfaceSelector = [
       '.topbar', '.as-tabbar', '.as-glass-bubble', '.as-tab',
       '.as-card', '.glass-panel', '.community-panel', '.learning-overview',
@@ -638,20 +636,18 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    let tiltX = 0;
-    let tiltY = 0;
-    let active = false;
-    let orientationListening = false;
+    let tiltX = 0, tiltY = 0, active = false, enabled = false;
+    let orientationListening = false, baselineBeta = null, baselineGamma = null;
+    let sensorPermission = 'unknown';
     const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+    const normalizeAngle = (value) => ((value + 180) % 360 + 360) % 360 - 180;
     const setTilt = (x, y) => {
       tiltX = clamp(x, 1);
       tiltY = clamp(y, 1);
-      const lightX = 50 + tiltX * 23;
-      const lightY = 20 + tiltY * 20;
-      root.style.setProperty('--lg-light-x', lightX.toFixed(1) + '%');
-      root.style.setProperty('--lg-light-y', lightY.toFixed(1) + '%');
-      root.style.setProperty('--lg-shift-x', (tiltX * 5).toFixed(1) + 'px');
-      root.style.setProperty('--lg-shift-y', (tiltY * 4).toFixed(1) + 'px');
+      root.style.setProperty('--lg-light-x', (50 + tiltX * 30).toFixed(1) + '%');
+      root.style.setProperty('--lg-light-y', (24 + tiltY * 26).toFixed(1) + '%');
+      root.style.setProperty('--lg-shift-x', (tiltX * 10).toFixed(1) + 'px');
+      root.style.setProperty('--lg-shift-y', (tiltY * 8).toFixed(1) + 'px');
       root.style.setProperty('--lg-tilt-x', tiltX.toFixed(3));
       root.style.setProperty('--lg-tilt-y', tiltY.toFixed(3));
     };
@@ -662,65 +658,90 @@
     };
 
     const onOrientation = (event) => {
-      if (event.gamma == null || event.beta == null) return;
-      // Filter sudden sensor noise so the reflection feels like a weighted glass object.
-      const nextX = clamp(event.gamma / 26, 1);
-      const nextY = clamp(event.beta / 34, 1);
-      setTilt(tiltX * .72 + nextX * .28, tiltY * .72 + nextY * .28);
+      if (!enabled || event.gamma == null || event.beta == null) return;
+      if (baselineBeta === null || baselineGamma === null) {
+        baselineBeta = event.beta;
+        baselineGamma = event.gamma;
+        setActive(true);
+        return;
+      }
+      const deltaGamma = normalizeAngle(event.gamma - baselineGamma);
+      const deltaBeta = normalizeAngle(event.beta - baselineBeta);
+      const nextX = clamp(deltaGamma / 20, 1);
+      const nextY = clamp(deltaBeta / 24, 1);
+      setTilt(tiltX * .68 + nextX * .32, tiltY * .68 + nextY * .32);
       setActive(true);
     };
 
-    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const enableDeviceMotion = async (fromGesture = false) => {
-      const Orientation = window.DeviceOrientationEvent;
-      if (!Orientation) return false;
-      try {
-        if (fromGesture && typeof Orientation.requestPermission === 'function') {
-          const permission = await Orientation.requestPermission();
-          if (permission !== 'granted') return false;
-        }
-        if (!orientationListening) {
-          window.addEventListener('deviceorientation', onOrientation, { passive: true });
-          orientationListening = true;
-        }
-        return true;
-      } catch (error) {
-        return false;
-      }
+    const onPointerMove = (event) => {
+      if (!enabled) return;
+      const x = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2;
+      const y = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2;
+      setTilt(x * .72, y * .62);
+      setActive(true);
     };
+
     const disableDeviceMotion = () => {
+      enabled = false;
       if (orientationListening) {
         window.removeEventListener('deviceorientation', onOrientation);
         orientationListening = false;
       }
       setActive(false);
       setTilt(0, 0);
+      baselineBeta = null;
+      baselineGamma = null;
     };
+
+    const enableDeviceMotion = async (fromGesture = false) => {
+      if (enabled) return true;
+      enabled = true;
+      baselineBeta = null;
+      baselineGamma = null;
+      const Orientation = window.DeviceOrientationEvent;
+      if (Orientation) {
+        try {
+          if (fromGesture && typeof Orientation.requestPermission === 'function') {
+            sensorPermission = await Orientation.requestPermission();
+          } else {
+            sensorPermission = 'available';
+          }
+          if (sensorPermission === 'granted' || sensorPermission === 'available') {
+            window.addEventListener('deviceorientation', onOrientation, { passive: true });
+            orientationListening = true;
+          }
+        } catch (error) {
+          sensorPermission = 'denied';
+        }
+      } else {
+        sensorPermission = 'unavailable';
+      }
+      // ON remains ON if the browser blocks motion sensors; pointer input is the fallback.
+      setTilt(0, 0);
+      setActive(true);
+      return true;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      if (enabled) setTilt(tiltX * .35, tiltY * .35);
+    });
     window.PratamaGlassMotion = {
       enable: () => enableDeviceMotion(true),
       disable: disableDeviceMotion,
-      isSupported: () => !!window.DeviceOrientationEvent
+      isSupported: () => !!window.DeviceOrientationEvent,
+      isEnabled: () => enabled,
+      sensorStatus: () => sensorPermission
     };
+
     try {
       const saved = JSON.parse(localStorage.getItem('pratama-settings-v1') || '{}');
-      if (saved.glassMotion === true) enableDeviceMotion(false);
+      if (saved.glassMotion === true && !reducedByUser) enableDeviceMotion(false);
     } catch (error) { /* pengaturan lokal tidak tersedia */ }
-
-    // Desktop fallback: move the light source with the pointer, without rotating layout elements.
-    if (!isTouch && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      window.addEventListener('pointermove', (event) => {
-        const x = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2;
-        const y = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2;
-        setTilt(x * .62, y * .52);
-        setActive(true);
-      }, { passive: true });
-      document.addEventListener('pointerleave', () => {
-        setTilt(tiltX * .35, tiltY * .35);
-      });
-    }
 
     window.addEventListener('pagehide', () => {
       if (orientationListening) window.removeEventListener('deviceorientation', onOrientation);
+      window.removeEventListener('pointermove', onPointerMove);
       observer.disconnect();
     }, { once: true });
   }
