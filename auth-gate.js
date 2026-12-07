@@ -8,7 +8,7 @@
   'use strict';
   if (window.PratamaAuth) return;
 
-  const LOCKED_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html', 'workspace.html', 'profil.html', 'replay.html'];
+  const LOCKED_PAGES = ['belajar.html', 'flashcards.html', 'kosakata.html', 'tatabahasa.html', 'workspace.html', 'profil.html', 'replay.html', 'peringkat.html'];
   const SYNC_KEYS = [
     'pusatkita-flashcards-v1', 'pusatkita-flashcards-score-v1', 'pusatkita-tasks', 'pusatkita-notes',
     'pratama-kanji-progress-v1', 'pratama-kanji-progress-n4-v1', 'pratama-kanji-corrections-n5-v1', 'pratama-kanji-corrections-n4-v1',
@@ -156,7 +156,24 @@
     const { error } = await api.db.from('user_data').upsert(rows, { onConflict: 'user_id,key' });
     if (error) { keys.forEach((k) => pushQueue.add(k)); return; }
     ls.set(META_KEY, JSON.stringify(meta));
+    if (keys.includes('pusatkita-flashcards-score-v1')) await syncLeaderboardScore();
   };
+  const syncLeaderboardScore = async () => {
+    if (!api.db || !api.session) return;
+    let points = 0;
+    try {
+      const saved = JSON.parse(ls.get('pusatkita-flashcards-score-v1') || '{}');
+      points = Math.max(0, Math.floor(Number(saved && saved.points) || 0));
+    } catch (e) { points = 0; }
+    const levels = [['Pemula', 0], ['Penjelajah', 100], ['Pembelajar', 250], ['Menengah', 500], ['Mahir', 800], ['Master', 1200]];
+    let level = levels[0][0];
+    levels.forEach((item) => { if (points >= item[1]) level = item[0]; });
+    const { error } = await api.db.from('profiles')
+      .update({ points, level, updated_at: new Date().toISOString() })
+      .eq('id', api.session.user.id);
+    if (error) console.warn('PRATAMA SPACE: skor peringkat belum tersinkron.', error.message);
+  };
+
   const queuePush = (key) => {
     if (!SYNC_KEYS.includes(key) || !api.session || syncing) return;
     pushQueue.add(key);
@@ -222,6 +239,7 @@
     if (api.session) {
       hideOverlay();
       await syncFromAccount();
+      await syncLeaderboardScore();
     } else {
       showOverlay();
     }
