@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const KEY = 'pratama-settings-v1';
-  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, dailyGoal:20, jlpt:'N5', language:'id', sound:true, soundVolume:100 };
+  const defaults = { theme:'dark', accent:'blue', fontSize:'normal', reduceMotion:false, dailyGoal:20, jlpt:'N5', language:'id', sound:true, soundVolume:100, glassMotion:false };
   const $ = id => document.getElementById(id);
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {}) }; } catch (e) { return { ...defaults }; } };
   let prefs = read();
@@ -44,6 +44,31 @@
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
   const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
+  const glassMotion=$('settingGlassMotion');
+  if(glassMotion){
+    glassMotion.checked=!!prefs.glassMotion;
+    glassMotion.addEventListener('change',async()=>{
+      if(glassMotion.checked){
+        if(prefs.reduceMotion){
+          glassMotion.checked=false;
+          feedback('Matikan Kurangi animasi terlebih dahulu untuk menggunakan Liquid Glass Motion.');
+          return;
+        }
+        const enabled=window.PratamaGlassMotion?.enable ? await window.PratamaGlassMotion.enable() : false;
+        if(!enabled){
+          glassMotion.checked=false;
+          feedback('Sensor gerak tidak tersedia atau izinnya belum diberikan.');
+          return;
+        }
+        prefs.glassMotion=true;
+        save('Liquid Glass Motion berhasil diaktifkan.');
+      }else{
+        window.PratamaGlassMotion?.disable?.();
+        prefs.glassMotion=false;
+        save('Liquid Glass Motion dimatikan.');
+      }
+    });
+  }
   const soundToggle=$('settingSound');
   if(soundToggle){
     soundToggle.checked=prefs.sound!==false;
@@ -102,6 +127,7 @@
   function bindValues(){
     [['settingTheme','theme'],['settingAccent','accent'],['settingFont','fontSize'],['settingGoal','dailyGoal'],['settingJlpt','jlpt'],['settingLanguage','language']].forEach(([id,field])=>{if($(id))$(id).value=String(prefs[field]);});
     if(motion)motion.checked=!!prefs.reduceMotion;
+    if(glassMotion)glassMotion.checked=!!prefs.glassMotion;
     if(soundToggle)soundToggle.checked=prefs.sound!==false;
     if(soundVolume){soundVolume.value=String(prefs.soundVolume);refreshSoundVolume();}
   }
