@@ -7,6 +7,11 @@ const maskName=value=>String(value||'Member').trim().split(/\s+/).map(word=>word
 const maskId=value=>{const compact=String(value||'').replace(/-/g,'').toUpperCase();return compact.length>8?compact.slice(0,4)+'******'+compact.slice(-3):'****';};
 const levelFor=points=>LEVELS.reduce((result,item)=>points>=item[1]?item[0]:result,'Pemula');
 const initials=value=>String(value||'M').split(/\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();
+const avatarMarkup=(url,name,large=false)=>{
+ const safe=String(url||'').trim();
+ const valid=/^https:\/\//i.test(safe);
+ return '<span class="ranking-avatar'+(large?' ranking-avatar-large':'')+'">'+(valid?'<img src="'+escapeHTML(safe)+'" alt="Foto profil '+escapeHTML(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span>'+escapeHTML(initials(name))+'</span></span>';
+};
 const showError=message=>{$('rankingPodium').innerHTML='<div class="ranking-empty">'+escapeHTML(message)+'</div>';$('rankingList').innerHTML='<li class="ranking-empty">'+escapeHTML(message)+'</li>';$('rankingStatus').textContent=message;};
 const render=rows=>{
  const podium=$('rankingPodium'),list=$('rankingList');
@@ -17,11 +22,11 @@ const render=rows=>{
  podium.innerHTML=positions.map(item=>{
   const p=top[item.rank-1];if(!p)return '<div class="ranking-podium-card '+item.cls+' ranking-empty">—</div>';
   const name=maskName(p.display_name||p.username);
-  return '<article class="ranking-podium-card '+item.cls+'"><div class="ranking-medal">'+item.medal+'</div><div class="ranking-avatar">'+escapeHTML(initials(name))+'</div><strong class="ranking-member-name">'+escapeHTML(name)+'</strong><span class="ranking-member-level">'+escapeHTML(p.level||levelFor(p.points))+'</span><span class="ranking-points">'+Number(p.points||0).toLocaleString('id-ID')+' <small>POIN</small></span></article>';
+  return '<article class="ranking-podium-card '+item.cls+'"><div class="ranking-medal">'+item.medal+'</div>'+avatarMarkup(p.avatar_url,name,true)+'<strong class="ranking-member-name">'+escapeHTML(name)+'</strong><span class="ranking-member-level">'+escapeHTML(p.level||levelFor(p.points))+'</span><span class="ranking-points">'+Number(p.points||0).toLocaleString('id-ID')+' <small>POIN</small></span></article>';
  }).join('');
  list.innerHTML=rows.map((p,index)=>{
   const name=maskName(p.display_name||p.username);
-  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
+  return '<li class="ranking-row"><span class="ranking-position">#'+(index+1)+'</span><span class="ranking-identity">'+avatarMarkup(p.avatar_url,name)+'<span class="ranking-identity-text"><strong>'+escapeHTML(name)+'</strong><small>ID '+escapeHTML(maskId(p.id))+'</small></span></span><span class="ranking-row-points">'+Number(p.points||0).toLocaleString('id-ID')+'</span></li>';
  }).join('');
  $('rankingUpdated').textContent='DIPERBARUI '+new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date());
  $('rankingStatus').textContent='Menampilkan '+rows.length+' member berdasarkan poin tertinggi.';
@@ -32,7 +37,7 @@ async function start(){
  if(!db){showError('Layanan peringkat belum terhubung ke database.');return;}
  const {data:sessionData}=await db.auth.getSession();
  if(!sessionData.session){showError('Masuk dengan akun Google untuk melihat peringkat seluruh member.');return;}
- const {data,error}=await db.from('profiles').select('id,username,display_name,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
+ const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,points,level').order('points',{ascending:false}).order('created_at',{ascending:true});
  if(error){showError('Peringkat belum dapat dimuat. Pastikan tabel profiles dan izin database sudah aktif.');return;}
  render(data||[]);
  db.channel('member-ranking-live').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},async()=>{
