@@ -207,6 +207,26 @@
         if (!row) { if (localRaw !== null) toPush.push(key); return; }
         const remoteTime = new Date(row.updated_at).getTime();
         const remoteRaw = typeof row.value === 'string' ? row.value : JSON.stringify(row.value);
+
+        // Skor bersifat kumulatif: gabungkan nilai lokal dan akun dengan mengambil
+        // angka tertinggi agar data akun lama (mis. 0) tidak menimpa hasil kuis.
+        if (key === 'pusatkita-flashcards-score-v1' && localRaw !== null) {
+          const readPoints = (raw) => {
+            try {
+              const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+              return Math.max(0, Math.floor(Number(parsed && parsed.points) || 0));
+            } catch (e) { return 0; }
+          };
+          const mergedRaw = JSON.stringify({ points: Math.max(readPoints(localRaw), readPoints(remoteRaw)) });
+          if (localRaw !== mergedRaw) {
+            if (!ls.set(key, mergedRaw)) return;
+            changedLocal = true;
+          }
+          meta[key] = remoteTime;
+          if (remoteRaw !== mergedRaw) toPush.push(key);
+          return;
+        }
+
         if (localRaw === remoteRaw) { meta[key] = remoteTime; return; }
         const lastSynced = meta[key] || 0;
         // Lokal belum pernah dicocokkan (login pertama di perangkat ini) → data akun menang bila ada, jika tidak lokal naik.
