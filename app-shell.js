@@ -593,8 +593,150 @@
     });
   }
 
+
+
+  /* ---------- Hybrid Optical Liquid Glass: gyroscope + desktop parallax ---------- */
+  function mountLiquidGlassMotion() {
+    const root = document.documentElement;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || root.classList.contains('app-reduce-motion')) return;
+
+    const surfaceSelector = [
+      '.topbar', '.as-tabbar', '.as-glass-bubble', '.as-tab',
+      '.as-card', '.glass-panel', '.community-panel', '.learning-overview',
+      '.library-section', '.study-panel', '.statistics-section', '.corrections-section',
+      '.shopping-panel', '.shopping-export-panel', '.hub-next', '.about-feature',
+      '.jpy-converter', '.smiles-method', '.smiles-note', '.smiles-referral',
+      '.community-gate', '.streak-strip', '.as-tile', '.hub-step',
+      '.flashcard-face', '.as-btn', '.primary-action', '.community-primary',
+      '.action-card', '.settings-row', '.settings-detail', '.vocab-row',
+      '.grammar-item', '.level-switch', '.soft-button', '.text-button',
+      '.as-welcome-ad'
+    ].join(',');
+
+    const decorate = (scope) => {
+      if (!scope || scope.nodeType !== 1) return;
+      const nodes = [];
+      if (scope.matches && scope.matches(surfaceSelector)) nodes.push(scope);
+      if (scope.querySelectorAll) nodes.push(...scope.querySelectorAll(surfaceSelector));
+      nodes.forEach((el) => {
+        if (el.classList.contains('lg-motion-surface')) return;
+        el.classList.add('lg-motion-surface');
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        const sheen = document.createElement('span');
+        sheen.className = 'lg-motion-sheen';
+        sheen.setAttribute('aria-hidden', 'true');
+        el.append(sheen);
+      });
+    };
+
+    decorate(document.body);
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node.nodeType === 1 && !node.classList.contains('lg-motion-sheen')) decorate(node);
+      }));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    let tiltX = 0;
+    let tiltY = 0;
+    let active = false;
+    let orientationListening = false;
+    const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+    const setTilt = (x, y) => {
+      tiltX = clamp(x, 1);
+      tiltY = clamp(y, 1);
+      const lightX = 50 + tiltX * 23;
+      const lightY = 20 + tiltY * 20;
+      root.style.setProperty('--lg-light-x', lightX.toFixed(1) + '%');
+      root.style.setProperty('--lg-light-y', lightY.toFixed(1) + '%');
+      root.style.setProperty('--lg-shift-x', (tiltX * 5).toFixed(1) + 'px');
+      root.style.setProperty('--lg-shift-y', (tiltY * 4).toFixed(1) + 'px');
+      root.style.setProperty('--lg-tilt-x', tiltX.toFixed(3));
+      root.style.setProperty('--lg-tilt-y', tiltY.toFixed(3));
+    };
+    const setActive = (value) => {
+      if (active === value) return;
+      active = value;
+      document.querySelectorAll('.lg-motion-surface').forEach((el) => el.classList.toggle('lg-motion-active', value));
+    };
+
+    const onOrientation = (event) => {
+      if (event.gamma == null || event.beta == null) return;
+      // Filter sudden sensor noise so the reflection feels like a weighted glass object.
+      const nextX = clamp(event.gamma / 26, 1);
+      const nextY = clamp(event.beta / 34, 1);
+      setTilt(tiltX * .72 + nextX * .28, tiltY * .72 + nextY * .28);
+      setActive(true);
+    };
+
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'lg-motion-control';
+    control.textContent = 'Aktifkan Motion';
+    control.setAttribute('aria-pressed', 'false');
+    control.setAttribute('aria-label', 'Aktifkan pantulan kaca mengikuti gerakan perangkat');
+    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isTouch) {
+      const host = document.querySelector('.topbar') || document.body;
+      host.append(control);
+      if (host !== document.body) control.style.position = 'fixed';
+    }
+
+    const enableDeviceMotion = async () => {
+      const Orientation = window.DeviceOrientationEvent;
+      if (!Orientation) {
+        control.textContent = 'Sensor Tidak Tersedia';
+        return;
+      }
+      try {
+        if (typeof Orientation.requestPermission === 'function') {
+          const permission = await Orientation.requestPermission();
+          if (permission !== 'granted') {
+            control.textContent = 'Izin Sensor Ditolak';
+            control.setAttribute('aria-pressed', 'false');
+            return;
+          }
+        }
+        if (!orientationListening) {
+          window.addEventListener('deviceorientation', onOrientation, { passive: true });
+          orientationListening = true;
+        }
+        control.textContent = 'Motion Aktif';
+        control.setAttribute('aria-pressed', 'true');
+        control.setAttribute('aria-label', 'Pantulan kaca mengikuti gerakan perangkat aktif');
+      } catch (error) {
+        control.textContent = 'Sensor Tidak Diizinkan';
+        control.setAttribute('aria-pressed', 'false');
+      }
+    };
+
+    if (isTouch) control.addEventListener('click', enableDeviceMotion);
+
+    // Desktop fallback: move the light source with the pointer, without rotating layout elements.
+    if (!isTouch && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('pointermove', (event) => {
+        const x = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2;
+        const y = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2;
+        setTilt(x * .62, y * .52);
+        setActive(true);
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => {
+        setTilt(tiltX * .35, tiltY * .35);
+      });
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (orientationListening) window.removeEventListener('deviceorientation', onOrientation);
+      observer.disconnect();
+    }, { once: true });
+  }
+
   mountFirstVisitWelcome();
   mountTabbar();
+  mountLiquidGlassMotion();
   mountTabbarAutoHide();
   mountTopbarAutoHide();
   mountBackLink();
