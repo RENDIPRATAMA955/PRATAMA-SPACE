@@ -43,7 +43,7 @@
   bind('settingGoal','dailyGoal',Number);
   bind('settingJlpt','jlpt');
   bind('settingLanguage','language');
-  const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;save('Preferensi animasi disimpan.');});}
+  const motion=$('settingMotion');if(motion){motion.checked=!!prefs.reduceMotion;motion.addEventListener('change',()=>{prefs.reduceMotion=motion.checked;if(prefs.reduceMotion&&prefs.glassMotion){window.PratamaGlassMotion?.disable?.();prefs.glassMotion=false;if(glassMotion)glassMotion.checked=false;}save('Preferensi animasi disimpan.');});}
   const glassMotion=$('settingGlassMotion');
   if(glassMotion){
     glassMotion.checked=!!prefs.glassMotion;
@@ -121,6 +121,7 @@
   const resetButton=$('settingsReset');
   if(resetButton)resetButton.addEventListener('click',()=>{
     if(!window.confirm('Kembalikan semua pengaturan aplikasi ke kondisi awal?'))return;
+    window.PratamaGlassMotion?.disable?.();
     prefs={...defaults};save('Pengaturan dikembalikan ke kondisi awal.');
     bindValues();
   });
