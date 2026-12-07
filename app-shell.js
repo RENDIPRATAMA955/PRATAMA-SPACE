@@ -680,9 +680,7 @@
     const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (isTouch) {
-      const host = document.querySelector('.topbar') || document.body;
-      host.append(control);
-      if (host !== document.body) control.style.position = 'fixed';
+      document.body.append(control);
     }
 
     const enableDeviceMotion = async () => {
