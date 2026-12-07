@@ -153,3 +153,36 @@
 /* Keep the navigation's single outer frame; the active bubble remains its own control. */
 .lg-motion-surface.as-tabbar { overflow: visible; }
 .lg-motion-surface.as-tabbar > .lg-motion-sheen { border-radius: inherit; }
+
+
+/* ===== Liquid Glass: remove stacked frames at their source ===== */
+.lg-motion-sheen {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background:
+    radial-gradient(ellipse at var(--lg-light-x) var(--lg-light-y), rgba(225,246,255,.22), transparent 54%),
+    linear-gradient(128deg, transparent 18%, rgba(110,205,255,.07) 40%, rgba(255,255,255,.12) 50%, rgba(155,195,255,.06) 60%, transparent 82%) !important;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.lg-motion-sheen::before,
+.lg-motion-sheen::after {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.lg-motion-surface { --lg-motion-surface-layer: 1; }
+
+/* Layout wrappers do not draw a second glass card around their inner card. */
+:root:not([data-app-theme="light"]) .learning-overview,
+:root:not([data-app-theme="light"]) .community-panel:has(.community-panel) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:not([data-app-theme="light"]) .learning-overview {
+  padding: 0 !important;
+}
