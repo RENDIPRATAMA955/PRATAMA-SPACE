@@ -186,3 +186,60 @@
 :root:not([data-app-theme="light"]) .learning-overview {
   padding: 0 !important;
 }
+
+
+/* ===== Prismatic Glass + Smooth Inertia optical finish ===== */
+:root:not([data-app-theme="light"]) {
+  --lg-edge: linear-gradient(145deg,
+    rgba(205,235,255,.48),
+    rgba(118,177,255,.20) 34%,
+    rgba(207,180,255,.13) 68%,
+    rgba(135,215,255,.24));
+  --lg-fill: linear-gradient(155deg,
+    rgba(37,57,96,.54),
+    rgba(10,18,38,.68) 58%,
+    rgba(17,29,57,.58));
+}
+.lg-motion-sheen {
+  opacity: .32;
+  background:
+    radial-gradient(ellipse at var(--lg-light-x, 50%) var(--lg-light-y, 24%),
+      rgba(224,245,255,.24), transparent 48%),
+    linear-gradient(128deg,
+      transparent 18%,
+      rgba(105,205,255,.045) 39%,
+      rgba(255,255,255,.13) 49%,
+      rgba(177,151,255,.075) 55%,
+      transparent 78%) !important;
+  transition: opacity .18s ease;
+}
+.lg-motion-surface.lg-motion-active > .lg-motion-sheen {
+  opacity: .76;
+}
+.lg-motion-sheen::before {
+  inset: -5%;
+  opacity: .62;
+  background: linear-gradient(118deg,
+    transparent 18%,
+    rgba(100,218,255,.025) 39%,
+    rgba(104,207,255,.15) 46%,
+    rgba(255,255,255,.19) 49%,
+    rgba(198,159,255,.14) 53%,
+    rgba(255,190,220,.055) 57%,
+    transparent 74%);
+  transform: translate3d(var(--lg-shift-x, 0px), var(--lg-shift-y, 0px), 0);
+  will-change: transform;
+}
+.lg-motion-sheen::after {
+  inset: 0;
+  opacity: .42;
+  background:
+    linear-gradient(145deg,
+      rgba(180,226,255,.11),
+      transparent 22%,
+      transparent 74%,
+      rgba(170,151,255,.085));
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-motion-sheen::before { transform: none; }
+}
