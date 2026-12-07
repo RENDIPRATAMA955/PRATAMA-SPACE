@@ -104,3 +104,8 @@
 
 .ranking-row-level{min-width:0;text-align:center;color:#8fa6c5;font-size:.66rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.ranking-row-level{font-size:.58rem}}
+
+/* Level member: tampil jelas di setiap baris leaderboard */
+.ranking-row-level{display:block;min-width:0;text-align:center;color:#9edfff;font-size:.66rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.ranking-list-head span:nth-child(3){text-align:center}
+@media(max-width:420px){.ranking-row-level{font-size:.59rem}}
