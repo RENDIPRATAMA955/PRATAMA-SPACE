@@ -75,3 +75,29 @@
 .ranking-list::-webkit-scrollbar-thumb{background:rgba(125,205,245,.38);border-radius:99px}
 .ranking-list::-webkit-scrollbar-thumb:hover{background:rgba(125,205,245,.62)}
 @media(prefers-reduced-motion:reduce){.ranking-list{scroll-behavior:auto;scroll-snap-type:none}}
+
+
+/* Leaderboard: ten-row scroll viewport with smooth movement */
+.ranking-list{
+  max-height: min(640px, 68vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(117,223,255,.38) rgba(255,255,255,.035);
+  padding: 0 4px 2px 0;
+}
+.ranking-list::-webkit-scrollbar{width:5px}
+.ranking-list::-webkit-scrollbar-track{background:rgba(255,255,255,.035);border-radius:99px}
+.ranking-list::-webkit-scrollbar-thumb{background:rgba(117,223,255,.38);border-radius:99px}
+.ranking-row{min-height:54px}
+.ranking-guide{margin-top:18px}
+.ranking-guide .smiles-hero{margin-bottom:12px}
+.ranking-guide .smiles-guide details p{margin-left:37px}
+.ranking-guide-symbol{
+  flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;
+  border:1px solid rgba(111,230,188,.28);border-radius:16px;
+  background:rgba(87,220,174,.08);color:#75e6bb;font-size:1.65rem
+}
+@media(max-width:560px){.ranking-guide-symbol{width:45px;height:45px;flex-basis:45px}}
+@media(prefers-reduced-motion:reduce){.ranking-list{scroll-behavior:auto}}
